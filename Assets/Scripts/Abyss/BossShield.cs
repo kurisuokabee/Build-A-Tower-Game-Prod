@@ -57,6 +57,7 @@ public class BossShield : MonoBehaviour
         health.ResetHealth();
         health.CanTakeDamage = true;
 
+        SoundFXManager.Instance?.PlaySound("BossShield", 0.5f, 0.2f);
         Debug.Log("Boss shield activated. Can take damage: " + health.CanTakeDamage);
     }
 

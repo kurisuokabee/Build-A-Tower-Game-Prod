@@ -82,6 +82,7 @@ public class ElectricWand : SakeroWand
             target.ApplyStun(stunDuration);
         }
 
+        SoundFXManager.Instance.PlaySound("Electric", 0.5f, 0.2f, 200);
         target.TakeDamage(damage);
 
         // Thunderstrike: additional bolt from the sky.

@@ -18,9 +18,24 @@ public class BossProjectile : MonoBehaviour
     [SerializeField] private float movementSpeed = 2f;
     [SerializeField, Min(0.01f)] private float hitDistance = 0.1f;
 
+    [Header("Pulse Effect")]
+    [SerializeField] private float pulseSpeed = 2f;
+    [SerializeField] private float pulseScale = 1.2f;
+    [SerializeField, Range(0f, 1f)] private float pulseVolume = 0.5f;
+    [SerializeField] private float maxPulseSpeed = 6f;
+    [SerializeField] private float pulseAcceleration = 2f;
+
     private Transform towerTarget;
     private Abyss1Boss bossController;
     private Abyss1AttackController attackController;
+    private AttackableSlow attackableSlow;
+
+    private Vector3 originalScale;
+
+    private float currentPulseSpeed;
+    private float pulseTimer;
+
+    private bool wasExpanded;
 
     public ProjectileState CurrentState { get; private set; }
 
@@ -28,6 +43,10 @@ public class BossProjectile : MonoBehaviour
     {
         if (health == null)
             health = GetComponent<AttackableHealth>();
+
+        attackableSlow = GetComponent<AttackableSlow>();
+
+        originalScale = transform.localScale;
 
         health.OnDied += HandleDestroyed;
         health.ReturnToPoolOnDeath = false;
@@ -42,6 +61,12 @@ public class BossProjectile : MonoBehaviour
     private void OnEnable()
     {
         CurrentState = ProjectileState.MovingToTower;
+
+        transform.localScale = originalScale;
+
+        currentPulseSpeed = pulseSpeed;
+        pulseTimer = 0f;
+        wasExpanded = false;
     }
 
     public void Initialize(
@@ -64,6 +89,11 @@ public class BossProjectile : MonoBehaviour
 
     private void Update()
     {
+        if (CurrentState == ProjectileState.Finished)
+            return;
+
+        UpdatePulse();
+
         switch (CurrentState)
         {
             case ProjectileState.MovingToTower:
@@ -74,6 +104,62 @@ public class BossProjectile : MonoBehaviour
                 MoveTowardsBoss();
                 break;
         }
+    }
+
+    private void UpdatePulse()
+    {
+        Transform target = CurrentState == ProjectileState.Reflected
+            ? bossController != null ? bossController.transform : null
+            : towerTarget;
+
+        float targetPulseSpeed = pulseSpeed;
+
+        if (target != null)
+        {
+            float distance = Vector3.Distance(
+                transform.position,
+                target.position
+            );
+
+            float proximity = 1f - Mathf.Clamp01(
+                distance / pulseAcceleration
+            );
+
+            targetPulseSpeed = Mathf.Lerp(
+                pulseSpeed,
+                maxPulseSpeed,
+                proximity
+            );
+        }
+
+        // Gradually accelerate or decelerate the pulse.
+        currentPulseSpeed = Mathf.MoveTowards(
+            currentPulseSpeed,
+            targetPulseSpeed,
+            pulseAcceleration * Time.deltaTime
+        );
+
+        // Advance the pulse smoothly without resetting its phase.
+        pulseTimer += currentPulseSpeed * Time.deltaTime;
+
+        float pulse = (Mathf.Sin(pulseTimer * Mathf.PI * 2f) + 1f) * 0.5f;
+
+        float scaleMultiplier = Mathf.Lerp(
+            1f,
+            pulseScale,
+            pulse
+        );
+
+        transform.localScale = originalScale * scaleMultiplier;
+
+        bool isExpanded = pulse >= 0.99f;
+
+        if (isExpanded && !wasExpanded)
+        {
+            SoundFXManager.Instance?.PlaySound("BossProjectile", pulseVolume, 0.4f);
+        }
+
+        wasExpanded = isExpanded;
     }
 
     private void MoveTowardsTower()
@@ -98,7 +184,7 @@ public class BossProjectile : MonoBehaviour
             return;
         }
 
-        MoveTowards(bossController.transform.position, 5);
+        MoveTowards(bossController.transform.position, 15);
 
         if (Vector3.Distance(transform.position, bossController.transform.position) <= hitDistance)
             HitBoss();
@@ -106,10 +192,14 @@ public class BossProjectile : MonoBehaviour
 
     private void MoveTowards(Vector3 targetPosition, int addedMovement)
     {
+        float speedMultiplier = attackableSlow != null
+            ? attackableSlow.CurrentSpeedMultiplier
+            : 1f;
+
         transform.position = Vector3.MoveTowards(
             transform.position,
             targetPosition,
-            (movementSpeed + addedMovement) * Time.deltaTime
+            (movementSpeed * speedMultiplier + addedMovement) * Time.deltaTime
         );
     }
 
@@ -127,29 +217,24 @@ public class BossProjectile : MonoBehaviour
         if (CurrentState != ProjectileState.MovingToTower)
             return;
 
-        PlayerEconomy economy = PlayerEconomy.Instance;
-
-        if (economy != null)
-            economy.SpendBlocks(economy.Blocks);
+        AbyssManager.Instance.DamageTower(10101);
 
         bossController?.OnProjectileHitTower();
 
         FinishProjectile();
     }
 
-    
     private void HitBoss()
     {
         if (CurrentState != ProjectileState.Reflected)
             return;
 
         Debug.Log("Reflected projectile hit the boss!");
+        SoundFXManager.Instance?.PlaySound("Hit", 0.5f, 0.2f);
 
         if (bossController != null)
         {
-            Debug.Log($"Boss state before hit: {bossController.CurrentState}");
             bossController.OnProjectileReflected();
-            Debug.Log($"Boss state after hit: {bossController.CurrentState}");
         }
         else
         {
@@ -158,7 +243,6 @@ public class BossProjectile : MonoBehaviour
 
         FinishProjectile();
     }
-
 
     private void FinishProjectile()
     {

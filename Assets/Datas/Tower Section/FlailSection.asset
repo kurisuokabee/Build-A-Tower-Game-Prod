@@ -18,5 +18,5 @@ MonoBehaviour:
   requiredLevel: 1
   towerUpgradeID: 3
   attackRange: 10
-  attacksPerSecond: 1
-  damage: 5
+  attacksPerSecond: 0
+  damage: 8

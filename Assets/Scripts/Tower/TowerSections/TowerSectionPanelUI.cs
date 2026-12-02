@@ -1,7 +1,7 @@
-
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using UnityEngine.InputSystem;
 
 public class TowerSectionPanelUI : MonoBehaviour
 {
@@ -23,6 +23,15 @@ public class TowerSectionPanelUI : MonoBehaviour
         ShowSectionsView();
     }
 
+    private void Update()
+    {
+        if (Keyboard.current != null &&
+            Keyboard.current.backquoteKey.wasPressedThisFrame)
+        {
+            ToggleView();
+        }
+    }
+
     private void OnDestroy()
     {
         if (switchViewButton != null)
@@ -42,26 +51,26 @@ public class TowerSectionPanelUI : MonoBehaviour
         showingStats = false;
 
         if (towerSectionsView != null)
-            towerSectionsView.SetActive(true);
+                    towerSectionsView.SetActive(true);
 
         if (towerStatsView != null)
-            towerStatsView.SetActive(false);
+                    towerStatsView.SetActive(false);
 
         if (switchButtonText != null)
-            switchButtonText.text = "View Stats";
+                    switchButtonText.text = "Stats";
     }
 
     private void ShowStatsView()
     {
         showingStats = true;
 
-        if (towerSectionsView != null)
-            towerSectionsView.SetActive(false);
+    if (towerSectionsView != null)
+                towerSectionsView.SetActive(false);
 
-        if (towerStatsView != null)
-            towerStatsView.SetActive(true);
+    if (towerStatsView != null)
+                towerStatsView.SetActive(true);
 
-        if (switchButtonText != null)
-            switchButtonText.text = "View Sections";
+    if (switchButtonText != null)
+                switchButtonText.text = "Sections";
     }
 }

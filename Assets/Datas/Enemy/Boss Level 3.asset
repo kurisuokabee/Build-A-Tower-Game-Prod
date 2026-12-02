@@ -16,7 +16,13 @@ MonoBehaviour:
   bossPrefab: {fileID: 3391023009011692513, guid: c2f35af16960eac46b6e4209615295c6, type: 3}
   bossSprite: {fileID: 21300000, guid: 85f30468d5cdb474daa06b196b3749ab, type: 3}
   eventTimerLength: 180
-  maxHealth: 3000
+  bossMusic: {fileID: 8300000, guid: 09c5d4973aa1faf4d913debb689b45b1, type: 3}
+  spawnSFX: Boss3Spawn
+  maxHealth: 10101
   blocksReward: 5000
   expReward: 5000
-  upgradePointsReward: 15
+  upgradePointsReward: 30
+  dialogueLines:
+  - Hello, Sakero!
+  - Goodluck!
+  - I WILL NEVER LET YOU ESCAPE FROM HERE!

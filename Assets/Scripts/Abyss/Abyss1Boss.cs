@@ -122,6 +122,8 @@ public class Abyss1Boss : BossController
         CurrentState = BossState.Stunned;
         stunTimer = stunDuration;
 
+        Health.TakeDamage(250);
+
         CanMove = false;
         movementResumeTimer = movementResumeDelay;
     }

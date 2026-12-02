@@ -30,6 +30,10 @@ public class ButtonHoverEffect : MonoBehaviour,
     public void OnPointerEnter(PointerEventData eventData)
     {
         targetScale = originalScale * hoverScaleMultiplier;
+
+        Debug.Log("Utility hover: " + gameObject.name);
+        
+        GetComponent<AutoButtonSound>()?.OnPointerEnter(eventData);
     }
 
     public void OnPointerExit(PointerEventData eventData)

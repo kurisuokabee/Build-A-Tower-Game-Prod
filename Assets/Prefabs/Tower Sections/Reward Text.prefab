@@ -62,7 +62,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 325
   m_TargetDisplay: 0
 --- !u!114 &686389824699313188
 MonoBehaviour:
@@ -86,7 +86,7 @@ MonoBehaviour:
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96
   m_DynamicPixelsPerUnit: 1
-  m_PresetInfoIsWorld: 1
+  m_PresetInfoIsWorld: 0
 --- !u!114 &1814218873507099747
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -117,6 +117,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RewardPopup
   rewardText: {fileID: 5555089592766232808}
+  blocksColor: {r: 0.09019608, g: 0.7686275, b: 0.9725491, a: 1}
+  expColor: {r: 0, g: 1, b: 0, a: 1}
+  upgradePointColor: {r: 1, g: 0, b: 0, a: 1}
   floatSpeed: 1
   lifetime: 1
 --- !u!1 &3555354163096648132

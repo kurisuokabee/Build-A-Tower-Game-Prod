@@ -114,7 +114,7 @@ public class TowerSectionSelection : MonoBehaviour
 
         if (upgradeUI != null)
             upgradeUI.ShowUpgrades(wand);
-
+        SoundFXManager.Instance.PlaySound("SakeroSelect", 0.5f, 0.2f);
         Debug.Log($"Selected Sakero Wand: {wand.name}");
     }
 
@@ -131,7 +131,7 @@ public class TowerSectionSelection : MonoBehaviour
 
         if (upgradeUI != null)
             upgradeUI.ShowUpgrades(section);
-
+        SoundFXManager.Instance.PlaySound("SpawnTower", 0.5f, 0.2f);
         Debug.Log($"Selected tower section: {section.name}");
     }
 

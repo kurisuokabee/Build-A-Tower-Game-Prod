@@ -122,6 +122,7 @@ public class MeteorWand : SakeroWand
         if (meteorObject == null)
             return;
 
+        SoundFXManager.Instance.PlaySound("MeteorAttack", 0.15f, 0.4f, 180);
         MeteorProjectile meteor =
             meteorObject.GetComponent<MeteorProjectile>();
 

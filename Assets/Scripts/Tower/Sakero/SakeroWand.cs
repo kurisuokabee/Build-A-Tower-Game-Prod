@@ -10,6 +10,7 @@ public abstract class SakeroWand : MonoBehaviour
 
     [Header("Targeting")]
     [SerializeField] protected LayerMask enemyLayer;
+    [SerializeField, Min(0.01f)] private float cursorDetectionRadius = 0.2f;
 
     [Header("Projectile")]
     [SerializeField] protected Transform muzzlePoint;
@@ -87,21 +88,50 @@ public abstract class SakeroWand : MonoBehaviour
 
     protected AttackableHealth GetHoveredEnemy(Vector2 mousePosition)
     {
-        Collider2D hit = Physics2D.OverlapPoint(
+        Collider2D[] hits = Physics2D.OverlapCircleAll(
             mousePosition,
+            cursorDetectionRadius,
             enemyLayer
         );
 
-        if (hit == null)
+        if (hits.Length == 0)
             return null;
 
-        AttackableHealth target =
-            hit.GetComponentInParent<AttackableHealth>();
+        AttackableHealth closestTarget = null;
+        float closestDistance = float.MaxValue;
 
-        if (target == null || !target.IsAlive)
-            return null;
+        foreach (Collider2D hit in hits)
+        {
+            if (hit == null)
+                continue;
 
-        return target;
+            BossShield shield = hit.GetComponentInParent<BossShield>();
+
+            AttackableHealth target;
+
+            if (shield != null)
+            {
+                target = shield.GetComponentInParent<Abyss1Boss>()?.Health;
+            }
+            else
+            {
+                target = hit.GetComponentInParent<AttackableHealth>();
+            }
+
+            if (target == null || !target.IsAlive)
+                continue;
+
+            float distance =
+                ((Vector2)target.transform.position - mousePosition).sqrMagnitude;
+
+            if (distance < closestDistance)
+            {
+                closestDistance = distance;
+                closestTarget = target;
+            }
+        }
+
+        return closestTarget;
     }
 
     private void AttackAllTargets()

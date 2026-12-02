@@ -1,3 +1,4 @@
+
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Pool;
@@ -13,6 +14,10 @@ public class ObjectPoolManager : MonoBehaviour
     private readonly Dictionary<GameObject, ObjectPool<GameObject>> pools = new();
     private readonly Dictionary<GameObject, GameObject> prefabLookup = new();
     private readonly Dictionary<GameObject, Transform> parentLookup = new();
+    private readonly Dictionary<GameObject, PooledObject> pooledObjectLookup = new();
+
+    private readonly HashSet<GameObject> objectsInPool = new();
+    private readonly List<GameObject> preloadBuffer = new();
 
     private void Awake()
     {
@@ -47,8 +52,8 @@ public class ObjectPoolManager : MonoBehaviour
         obj.transform.SetParent(GetPoolParent(prefab));
         obj.transform.SetPositionAndRotation(position, rotation);
 
-        PooledObject pooledObject = obj.GetComponent<PooledObject>();
-        pooledObject?.OnSpawned();
+        if (pooledObjectLookup.TryGetValue(obj, out PooledObject pooledObject))
+            pooledObject.OnSpawned();
 
         obj.SetActive(true);
 
@@ -69,6 +74,9 @@ public class ObjectPoolManager : MonoBehaviour
             return;
         }
 
+        if (objectsInPool.Contains(obj))
+            return;
+
         if (pools.TryGetValue(prefab, out ObjectPool<GameObject> pool))
             pool.Release(obj);
     }
@@ -77,17 +85,32 @@ public class ObjectPoolManager : MonoBehaviour
     {
         return new ObjectPool<GameObject>(
             () => CreateObject(prefab),
-            obj => { },
+
             obj =>
             {
-                obj.SetActive(false);
-
-                PooledObject pooledObject = obj.GetComponent<PooledObject>();
-
-                if (pooledObject != null)
-                    obj.transform.SetParent(GetPoolParent(pooledObject.Prefab));
+                objectsInPool.Remove(obj);
             },
-            Destroy,
+
+            obj =>
+            {
+                objectsInPool.Add(obj);
+
+                if (pooledObjectLookup.TryGetValue(obj, out PooledObject pooledObject))
+                {
+                    obj.transform.SetParent(GetPoolParent(pooledObject.Prefab));
+                }
+
+                obj.SetActive(false);
+            },
+
+            obj =>
+            {
+                objectsInPool.Remove(obj);
+                prefabLookup.Remove(obj);
+                pooledObjectLookup.Remove(obj);
+                Destroy(obj);
+            },
+
             true,
             defaultCapacity,
             maxSize
@@ -105,10 +128,13 @@ public class ObjectPoolManager : MonoBehaviour
             pooledObject = obj.AddComponent<PooledObject>();
 
         pooledObject.SetPrefab(prefab);
+
         prefabLookup[obj] = prefab;
+        pooledObjectLookup[obj] = pooledObject;
 
         return obj;
     }
+
     private Transform GetPoolParent(GameObject prefab)
     {
         if (parentLookup.TryGetValue(prefab, out Transform parent))
@@ -127,7 +153,7 @@ public class ObjectPoolManager : MonoBehaviour
         if (prefab == null || count <= 0)
             return;
 
-        List<GameObject> preloadedObjects = new List<GameObject>();
+        preloadBuffer.Clear();
 
         for (int i = 0; i < count; i++)
         {
@@ -138,11 +164,13 @@ public class ObjectPoolManager : MonoBehaviour
             );
 
             if (obj != null)
-                preloadedObjects.Add(obj);
+                preloadBuffer.Add(obj);
         }
 
-        foreach (GameObject obj in preloadedObjects)
+        foreach (GameObject obj in preloadBuffer)
             ReturnObject(obj);
+
+        preloadBuffer.Clear();
     }
 
     private void OnDestroy()
@@ -155,5 +183,9 @@ public class ObjectPoolManager : MonoBehaviour
 
         pools.Clear();
         prefabLookup.Clear();
+        pooledObjectLookup.Clear();
+        parentLookup.Clear();
+        objectsInPool.Clear();
+        preloadBuffer.Clear();
     }
 }

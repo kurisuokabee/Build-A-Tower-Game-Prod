@@ -1,78 +1,62 @@
+
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.SceneManagement;
-using System;
 using UnityEngine.EventSystems;
 
-public class AutoButtonSound : MonoBehaviour
+[RequireComponent(typeof(Button))]
+public class AutoButtonSound : MonoBehaviour,
+    IPointerEnterHandler,
+    IPointerClickHandler
 {
-    public static AutoButtonSound Instance;
+    [Header("Sound Settings")]
+    [SerializeField] private string hoverSound = "hoverSound";
+    [SerializeField] private string clickSound = "clickSound";
+    [SerializeField] private string disabledClickSound = "disabledClickSound";
 
-    public AudioClip clickSound;
-    public AudioClip hoverSound;
+    [SerializeField, Range(0f, 1f)]
+    private float hoverVolume = 0.25f;
 
-    void Awake()
+    [SerializeField, Range(0f, 1f)]
+    private float clickVolume = 0.25f;
+
+    [SerializeField] private int soundPriority = 40;
+
+    private Button button;
+
+    private void Awake()
     {
-        // Singleton (only one allowed)
-        if (Instance == null)
+        button = GetComponent<Button>();
+    }
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        PlaySound(hoverSound, hoverVolume, 0.15f);
+    }
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (button == null)
+            return;
+
+        if (!button.interactable)
         {
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
-
-            // Listen to scene changes
-            SceneManager.sceneLoaded += OnSceneLoaded;
+            PlaySound(disabledClickSound, clickVolume, 0.15f);
+            return;
         }
-        else
-        {
-            Destroy(gameObject);
-        }
+
+        PlaySound(clickSound, clickVolume, 0.15f);
     }
 
-    void Start()
+    private void PlaySound(string sound, float volume, float cooldown)
     {
-        ApplyToAllButtons();
-    }
+        if (SoundFXManager.Instance == null)
+            return;
 
-    void OnSceneLoaded(Scene scene, LoadSceneMode mode)
-    {
-        ApplyToAllButtons();
-    }
-
-   
-    void ApplyToAllButtons()
-    {
-        Button[] buttons = FindObjectsByType<Button>();
-
-        foreach (Button btn in buttons)
-        {
-            // Click
-            btn.onClick.RemoveListener(PlayClick);
-            btn.onClick.AddListener(PlayClick);
-
-            // Hover
-            EventTrigger trigger = btn.GetComponent<EventTrigger>();
-
-            if (trigger == null)
-                trigger = btn.gameObject.AddComponent<EventTrigger>();
-
-            // Remove previous hover event (prevents duplicates)
-            trigger.triggers.RemoveAll(x => x.eventID == EventTriggerType.PointerEnter);
-
-            EventTrigger.Entry entry = new EventTrigger.Entry();
-            entry.eventID = EventTriggerType.PointerEnter;
-            entry.callback.AddListener((_) => PlayHover());
-
-            trigger.triggers.Add(entry);
-        }
-    }
-
-    void PlayHover()
-    {
-        SoundFXManager.Instance.PlaySound(hoverSound);
-    }
-
-    void PlayClick()
-    {
-        SoundFXManager.Instance.PlaySound(clickSound);
+        SoundFXManager.Instance.PlaySound(
+            sound,
+            volume,
+            cooldown,
+            soundPriority
+        );
     }
 }

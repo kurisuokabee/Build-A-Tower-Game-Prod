@@ -230,7 +230,7 @@ public class TowerArrow : TowerSection
 
     protected override void ApplyUpgradeStats()
     {
-        Damage += 1f;
+        Damage += 2f;
         AttacksPerSecond += 0.1f;
     }
 }

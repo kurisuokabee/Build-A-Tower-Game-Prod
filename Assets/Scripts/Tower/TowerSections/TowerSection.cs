@@ -22,17 +22,11 @@ public abstract class TowerSection : MonoBehaviour
     public float AttackRange { get; protected set; }
     public float AttacksPerSecond { get; protected set; }
     public float Damage { get; protected set; }
-
-    public int RequiredLevel =>
-        sectionData != null ? sectionData.requiredLevel : 1;
-
-    public bool IsUnlocked =>
-        PlayerEconomy.Instance != null &&
-        PlayerEconomy.Instance.Level >= RequiredLevel;
+    public int PermanentUpgradeLevel { get; private set; }
 
     public bool CanAfford =>
         PlayerEconomy.Instance != null &&
-        PlayerEconomy.Instance.Blocks >= BlockCost;
+        PlayerEconomy.Instance.Mana >= BlockCost;
 
     private float attackTimer;
     private bool isTriggeredAttack;
@@ -105,7 +99,7 @@ public abstract class TowerSection : MonoBehaviour
 
         float timer = 0f;
         float halfDuration = placeEffectDuration * 0.5f;
-
+        SoundFXManager.Instance.PlaySound("SpawnTower", 0.5f, 0.2f);
         // Scale from 0 to 1.2
         while (timer < halfDuration)
         {
@@ -135,6 +129,8 @@ public abstract class TowerSection : MonoBehaviour
 
             yield return null;
         }
+
+        SoundFXManager.Instance.PlaySound("InsertTower", 0.5f, 0.2f);
 
         transform.localScale = originalScale;
     }
@@ -199,10 +195,24 @@ public abstract class TowerSection : MonoBehaviour
         RemoveTemporaryBonus();
 
         ApplyUpgradeStats();
+        PermanentUpgradeLevel++;
 
         ApplyTemporaryBonus();
     }
+    public void RestorePermanentUpgradeLevel(int level)
+    {
+        RemoveTemporaryBonus();
 
+        PermanentUpgradeLevel = 0;
+
+        for (int i = 0; i < Mathf.Max(0, level); i++)
+        {
+            ApplyUpgradeStats();
+            PermanentUpgradeLevel++;
+        }
+
+        ApplyTemporaryBonus();
+    }
     // Temporary upgrade level from Upgrading Spear.
     public void SetTemporaryLevelBonus(int levels)
     {

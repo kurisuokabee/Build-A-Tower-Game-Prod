@@ -68,6 +68,7 @@ public class IceWand : SakeroWand
         if (projectileObject == null)
             return;
 
+        SoundFXManager.Instance.PlaySound("IceAttack", 0.5f, 0.2f, 180);
         IceWandProjectile projectile =
             projectileObject.GetComponent<IceWandProjectile>();
 

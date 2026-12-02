@@ -1,18 +1,21 @@
+
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class SoundFXManager : MonoBehaviour
 {
     public static SoundFXManager Instance;
 
-    [SerializeField] AudioSource[] pool;
-    [SerializeField] private SoundLibrary library;
-    private readonly System.Collections.Generic.Dictionary<AudioClip, float> nextPlayTime = new();
-    public SoundLibrary Library => library;
+    [Header("References")]
+    [SerializeField] private GameObject sfxPrefab;
+    [SerializeField] private AudioLibrary library;
 
-    int index = 0;
+    private readonly Dictionary<AudioClip, float> nextPlayTime = new();
 
-    void Awake()
+    public AudioLibrary Library => library;
+
+    private void Awake()
     {
         if (Instance == null)
         {
@@ -25,45 +28,62 @@ public class SoundFXManager : MonoBehaviour
         }
     }
 
-    void Start()
-    {
-        foreach(AudioSource a in pool)
-            a.gameObject.SetActive(false);
-    }
-
+    
+    
     public void PlaySound(
-        AudioClip clip,
+        string clipName,
         float volume = 1f,
-        float cooldown = 0f)
+        float cooldown = 0f,
+        int priority = 128)
     {
+        if (library == null)
+            return;
+
+        AudioClip clip = library.Get(clipName);
+
         if (clip == null)
             return;
 
-        if (nextPlayTime.TryGetValue(clip, out float nextTime)
-            && Time.time < nextTime)
-            return;
+        float currentTime = Time.unscaledTime;
 
-        nextPlayTime[clip] = Time.time + cooldown;
+        if (nextPlayTime.TryGetValue(clip, out float nextTime) &&
+            currentTime < nextTime)
+            return;
 
         AudioSource source = GetObject();
 
+        if (source == null)
+            return;
+
+        nextPlayTime[clip] = currentTime + cooldown;
+
+        source.Stop();
         source.loop = false;
         source.clip = clip;
         source.volume = volume;
         source.pitch = Random.Range(0.95f, 1.05f);
+        source.priority = Mathf.Clamp(priority, 0, 255);
 
         source.Play();
 
         StartCoroutine(DisableAfterPlayingSound(source));
     }
 
+
+
     public AudioSource PlayLoop(AudioClip clip)
-    {   
-        
+    {
+        if (clip == null)
+            return null;
+
         AudioSource source = GetObject();
 
+        if (source == null)
+            return null;
+
+        source.Stop();
         source.clip = clip;
-        source.volume = 1;
+        source.volume = 1f;
         source.pitch = Random.Range(0.95f, 1.05f);
 
         source.loop = true;
@@ -78,37 +98,57 @@ public class SoundFXManager : MonoBehaviour
             return;
 
         source.Stop();
-        source.loop = false;
-        source.clip = null;
-        source.gameObject.SetActive(false);
+        ReturnToPool(source);
     }
 
-    IEnumerator DisableAfterPlayingSound(AudioSource source)
+    private IEnumerator DisableAfterPlayingSound(AudioSource source)
     {
-        yield return new WaitWhile(() => source.isPlaying);
+        yield return new WaitWhile(() => source != null && source.isPlaying);
 
-        source.clip = null;
-        source.gameObject.SetActive(false);
+        if (source != null)
+            ReturnToPool(source);
     }
 
-    AudioSource GetObject()
+    private AudioSource GetObject()
     {
-        foreach (AudioSource source in pool)
+        if (ObjectPoolManager.Instance == null || sfxPrefab == null)
         {
-            if (!source.gameObject.activeSelf)
-            {
-                source.gameObject.SetActive(true);
-                return source;
-            }
+            Debug.LogWarning("Missing ObjectPoolManager or SFX Prefab!", this);
+            return null;
         }
 
-        AudioSource obj = pool[index];
-        index = (index + 1) % pool.Length;
+        GameObject obj = ObjectPoolManager.Instance.GetObject(
+            sfxPrefab,
+            transform.position,
+            Quaternion.identity
+        );
 
-        obj.Stop();
-        obj.gameObject.SetActive(true);
+        if (obj == null)
+            return null;
 
-        return obj;
+        AudioSource source = obj.GetComponent<AudioSource>();
+
+        if (source == null)
+        {
+            Debug.LogError("SFX Prefab is missing an AudioSource!", obj);
+            ObjectPoolManager.Instance.ReturnObject(obj);
+            return null;
+        }
+
+        return source;
     }
 
+    private void ReturnToPool(AudioSource source)
+    {
+        source.Stop();
+        source.loop = false;
+        source.clip = null;
+
+        PooledObject pooled = source.GetComponent<PooledObject>();
+
+        if (pooled != null)
+            pooled.ReturnToPool();
+        else
+            ObjectPoolManager.Instance?.ReturnObject(source.gameObject);
+    }
 }

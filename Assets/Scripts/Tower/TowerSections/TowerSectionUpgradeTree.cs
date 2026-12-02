@@ -51,37 +51,61 @@ public class TowerSectionUpgradeTree : MonoBehaviour
     [Header("Upgrade Indicator")]
     [SerializeField] private TowerSectionUpgradeIndicator upgradeIndicator;
 
-    private int lastUpgradePoints = -1;
+    private readonly Dictionary<UpgradeChoice, UpgradeInfo> upgradeLookup = new();
+    private readonly List<UpgradeChoice> availableChoices = new(2);
+
+    private void Awake()
+    {
+        foreach (UpgradeInfo info in upgrades)
+        {
+            if (info != null && !upgradeLookup.ContainsKey(info.choice))
+                upgradeLookup.Add(info.choice, info);
+        }
+    }
 
     private void OnEnable()
     {
-        lastUpgradePoints = -1;
-        RefreshUpgradeIndicator();
+        if (PlayerEconomy.Instance != null)
+            PlayerEconomy.Instance.OnResourcesChanged += HandleResourcesChanged;
 
+        RefreshUpgradeIndicator();
         TowerBuilding.Instance?.RefreshTemporaryUpgrades();
     }
+
+    private void OnDisable()
+    {
+        if (PlayerEconomy.Instance != null)
+            PlayerEconomy.Instance.OnResourcesChanged -= HandleResourcesChanged;
+    }
+
+    private void HandleResourcesChanged()
+    {
+        RefreshUpgradeIndicator();
+    }
+
     public string GetUpgradeName(UpgradeChoice choice)
     {
-        UpgradeInfo info = upgrades.Find(x => x.choice == choice);
+        if (!upgradeLookup.TryGetValue(choice, out UpgradeInfo info) ||
+            string.IsNullOrWhiteSpace(info.upgradeName))
+        {
+            return choice.ToString();
+        }
 
-        return info != null &&
-               !string.IsNullOrWhiteSpace(info.upgradeName)
-            ? info.upgradeName
-            : choice.ToString();
+        return info.upgradeName;
     }
 
     public string GetUpgradeDescription(UpgradeChoice choice)
     {
-        UpgradeInfo info = upgrades.Find(x => x.choice == choice);
-
-        return info != null ? info.description : "";
+        return upgradeLookup.TryGetValue(choice, out UpgradeInfo info)
+            ? info.description
+            : "";
     }
 
     public int GetUpgradeCost(UpgradeChoice choice)
     {
-        UpgradeInfo info = upgrades.Find(x => x.choice == choice);
-
-        return info != null ? info.upgradePointCost : 0;
+        return upgradeLookup.TryGetValue(choice, out UpgradeInfo info)
+            ? info.upgradePointCost
+            : 0;
     }
 
     public bool CanAffordUpgrade(UpgradeChoice choice)
@@ -93,29 +117,17 @@ public class TowerSectionUpgradeTree : MonoBehaviour
 
         return economy.UpgradePoints >= GetUpgradeCost(choice);
     }
-    private void Update()
-    {
-        int currentPoints = PlayerEconomy.Instance != null
-            ? PlayerEconomy.Instance.UpgradePoints
-            : 0;
-
-        if (currentPoints == lastUpgradePoints)
-            return;
-
-        lastUpgradePoints = currentPoints;
-        RefreshUpgradeIndicator();
-    }
 
     private void RefreshUpgradeIndicator()
     {
         if (upgradeIndicator == null)
             return;
 
-        List<UpgradeChoice> choices = GetAvailableChoices();
+        GetAvailableChoices();
 
         bool hasAffordableUpgrade = false;
 
-        foreach (UpgradeChoice choice in choices)
+        foreach (UpgradeChoice choice in availableChoices)
         {
             if (CanAffordUpgrade(choice))
             {
@@ -126,35 +138,38 @@ public class TowerSectionUpgradeTree : MonoBehaviour
 
         upgradeIndicator.SetUpgradeAvailable(hasAffordableUpgrade);
     }
+
     public List<UpgradeChoice> GetAvailableChoices()
     {
-        List<UpgradeChoice> choices = new();
+        availableChoices.Clear();
 
         if (!HasChosenBranch)
         {
-            choices.Add(UpgradeChoice.Left);
-            choices.Add(UpgradeChoice.Right);
+            availableChoices.Add(UpgradeChoice.Left);
+            availableChoices.Add(UpgradeChoice.Right);
         }
         else if (!HasChosenSpecialization)
         {
             if (selectedBranch == UpgradeChoice.Left)
             {
-                choices.Add(UpgradeChoice.Left1);
-                choices.Add(UpgradeChoice.Left2);
+                availableChoices.Add(UpgradeChoice.Left1);
+                availableChoices.Add(UpgradeChoice.Left2);
             }
             else if (selectedBranch == UpgradeChoice.Right)
             {
-                choices.Add(UpgradeChoice.Right1);
-                choices.Add(UpgradeChoice.Right2);
+                availableChoices.Add(UpgradeChoice.Right1);
+                availableChoices.Add(UpgradeChoice.Right2);
             }
         }
 
-        return choices;
+        return availableChoices;
     }
 
     public bool ChooseUpgrade(UpgradeChoice choice)
     {
-        if (!GetAvailableChoices().Contains(choice))
+        GetAvailableChoices();
+
+        if (!availableChoices.Contains(choice))
         {
             Debug.LogWarning(
                 $"[{name}] Cannot choose {choice}. " +
@@ -188,15 +203,13 @@ public class TowerSectionUpgradeTree : MonoBehaviour
         }
 
         if (!HasChosenBranch)
-        {
             selectedBranch = choice;
-        }
         else
-        {
             selectedSpecialization = choice;
-        }
 
         TowerBuilding.Instance?.RefreshTemporaryUpgrades();
+
+        RefreshUpgradeIndicator();
 
         Debug.Log(
             $"[{name}] Purchased {GetUpgradeName(choice)} " +
@@ -205,5 +218,18 @@ public class TowerSectionUpgradeTree : MonoBehaviour
 
         return true;
     }
-}
 
+    public void RestoreUpgradeChoices(
+        UpgradeChoice branch,
+        UpgradeChoice specialization,
+        bool refreshTower = true)
+    {
+        selectedBranch = branch;
+        selectedSpecialization = specialization;
+
+        RefreshUpgradeIndicator();
+
+        if (refreshTower)
+            TowerBuilding.Instance?.RefreshTemporaryUpgrades();
+    }
+}

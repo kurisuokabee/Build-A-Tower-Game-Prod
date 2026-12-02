@@ -34,6 +34,8 @@ public class TowerSectionUpgradeTreeUI : MonoBehaviour
     private bool hoveringFirstButton;
     private bool hoveringSecondButton;
 
+    private int lastUpgradePoints = -1;
+
     private void Awake()
     {
         if (canvas == null)
@@ -59,8 +61,6 @@ public class TowerSectionUpgradeTreeUI : MonoBehaviour
             return;
         }
 
-        upgradePanel.SetActive(false);
-
         firstButton.onClick.AddListener(OnFirstButtonClicked);
         secondButton.onClick.AddListener(OnSecondButtonClicked);
     }
@@ -73,7 +73,11 @@ public class TowerSectionUpgradeTreeUI : MonoBehaviour
         if (secondButton != null)
             secondButton.onClick.RemoveListener(OnSecondButtonClicked);
     }
-
+    void Start()
+    {
+        upgradePanel.SetActive(false);
+    }
+    
     private void Update()
     {
         if (!upgradePanel.activeInHierarchy)
@@ -84,6 +88,17 @@ public class TowerSectionUpgradeTreeUI : MonoBehaviour
 
         if (!hasActiveTree)
             return;
+
+        // Refresh affordability when Upgrade Points change.
+        int currentPoints = PlayerEconomy.Instance != null
+            ? PlayerEconomy.Instance.UpgradePoints
+            : 0;
+
+        if (currentPoints != lastUpgradePoints)
+        {
+            lastUpgradePoints = currentPoints;
+            RefreshButtons();
+        }
 
         bool firstHovered = IsMouseOver(firstButton);
         bool secondHovered = IsMouseOver(secondButton);
@@ -140,6 +155,7 @@ public class TowerSectionUpgradeTreeUI : MonoBehaviour
             ? section.transform
             : null;
 
+        lastUpgradePoints = -1;
         ShowPanel(currentTree != null);
     }
 
@@ -158,6 +174,7 @@ public class TowerSectionUpgradeTreeUI : MonoBehaviour
             ? wand.transform
             : null;
 
+        lastUpgradePoints = -1;
         ShowPanel(currentWandTree != null);
     }
 
@@ -190,7 +207,8 @@ public class TowerSectionUpgradeTreeUI : MonoBehaviour
     }
 
     public void HideUpgrades()
-    {
+    {   
+        
         ClearCurrentSelection();
 
         hoveringFirstButton = false;
@@ -205,7 +223,7 @@ public class TowerSectionUpgradeTreeUI : MonoBehaviour
     private void LateUpdate()
     {
         if (currentTarget == null ||
-            currentTree == null && currentWandTree == null)
+            (currentTree == null && currentWandTree == null))
             return;
 
         UpdateCanvasPosition();
@@ -237,10 +255,10 @@ public class TowerSectionUpgradeTreeUI : MonoBehaviour
 
             var choice = choices[buttonIndex];
 
-            
             TooltipManager.Instance.ShowTooltip(
                 $"{currentTree.GetUpgradeName(choice)} - {currentTree.GetUpgradeCost(choice)} Gems",
-                currentTree.GetUpgradeDescription(choice),this
+                currentTree.GetUpgradeDescription(choice),
+                this
             );
         }
         else if (currentWandTree != null)
@@ -255,19 +273,18 @@ public class TowerSectionUpgradeTreeUI : MonoBehaviour
             if (info == null)
                 return;
 
-            
             TooltipManager.Instance.ShowTooltip(
-                $"{info.upgradeName} - {info.upgradePointCost} Gems", info.description,this);
+                $"{info.upgradeName} - {info.upgradePointCost} Gems",
+                info.description,
+                this
+            );
         }
     }
 
     private void HideUpgradeTooltip()
     {
         if (TooltipManager.Instance != null)
-        {
-            
             TooltipManager.Instance.HideTooltip(this);
-        }
     }
 
     // BUTTON EVENTS
@@ -358,8 +375,16 @@ public class TowerSectionUpgradeTreeUI : MonoBehaviour
 
         button.gameObject.SetActive(available);
 
-        if (available && label != null)
-            label.text = currentTree.GetUpgradeName(choices[index]);
+        if (!available)
+            return;
+
+        var choice = choices[index];
+
+        button.interactable =
+            currentTree.CanAffordUpgrade(choice);
+
+        if (label != null)
+            label.text = currentTree.GetUpgradeName(choice);
     }
 
     private void SetWandButton(
@@ -378,7 +403,13 @@ public class TowerSectionUpgradeTreeUI : MonoBehaviour
 
         button.gameObject.SetActive(canShow);
 
-        if (canShow && label != null)
+        if (!canShow)
+            return;
+
+        button.interactable =
+            currentWandTree.CanAffordUpgrade(choice);
+
+        if (label != null)
             label.text = info.upgradeName;
     }
 }

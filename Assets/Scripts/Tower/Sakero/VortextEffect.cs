@@ -9,11 +9,20 @@ public class VortexEffect : MonoBehaviour
     [SerializeField] private float pullSpeed = 8f;
     [SerializeField] private float duration = 3f;
 
+    [Header("Particle Scaling")]
+    [SerializeField] private ParticleSystem vortexParticles;
+    [SerializeField] private float visualBaseRadius = 3f;
+
     [Header("Soul Harvest - Left Upgrade")]
-    [SerializeField, Min(1f)] private float rewardMultiplier = 2f;
+    [SerializeField, Min(1f)]
+    private float rewardMultiplier = 2f;
 
     [Header("Gravitational Crush - Right Upgrade")]
-    [SerializeField, Min(0f)] private float damagePerAdditionalEnemy = 0.25f;
+    [SerializeField, Min(0f)]
+    private float damagePerAdditionalEnemy = 0.25f;
+
+    private float defaultRadius;
+    private Vector3 defaultParticleScale;
 
     private float damage;
     private float damageInterval;
@@ -27,11 +36,25 @@ public class VortexEffect : MonoBehaviour
     private bool soulHarvestEnabled;
     private bool gravitationalCrushEnabled;
     private bool returnAfterDuration;
+
     private readonly List<AttackableHealth> pulledTargets = new();
     private readonly List<AttackableHealth> nearbyTargets = new();
 
+    private void Awake()
+    {
+        defaultRadius = radius;
+
+        if (vortexParticles != null)
+            defaultParticleScale = vortexParticles.transform.localScale;
+    }
+
     private void OnEnable()
     {
+        radius = defaultRadius;
+
+        if (vortexParticles != null)
+            vortexParticles.transform.localScale = defaultParticleScale;
+
         lifeTimer = 0f;
         damageTimer = 0f;
 
@@ -53,9 +76,24 @@ public class VortexEffect : MonoBehaviour
         damageInterval = 1f / Mathf.Max(0.01f, attacksPerSecond);
     }
 
+    public void SetRadius(float newRadius)
+    {
+        radius = Mathf.Max(0.1f, newRadius);
+
+        if (vortexParticles != null)
+        {
+            float scaleMultiplier =
+                radius / Mathf.Max(0.1f, visualBaseRadius);
+
+            vortexParticles.transform.localScale =
+                defaultParticleScale * scaleMultiplier;
+        }
+    }
+
     public void SetPersistent(bool persistent)
     {
         isPersistent = persistent;
+        returnAfterDuration = false;
     }
 
     public void SetUpgrades(
@@ -91,7 +129,7 @@ public class VortexEffect : MonoBehaviour
             lifeTimer >= duration)
         {
             ReturnToPool();
-}
+        }
     }
 
     private void DamageTargets()
@@ -123,7 +161,8 @@ public class VortexEffect : MonoBehaviour
         int targetCount = nearbyTargets.Count;
 
         float damageMultiplier = gravitationalCrushEnabled
-            ? 1f + Mathf.Max(0, targetCount - 1) * damagePerAdditionalEnemy
+            ? 1f + Mathf.Max(0, targetCount - 1) *
+              damagePerAdditionalEnemy
             : 1f;
 
         float finalDamage = damage * damageMultiplier;
@@ -133,9 +172,9 @@ public class VortexEffect : MonoBehaviour
             if (!IsValidTarget(target))
                 continue;
 
-            bool willDieFromHit = target.CurrentHealth <= finalDamage;
+            bool willDieFromHit =
+                target.CurrentHealth <= finalDamage;
 
-            // Set the reward multiplier before damage is applied.
             if (soulHarvestEnabled && willDieFromHit)
             {
                 AttackableReward reward =
@@ -143,6 +182,13 @@ public class VortexEffect : MonoBehaviour
 
                 if (reward != null)
                     reward.SetNextRewardMultiplier(rewardMultiplier);
+            }
+
+            if (SoundFXManager.Instance != null)
+            {
+                SoundFXManager.Instance.PlaySound(
+                    "Vortex", 0.25f, 0.3f, 200
+                );
             }
 
             target.TakeDamage(finalDamage);
@@ -163,7 +209,7 @@ public class VortexEffect : MonoBehaviour
         {
             AttackableHealth target = targets[i];
 
-            if (!IsValidTarget(target))
+            if (!CanBePulled(target))
                 continue;
 
             Vector2 targetPosition = target.transform.position;
@@ -196,7 +242,7 @@ public class VortexEffect : MonoBehaviour
         {
             AttackableHealth target = targets[i];
 
-            if (!IsValidTarget(target))
+            if (!CanBePulled(target))
                 continue;
 
             Vector2 offset =
@@ -223,7 +269,7 @@ public class VortexEffect : MonoBehaviour
         {
             AttackableHealth target = pulledTargets[i];
 
-            if (!IsValidTarget(target))
+            if (!CanBePulled(target))
             {
                 pulledTargets.RemoveAt(i);
                 continue;
@@ -246,18 +292,18 @@ public class VortexEffect : MonoBehaviour
         if (allArrived || pulledTargets.Count == 0)
             isPullingOnce = false;
     }
-    public void SetTemporaryPersistent(float lifetime)
-    {
-        isPersistent = true;
-        returnAfterDuration = true;
-        duration = Mathf.Max(0.1f, lifetime);
-    }
 
     private bool IsValidTarget(AttackableHealth target)
     {
         return target != null &&
                target.gameObject.activeInHierarchy &&
                target.IsAlive;
+    }
+
+    private bool CanBePulled(AttackableHealth target)
+    {
+        return IsValidTarget(target) &&
+               target.GetComponentInParent<BossController>() == null;
     }
 
     private void ReturnToPool()

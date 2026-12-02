@@ -78,6 +78,7 @@ public class Abyss1BossMovement : MonoBehaviour
         if (Vector3.Distance(transform.position, target) > 0.05f)
             return;
 
+        SoundFXManager.Instance?.PlaySound("Boss1Move", 0.25f, 80);
         waypointIndex++;
 
         if (waypointIndex >= waypoints.Count)

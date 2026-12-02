@@ -13,6 +13,7 @@ public class IceWandProjectile : MonoBehaviour
 
     private AttackableHealth target;
     private float damage;
+    private Vector3 currentDirection;
 
     // Deep Freeze
     private bool deepFreezeEnabled;
@@ -29,7 +30,6 @@ public class IceWandProjectile : MonoBehaviour
     private float shardRadius;
     private float shardDamageMultiplier;
 
-    // Prevents shards from triggering Frozen Shatter.
     private bool isShard;
 
     private PooledObject pooledObject;
@@ -71,9 +71,10 @@ public class IceWandProjectile : MonoBehaviour
         shardDamageMultiplier = newShardDamageMultiplier;
 
         isShard = false;
+
+        SetInitialDirection();
     }
 
-    // Used when spawning shards from a frozen enemy.
     public void InitializeShard(
         AttackableHealth newTarget,
         float newDamage)
@@ -84,38 +85,99 @@ public class IceWandProjectile : MonoBehaviour
         deepFreezeEnabled = false;
         frozenShatterEnabled = false;
         isShard = true;
+
+        SetInitialDirection();
+    }
+
+    private void SetInitialDirection()
+    {
+        if (IsValidTarget(target))
+        {
+            Vector3 direction = target.transform.position - transform.position;
+            direction.z = 0f;
+
+            if (direction.sqrMagnitude > 0f)
+                currentDirection = direction.normalized;
+        }
+        else
+        {
+            currentDirection = transform.right;
+        }
+    }
+
+    private void OnEnable()
+    {
+        // Prevent stale direction when reused from the pool.
+        currentDirection = transform.right;
     }
 
     private void Update()
     {
-        if (target == null ||
-            !target.gameObject.activeInHierarchy ||
-            !target.IsAlive)
+        if (IsValidTarget(target))
         {
-            ReturnToPool();
-            return;
+            Vector3 targetPosition = target.transform.position;
+            targetPosition.z = transform.position.z;
+
+            Vector3 direction = targetPosition - transform.position;
+
+            if (direction.sqrMagnitude <= hitDistance * hitDistance)
+            {
+                HitTarget();
+                return;
+            }
+
+            if (direction.sqrMagnitude > 0f)
+                currentDirection = direction.normalized;
+        }
+        else
+        {
+            target = FindNearestTarget();
         }
 
-        Vector3 targetPosition = target.transform.position;
-        targetPosition.z = transform.position.z;
+        RotateTowardsTarget(currentDirection);
 
-        Vector3 direction = targetPosition - transform.position;
-        RotateTowardsTarget(direction);
-        if (direction.sqrMagnitude <= hitDistance * hitDistance)
+        transform.position += currentDirection * (speed * Time.deltaTime);
+    }
+
+    private AttackableHealth FindNearestTarget()
+    {
+        AttackableHealth nearestTarget = null;
+        float nearestDistance = float.MaxValue;
+
+        foreach (AttackableHealth candidate in AttackableTargetRegistry.Targets)
         {
-            HitTarget();
-            return;
+            if (!IsValidTarget(candidate))
+                continue;
+
+            float distance =
+                (candidate.transform.position - transform.position).sqrMagnitude;
+
+            if (distance < nearestDistance)
+            {
+                nearestDistance = distance;
+                nearestTarget = candidate;
+            }
         }
 
-        transform.position = Vector3.MoveTowards(
-            transform.position,
-            targetPosition,
-            speed * Time.deltaTime
-        );
+        return nearestTarget;
+    }
+
+    private bool IsValidTarget(AttackableHealth candidate)
+    {
+        return candidate != null &&
+               candidate.gameObject.activeInHierarchy &&
+               candidate.IsAlive &&
+               candidate.CanTakeDamage;
     }
 
     private void HitTarget()
     {
+        if (!IsValidTarget(target))
+        {
+            target = null;
+            return;
+        }
+
         AttackableSlow slow = target.GetComponent<AttackableSlow>();
 
         float finalDamage = damage;
@@ -143,18 +205,12 @@ public class IceWandProjectile : MonoBehaviour
 
         target.TakeDamage(finalDamage);
 
-        // The target may have died from this hit.
-        if (target == null || !target.IsAlive)
-        {
-            ReturnToPool();
-            return;
-        }
-
         if (frozenShatterEnabled &&
             !isShard &&
             slow != null &&
             slow.IsSlowed &&
-            Random.value <= freezeChance)
+            Random.value <= freezeChance &&
+            target.IsAlive)
         {
             target.ApplyStun(freezeDuration);
 
@@ -184,12 +240,9 @@ public class IceWandProjectile : MonoBehaviour
 
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
 
-        transform.rotation = Quaternion.Euler(
-            0f,
-            0f,
-            angle
-        );
+        transform.rotation = Quaternion.Euler(0f, 0f, angle);
     }
+
     private void ReturnToPool()
     {
         target = null;

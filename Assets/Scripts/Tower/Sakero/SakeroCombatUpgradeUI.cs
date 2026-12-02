@@ -2,6 +2,7 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.InputSystem;
 
 public class SakeroCombatUpgradeUI : MonoBehaviour
 {
@@ -18,11 +19,17 @@ public class SakeroCombatUpgradeUI : MonoBehaviour
     public void Initialize(SakeroCombatUpgrade combatUpgrade)
     {
         upgrade = combatUpgrade;
+        UpdateUI();
 
         if (upgrade == null)
             Debug.LogError("SakeroCombatUpgrade is missing!", this);
     }
-    
+
+    private void Start()
+    {
+        UpdateUI();
+    }
+
     private void OnEnable()
     {
         if (upgradeButton != null)
@@ -41,6 +48,12 @@ public class SakeroCombatUpgradeUI : MonoBehaviour
             DisconnectEconomy();
             ConnectEconomy();
             UpdateUI();
+        }
+
+        if (Keyboard.current != null &&
+            Keyboard.current.spaceKey.wasPressedThisFrame)
+        {
+            OnUpgradeButtonClicked();
         }
     }
 
@@ -96,7 +109,7 @@ public class SakeroCombatUpgradeUI : MonoBehaviour
         if (costText != null)
         {
             costText.text =
-                upgrade.GetBlockCost() + " Blocks\n" +
+                upgrade.GetBlockCost() + " Mana\n" +
                 upgrade.GetExpCost() + " EXP";
         }
 

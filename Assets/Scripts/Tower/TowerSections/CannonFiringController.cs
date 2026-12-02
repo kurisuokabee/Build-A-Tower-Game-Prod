@@ -132,7 +132,7 @@ public class CannonFiringController : MonoBehaviour
             ObjectPoolManager.Instance.ReturnObject(projectileObject);
             return;
         }
-
+        SoundFXManager.Instance.PlaySound("CannonAttack", 0.25f, 0.4f, 180);
         projectile.Initialize(
             target,
             cannonPrefab.gameObject,

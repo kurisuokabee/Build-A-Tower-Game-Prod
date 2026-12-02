@@ -11,12 +11,16 @@ public class EnemyMovement : MonoBehaviour
     private AttackableHealth attackableHealth;
     private AttackableSlow attackableSlow;
 
+    private float attackRangeSquared;
+
     public bool IsInAttackRange { get; private set; }
 
     private void Awake()
     {
         attackableHealth = GetComponent<AttackableHealth>();
         attackableSlow = GetComponent<AttackableSlow>();
+
+        UpdateAttackRange();
     }
 
     private void OnEnable()
@@ -52,7 +56,7 @@ public class EnemyMovement : MonoBehaviour
         float distanceSquared =
             (targetPosition - transform.position).sqrMagnitude;
 
-        IsInAttackRange = distanceSquared <= attackRange * attackRange;
+        IsInAttackRange = distanceSquared <= attackRangeSquared;
 
         if (IsInAttackRange)
             return;
@@ -68,10 +72,18 @@ public class EnemyMovement : MonoBehaviour
         );
     }
 
+    private void UpdateAttackRange()
+    {
+        attackRangeSquared = attackRange * attackRange;
+    }
+
     public void Initialize(TowerSection target, float range)
     {
         targetSection = target;
         attackRange = range;
+
+        UpdateAttackRange();
+
         IsInAttackRange = false;
     }
 }

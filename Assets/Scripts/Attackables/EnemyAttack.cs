@@ -35,11 +35,11 @@ public class EnemyAttack : MonoBehaviour
 
     private TowerSection target;
     private AttackableHealth attackableHealth;
-    private float attackTimer;
     private EnemyMovement enemyMovement;
 
+    private float attackTimer;
+
     private Vector3 originalScale;
-    private Quaternion originalRotation;
     private Coroutine attackAnimation;
 
     public AttackType CurrentAttackType => attackType;
@@ -51,7 +51,6 @@ public class EnemyAttack : MonoBehaviour
         enemyMovement = GetComponent<EnemyMovement>();
 
         originalScale = transform.localScale;
-        originalRotation = transform.rotation;
     }
 
     private void OnEnable()
@@ -125,7 +124,8 @@ public class EnemyAttack : MonoBehaviour
         if (AbyssManager.Instance == null)
             return false;
 
-        AbyssManager.Instance.DamageTowerBlocks(damage);
+        AbyssManager.Instance.DamageTower(GetCurrentDamage());
+        
         return true;
     }
 
@@ -152,7 +152,7 @@ public class EnemyAttack : MonoBehaviour
             return false;
         }
 
-        enemyProjectile.Initialize(target, projectileSpeed, damage);
+        enemyProjectile.Initialize(target, projectileSpeed, GetCurrentDamage());
         return true;
     }
 
@@ -168,17 +168,15 @@ public class EnemyAttack : MonoBehaviour
 
     private IEnumerator RangedAttackAnimation()
     {
-        Vector3 startScale = transform.localScale;
-
         Vector3 squashedScale = new Vector3(
             originalScale.x * rangedSquash,
-            originalScale.y ,
+            originalScale.y,
             originalScale.z
         );
 
         Vector3 stretchedScale = new Vector3(
             originalScale.x * rangedStretch,
-            originalScale.y ,
+            originalScale.y,
             originalScale.z
         );
 
@@ -192,7 +190,7 @@ public class EnemyAttack : MonoBehaviour
             float t = Mathf.Clamp01(timer / halfDuration);
 
             transform.localScale = Vector3.Lerp(
-                startScale,
+                originalScale,
                 squashedScale,
                 t
             );
@@ -273,7 +271,21 @@ public class EnemyAttack : MonoBehaviour
         transform.rotation = startingRotation;
         attackAnimation = null;
     }
+    private int GetCurrentDamage()
+    {
+        int aliveEnemies = 0;
 
+        foreach (AttackableHealth target in AttackableTargetRegistry.Targets)
+        {
+            if (target == null || !target.gameObject.activeInHierarchy)
+                continue;
+
+            if (target.GetComponent<EnemySetup>() != null)
+                aliveEnemies++;
+        }
+
+        return damage + aliveEnemies;
+    }
     private void OnDisable()
     {
         if (attackAnimation != null)

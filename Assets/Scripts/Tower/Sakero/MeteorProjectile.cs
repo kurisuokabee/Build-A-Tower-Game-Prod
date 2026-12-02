@@ -45,7 +45,7 @@ public class MeteorProjectile : MonoBehaviour
             !target.gameObject.activeInHierarchy ||
             !target.IsAlive)
         {
-            ReturnToPool();
+            Explode(transform.position);
             return;
         }
 

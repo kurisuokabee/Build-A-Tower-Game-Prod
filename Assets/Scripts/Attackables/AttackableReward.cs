@@ -13,11 +13,6 @@ public class AttackableReward : MonoBehaviour
     [SerializeField, Min(0)] private int blocksPerLevel = 5;
     [SerializeField, Min(0)] private int expPerLevel = 5;
 
-    [Header("Reward Popup")]
-    [SerializeField] private Color blocksColor = Color.orange;
-    [SerializeField] private Color expColor = Color.green;
-    [SerializeField] private Color upgradePointColor = Color.red;
-
     private PlayerEconomy playerEconomy;
     private TowerUtilities towerUtilities;
     private bool hasRewarded;
@@ -38,16 +33,6 @@ public class AttackableReward : MonoBehaviour
     {
         hasRewarded = false;
         nextRewardMultiplier = 1f;
-    }
-
-    public void Initialize(int exp, int blocks, float upChance)
-    {
-        useDebrisReward = false;
-
-        expReward = Mathf.Max(0, exp);
-        blocksReward = Mathf.Max(0, blocks);
-        guaranteedUpgradePoints = 0;
-        upgradePointChance = Mathf.Clamp01(upChance);
     }
 
     public void Initialize(int exp, int blocks, int upgradePoints)
@@ -113,41 +98,58 @@ public class AttackableReward : MonoBehaviour
             towerUtilities != null &&
             towerUtilities.IsZealActive;
 
+        int amount;
+
+        string message = "";
+
         switch (debrisType)
         {
             case DebrisData.DebrisType.Blocks:
-            {
-                int amount = debrisRewardAmount +
+                amount = debrisRewardAmount +
                     (blocksPerLevel * playerLevel);
 
                 if (zealActive)
                     amount *= 2;
 
-                playerEconomy.AddBlocks(amount);
-                ShowRewardPopup(amount, "Blocks", blocksColor);
+                playerEconomy.AddMana(amount);
+
+                AppendRewardLine(
+                    ref message,
+                    amount,
+                    "Mana"
+                );
                 break;
-            }
 
             case DebrisData.DebrisType.Experience:
-            {
-                int amount = debrisRewardAmount +
+                amount = debrisRewardAmount +
                     (expPerLevel * playerLevel);
 
                 if (zealActive)
                     amount *= 2;
 
                 playerEconomy.AddExp(amount);
-                ShowRewardPopup(amount, "EXP", expColor);
+
+                AppendRewardLine(
+                    ref message,
+                    amount,
+                    "EXP"
+                );
                 break;
-            }
 
             case DebrisData.DebrisType.UpgradePoint:
-            {
-                playerEconomy.AddUpgradePoints(debrisRewardAmount);
-                ShowRewardPopup(debrisRewardAmount, "Gems", upgradePointColor);
+                amount = debrisRewardAmount;
+
+                playerEconomy.AddUpgradePoints(amount);
+
+                AppendRewardLine(
+                    ref message,
+                    amount,
+                    "Gems"
+                );
                 break;
-            }
         }
+
+        ShowRewardPopup(message);
     }
 
     private void GiveNormalReward()
@@ -170,19 +172,22 @@ public class AttackableReward : MonoBehaviour
             finalExp *= 2;
         }
 
-        playerEconomy.AddBlocks(finalBlocks);
+        string message = "";
+
+        playerEconomy.AddMana(finalBlocks);
         playerEconomy.AddExp(finalExp);
 
-        ShowRewardPopup(finalBlocks, "Blocks", blocksColor);
-        ShowRewardPopup(finalExp, "EXP", expColor);
+        AppendRewardLine(ref message, finalBlocks, "Mana");
+        AppendRewardLine(ref message, finalExp, "EXP");
 
         if (guaranteedUpgradePoints > 0)
         {
             playerEconomy.AddUpgradePoints(guaranteedUpgradePoints);
-            ShowRewardPopup(
+
+            AppendRewardLine(
+                ref message,
                 guaranteedUpgradePoints,
-                "Gems",
-                upgradePointColor
+                "Gems"
             );
         }
 
@@ -190,21 +195,38 @@ public class AttackableReward : MonoBehaviour
             Random.value < finalUpgradePointChance)
         {
             playerEconomy.AddUpgradePoints(1);
-            ShowRewardPopup(1, "Gems", upgradePointColor);
+
+            AppendRewardLine(ref message, 1, "Gems");
 
             Debug.Log("Upgrade Point dropped!");
         }
+
+        ShowRewardPopup(message);
     }
 
-    private void ShowRewardPopup(int amount, string rewardName, Color color)
+    private void AppendRewardLine(
+        ref string message,
+        int amount,
+        string rewardName)
     {
-        if (amount <= 0 || RewardPopupManager.Instance == null)
+        if (amount <= 0)
+            return;
+
+        if (!string.IsNullOrEmpty(message))
+            message += "\n";
+
+        message += $"+{amount} {rewardName}";
+    }
+
+    private void ShowRewardPopup(string message)
+    {
+        if (string.IsNullOrEmpty(message) ||
+            RewardPopupManager.Instance == null)
             return;
 
         RewardPopupManager.Instance.ShowReward(
             transform.position,
-            $"+{amount} {rewardName}",
-            color
+            message
         );
     }
 }

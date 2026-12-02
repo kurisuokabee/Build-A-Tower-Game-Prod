@@ -39,25 +39,6 @@ public class ArrowFiringController : MonoBehaviour
         bool returning,
         bool homing,
         bool barrage,
-        float damage)
-    {
-        Fire(
-            target,
-            piercing,
-            returning,
-            homing,
-            barrage,
-            false,
-            damage
-        );
-    }
-
-    public void Fire(
-        AttackableHealth target,
-        bool piercing,
-        bool returning,
-        bool homing,
-        bool barrage,
         bool extraArrows,
         float damage)
     {
@@ -209,6 +190,8 @@ public class ArrowFiringController : MonoBehaviour
                 Quaternion.identity
             );
 
+        SoundFXManager.Instance.PlaySound("ArrowAttack", 0.25f, 0.3f, 180);
+
         if (arrowObject == null)
             return;
 
@@ -232,6 +215,8 @@ public class ArrowFiringController : MonoBehaviour
             homing,
             towerSection
         );
+
+        
     }
 
     public void FireHoming(

@@ -2,7 +2,7 @@
 using System;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
+using System.Collections;
 
 public class AbyssManager : MonoBehaviour
 {
@@ -18,7 +18,6 @@ public class AbyssManager : MonoBehaviour
     [SerializeField] private TowerBuilding towerBuilding;
     [SerializeField] private BossHealthBar bossHealthBar;
     [SerializeField] private TextMeshProUGUI bossNameText;
-    [SerializeField] private GameObject buildLimitText;
 
     [Header("Level 4 Win Condition")]
     [SerializeField] private float level4TargetHeight = 50f;
@@ -26,11 +25,21 @@ public class AbyssManager : MonoBehaviour
     [Header("Build Limits")]
     [SerializeField] private int[] buildLimits = { 5, 10, 15 };
 
+    [Header("Build Limit Popup")]
+    [SerializeField] private TextPopup buildLimitPopup;
+
     [Header("Boss Event UI")]
-    [SerializeField] private Button bossEventButton;
+    [SerializeField] private TextMeshProUGUI bossAlertText;
 
     [Header("Boss Spawn Settings")]
+    [SerializeField] private float bossSummonDelay = 5f;
     [SerializeField] private float bossSpawnHeightOffset = 3f;
+
+    [Header("Boss Dialogue")]
+    [SerializeField] private BossDialogueController bossDialogueController;
+
+    public bool IsBossDialoguePlaying =>
+        bossDialogueController != null && bossDialogueController.IsPlaying;
 
     public event Action<int> OnAbyssLevelChanged;
     public event Action<float, float> OnBossTimerChanged;
@@ -39,11 +48,19 @@ public class AbyssManager : MonoBehaviour
     public event Action OnBuildLimitChanged;
 
     public bool IsBossEventActive { get; private set; }
-    public bool IsLevel4HordeActive { get; private set; }
+    public bool IsBossCountdownActive => isBossCountdownActive;
+
+    private bool isBossCountdownActive;
 
     private float bossTimer;
     private float bossTotalTime;
+    private bool isInitialized;
     private GameObject activeBossInstance;
+    private int lastCountdownSecond;
+
+    private Coroutine bossMusicCoroutine;
+    private BossData activeBossData;
+    private bool hasPlayedBossMusic;
 
     public int CurrentBuildLimit
     {
@@ -84,66 +101,103 @@ public class AbyssManager : MonoBehaviour
         Instance = this;
     }
 
-    private void OnEnable()
-    {
-        if (bossEventButton != null)
-            bossEventButton.onClick.AddListener(StartBossEvent);
-    }
-
-    private void OnDisable()
-    {
-        if (bossEventButton != null)
-            bossEventButton.onClick.RemoveListener(StartBossEvent);
-    }
-
     private void OnDestroy()
     {
         if (Instance == this)
             Instance = null;
     }
 
-    private void RefreshBossButton()
-    {
-        bool shouldShow =
-            IsBuildLimitReached &&
-            !IsBossEventActive;
-
-        if (bossEventButton != null)
-            bossEventButton.gameObject.SetActive(shouldShow);
-
-        if (buildLimitText != null)
-            buildLimitText.SetActive(
-                !IsBuildLimitReached &&
-                !IsBossEventActive &&
-                currentAbyssLevel < 4
-            );
-    }
-
-    public void RefreshProgressUI()
-    {
-        OnBuildLimitChanged?.Invoke();
-        RefreshBossButton();
-    }
-
     private void Start()
     {
-        InitializeCurrentLevel();
-        RefreshProgressUI();
-
         if (bossHealthBar != null)
             bossHealthBar.Hide();
+
+        if (bossAlertText != null)
+            bossAlertText.gameObject.SetActive(false);
+
+        StartCoroutine(InitializeAfterTowerRestore());
+    }
+
+    private IEnumerator InitializeAfterTowerRestore()
+    {
+        // Wait for TowerBuilding.Start() to restore the tower.
+        yield return null;
+
+        if (SaveSystem.LoadedData != null)
+        {
+            RestoreAbyssLevel(
+                SaveSystem.LoadedData.currentAbyssLevel
+            );
+        }
+        else
+        {
+            InitializeCurrentLevel();
+        }
+
+        isInitialized = true;
+        RefreshProgressUI();
     }
 
     private void Update()
     {
+        if (!isInitialized)
+            return;
+
+        if (!IsBossEventActive &&
+            !isBossCountdownActive &&
+            currentAbyssLevel <= 3 &&
+            towerBuilding != null &&
+            towerBuilding.Sections.Count > CurrentBuildLimit)
+        {
+            SkipCurrentBoss();
+            return;
+        }
+
+        // Automatically start the boss countdown when the build limit is reached.
+        if (!IsBossEventActive &&
+            !isBossCountdownActive &&
+            IsBuildLimitReached &&
+            currentAbyssLevel <= 3)
+        {
+            BeginBossCountdown();
+        }
+
+        // Boss summon countdown.
+        if (isBossCountdownActive)
+        {
+            bossTimer -= Time.deltaTime;
+            bossTimer = Mathf.Max(0f, bossTimer);
+
+            int currentSecond = Mathf.CeilToInt(bossTimer);
+
+            if (currentSecond < lastCountdownSecond && currentSecond > 0)
+            {
+                SoundFXManager.Instance?.PlaySound("Countdown", 0.7f, 20);
+                lastCountdownSecond = currentSecond;
+            }
+
+            OnBossTimerChanged?.Invoke(bossTimer, bossTotalTime);
+
+            if (bossTimer <= 0f)
+            {
+                SpawnBoss();
+                return;
+            }
+        }
+
+        // Active boss event timer.
         if (IsBossEventActive)
         {
             bossTimer -= Time.deltaTime;
+            bossTimer = Mathf.Max(0f, bossTimer);
+
             OnBossTimerChanged?.Invoke(bossTimer, bossTotalTime);
 
             if (activeBossInstance == null ||
                 !activeBossInstance.activeInHierarchy)
             {
+                Debug.LogWarning("Boss became inactive. Ending boss event.");
+
                 EndBossEvent(true);
                 return;
             }
@@ -155,15 +209,13 @@ public class AbyssManager : MonoBehaviour
             }
         }
 
-        if (IsLevel4HordeActive &&
-            GameManager.Instance != null &&
+        // Level 4 win condition.
+        if (GameManager.Instance != null &&
             GameManager.Instance.CurrentState == GameState.Playing)
         {
             if (towerBuilding != null &&
                 towerBuilding.GetTopY() >= level4TargetHeight)
             {
-                IsLevel4HordeActive = false;
-
                 if (enemySpawner != null)
                     enemySpawner.SetHordeActive(false);
 
@@ -172,26 +224,91 @@ public class AbyssManager : MonoBehaviour
         }
     }
 
+    private void SkipCurrentBoss()
+    {
+        int skippedLevel = currentAbyssLevel;
+        int sectionCount = towerBuilding.Sections.Count;
+        int requiredLimit = CurrentBuildLimit;
+
+        Debug.Log(
+            $"Skipping Boss {skippedLevel}. " +
+            $"Tower sections: {sectionCount}, " +
+            $"Build limit: {requiredLimit}."
+        );
+
+        currentAbyssLevel++;
+
+        OnAbyssLevelChanged?.Invoke(currentAbyssLevel);
+
+        if (currentAbyssLevel == 4)
+        {
+            if (debrisSpawner != null)
+                debrisSpawner.SetSpawningEnabled(true);
+
+            if (enemySpawner != null)
+                enemySpawner.SetHordeActive(true);
+
+            Debug.Log("All remaining bosses skipped. Level 4 Endless Horde started!");
+        }
+
+        RefreshProgressUI();
+    }
+
     private void InitializeCurrentLevel()
     {
-        // Start the enemy horde when the game begins.
         if (enemySpawner != null)
             enemySpawner.SetHordeActive(true);
 
         if (debrisSpawner != null)
             debrisSpawner.SetSpawningEnabled(true);
-
-        // Only activate the Level 4 win condition when starting at Level 4.
-        IsLevel4HordeActive = currentAbyssLevel == 4;
     }
 
-    public void StartBossEvent()
+    private void BeginBossCountdown()
     {
-        if (!IsBuildLimitReached)
+        BossData data = GetCurrentBossData();
+
+        if (data == null ||
+            data.bossPrefab == null ||
+            ObjectPoolManager.Instance == null)
+        {
+            Debug.LogWarning(
+                "Cannot start boss countdown: Missing BossData or ObjectPoolManager."
+            );
+            return;
+        }
+
+        isBossCountdownActive = true;
+
+        MusicManager.Instance?.StopGameplayMusic();
+
+        bossTotalTime = Mathf.Max(0f, bossSummonDelay);
+        bossTimer = bossTotalTime;
+        lastCountdownSecond = Mathf.CeilToInt(bossTimer);
+
+        if (debrisSpawner != null)
+        {
+            debrisSpawner.SetSpawningEnabled(false);
+            debrisSpawner.ClearAllDebris();
+        }
+
+        RefreshBossUI();
+
+        OnBossTimerChanged?.Invoke(bossTimer, bossTotalTime);
+
+        Debug.Log(
+            $"Boss for Abyss Level {currentAbyssLevel} approaching!"
+        );
+
+        if (bossTimer <= 0f)
+            SpawnBoss();
+    }
+
+    private void SpawnBoss()
+    {
+        if (!isBossCountdownActive)
             return;
 
-        if (IsBossEventActive || currentAbyssLevel > 3)
-            return;
+        isBossCountdownActive = false;
 
         BossData data = GetCurrentBossData();
 
@@ -200,26 +317,22 @@ public class AbyssManager : MonoBehaviour
             ObjectPoolManager.Instance == null)
         {
             Debug.LogWarning(
-                "Cannot start boss event: Missing BossData or ObjectPoolManager."
+                "Cannot spawn boss: Missing BossData or ObjectPoolManager."
             );
+
+            RestoreDebris();
+            RefreshProgressUI();
+            MusicManager.Instance?.ResumeGameplayMusic();
             return;
         }
 
-        // Initialize boss event.
+        IsBossEventActive = true;
+        activeBossData = data;
+        hasPlayedBossMusic = false;
+
         bossTotalTime = data.eventTimerLength;
         bossTimer = bossTotalTime;
-        IsBossEventActive = true;
 
-        RefreshBossButton();
-
-        // Stop and clear active debris.
-        if (debrisSpawner != null)
-        {
-            debrisSpawner.SetSpawningEnabled(false);
-            debrisSpawner.ClearAllDebris();
-        }
-
-        // Spawn boss.
         Vector3 spawnPos = GetBossSpawnPosition();
 
         activeBossInstance = ObjectPoolManager.Instance.GetObject(
@@ -233,13 +346,15 @@ public class AbyssManager : MonoBehaviour
             Debug.LogWarning("Failed to spawn boss.");
 
             IsBossEventActive = false;
-            RefreshBossButton();
-            RestoreDebris();
+            activeBossData = null;
+            hasPlayedBossMusic = false;
 
+            RestoreDebris();
+            RefreshProgressUI();
+            MusicManager.Instance?.ResumeGameplayMusic();
             return;
         }
 
-        // Initialize boss controller.
         BossController bossController =
             activeBossInstance.GetComponent<BossController>();
 
@@ -251,25 +366,139 @@ public class AbyssManager : MonoBehaviour
             activeBossInstance = null;
 
             IsBossEventActive = false;
-            RefreshBossButton();
-            RestoreDebris();
+            activeBossData = null;
+            hasPlayedBossMusic = false;
 
+            RestoreDebris();
+            RefreshProgressUI();
+            MusicManager.Instance?.ResumeGameplayMusic();
             return;
         }
 
+        SoundFXManager.Instance?.PlaySound(data.spawnSFX, 0.25f, 20);
         bossController.Initialize(data);
 
-        // Display boss health bar.
         if (bossHealthBar != null)
             bossHealthBar.SetBoss(bossController);
 
-        bossNameText.text = data.bossName;
+        if (bossNameText != null)
+            bossNameText.text = data.bossName;
 
+        RefreshBossUI();
+
+        OnBossTimerChanged?.Invoke(bossTimer, bossTotalTime);
         OnBossEventStarted?.Invoke();
 
         Debug.Log(
             $"Boss Event started for Abyss Level {currentAbyssLevel}!"
         );
+
+        // Start dialogue, then play this boss's assigned music.
+        if (bossDialogueController != null)
+        {
+            bossDialogueController.PlayDialogue(
+                data,
+                activeBossInstance.transform
+            );
+
+            if (bossDialogueController.IsPlaying)
+            {
+                bossMusicCoroutine = StartCoroutine(
+                    PlayBossMusicAfterDialogue()
+                );
+            }
+            else
+            {
+                PlayCurrentBossMusic();
+            }
+        }
+        else
+        {
+            PlayCurrentBossMusic();
+        }
+    }
+
+    private IEnumerator PlayBossMusicAfterDialogue()
+    {
+        while (bossDialogueController != null &&
+               bossDialogueController.IsPlaying)
+        {
+            yield return null;
+        }
+
+        bossMusicCoroutine = null;
+
+        if (IsBossEventActive)
+            PlayCurrentBossMusic();
+    }
+
+    private void PlayCurrentBossMusic()
+    {
+        if (!IsBossEventActive ||
+            activeBossData == null ||
+            hasPlayedBossMusic)
+            return;
+
+        hasPlayedBossMusic = true;
+
+        Debug.Log($"Starting boss music for {activeBossData.bossName}");
+
+        MusicManager.Instance?.PlayBossMusic(activeBossData.bossMusic);
+    }
+
+    private void StopBossMusicCoroutine()
+    {
+        if (bossMusicCoroutine == null)
+            return;
+
+        StopCoroutine(bossMusicCoroutine);
+        bossMusicCoroutine = null;
+    }
+
+    private void RefreshBossUI()
+    {
+        if (bossAlertText != null)
+        {
+            bossAlertText.gameObject.SetActive(isBossCountdownActive);
+
+            if (isBossCountdownActive)
+                bossAlertText.text = "SOMETHING IS APPROACHING!";
+        }
+
+        if (buildLimitPopup == null)
+            return;
+
+        if (currentAbyssLevel >= 4)
+            buildLimitPopup.ShowPersistentText("Escape the abyss");
+        else if (IsBossEventActive)
+            buildLimitPopup.ShowPersistentText("Defeat the boss");
+        else if (isBossCountdownActive)
+            buildLimitPopup.HidePopup();
+        else if (!buildLimitPopup.IsAnimating)
+            buildLimitPopup.HidePopup();
+    }
+
+    public void ShowBuildLimitPopup()
+    {
+        if (buildLimitPopup == null ||
+            currentAbyssLevel >= 4 ||
+            IsBossEventActive ||
+            isBossCountdownActive ||
+            towerBuilding == null)
+            return;
+
+        int remaining = Mathf.Max(
+            0,
+            CurrentBuildLimit - towerBuilding.Sections.Count
+        );
+
+        buildLimitPopup.ShowConjuresRemaining(remaining);
+    }
+
+    public void RefreshProgressUI()
+    {
+        OnBuildLimitChanged?.Invoke();
+        RefreshBossUI();
     }
 
     private void EndBossEvent(bool success)
@@ -278,12 +507,15 @@ public class AbyssManager : MonoBehaviour
             return;
 
         IsBossEventActive = false;
+        hasPlayedBossMusic = false;
 
-        // Hide boss health bar.
+        StopBossMusicCoroutine();
+
+        MusicManager.Instance?.StopBossMusic();
+
         if (bossHealthBar != null)
             bossHealthBar.Hide();
 
-        // Return boss to pool.
         if (activeBossInstance != null)
         {
             if (activeBossInstance.activeInHierarchy)
@@ -300,20 +532,21 @@ public class AbyssManager : MonoBehaviour
             activeBossInstance = null;
         }
 
+        activeBossData = null;
+
         if (success)
         {
             Debug.Log(
                 $"Boss for Abyss Level {currentAbyssLevel} defeated!"
             );
 
+            BossUnlockManager.UnlockBoss(currentAbyssLevel);
+
             currentAbyssLevel++;
             OnAbyssLevelChanged?.Invoke(currentAbyssLevel);
 
             if (currentAbyssLevel == 4)
             {
-                // Activate the Level 4 horde win condition.
-                IsLevel4HordeActive = true;
-
                 if (debrisSpawner != null)
                     debrisSpawner.SetSpawningEnabled(true);
 
@@ -326,7 +559,6 @@ public class AbyssManager : MonoBehaviour
             {
                 RestoreDebris();
                 OnBuildLimitChanged?.Invoke();
-                RefreshBossButton();
             }
         }
         else
@@ -335,9 +567,9 @@ public class AbyssManager : MonoBehaviour
 
             RestoreDebris();
             OnBuildLimitChanged?.Invoke();
-            RefreshBossButton();
         }
 
+        RefreshBossUI();
         OnBossEventEnded?.Invoke(success);
     }
 
@@ -364,24 +596,50 @@ public class AbyssManager : MonoBehaviour
         return null;
     }
 
-    public float GetCurrentDifficulty()
-    {
-        if (towerBuilding == null || towerBuilding.Sections == null)
-            return 1f;
-
-        return Mathf.Max(1f, towerBuilding.Sections.Count);
-    }
-
-    public void DamageTowerBlocks(int damageAmount)
+    public void DamageTower(int damageAmount)
     {
         if (PlayerEconomy.Instance == null || damageAmount <= 0)
             return;
 
-        int currentBlocks = PlayerEconomy.Instance.Blocks;
-        int removeAmount = Mathf.Min(currentBlocks, damageAmount);
+        bool damageBlocks = UnityEngine.Random.value < 0.5f;
 
-        if (removeAmount > 0)
-            PlayerEconomy.Instance.SpendBlocks(removeAmount);
+        int removeAmount;
+
+        if (damageBlocks)
+        {
+            int currentBlocks = PlayerEconomy.Instance.Mana;
+            removeAmount = Mathf.Min(currentBlocks, damageAmount);
+
+            if (removeAmount <= 0)
+                return;
+
+            PlayerEconomy.Instance.SpendMana(removeAmount);
+        }
+        else
+        {
+            int currentExp = PlayerEconomy.Instance.Exp;
+            removeAmount = Mathf.Min(currentExp, damageAmount);
+
+            if (removeAmount <= 0)
+                return;
+
+            PlayerEconomy.Instance.SpendExp(removeAmount);
+        }
+
+        string resourceName = damageBlocks ? "Mana" : "EXP";
+
+        Vector3 popupPosition = towerBuilding.transform.position;
+        popupPosition.y += 2.5f;
+
+        SoundFXManager.Instance.PlaySound("SakeroHit", 0.5f, 0.2f, 80);
+
+        if (RewardPopupManager.Instance != null)
+        {
+            RewardPopupManager.Instance.ShowReward(
+                popupPosition,
+                $"-{removeAmount} {resourceName}"
+            );
+        }
     }
 
     private Vector3 GetBossSpawnPosition()
@@ -400,5 +658,31 @@ public class AbyssManager : MonoBehaviour
             towerBuilding.GetTopY() + bossSpawnHeightOffset,
             towerPosition.z
         );
+    }
+
+    public int GetCurrentAbyssLevel()
+    {
+        return currentAbyssLevel;
+    }
+
+    public void RestoreAbyssLevel(int level)
+    {
+        currentAbyssLevel = Mathf.Clamp(level, 1, 4);
+
+        isBossCountdownActive = false;
+        IsBossEventActive = false;
+        activeBossInstance = null;
+        activeBossData = null;
+        hasPlayedBossMusic = false;
+
+        StopBossMusicCoroutine();
+
+        bossTimer = 0f;
+        bossTotalTime = 0f;
+
+        OnAbyssLevelChanged?.Invoke(currentAbyssLevel);
+
+        InitializeCurrentLevel();
+        RefreshProgressUI();
     }
 }

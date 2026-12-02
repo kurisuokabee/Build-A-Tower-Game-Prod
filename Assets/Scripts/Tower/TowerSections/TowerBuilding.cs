@@ -4,22 +4,37 @@ using UnityEngine;
 
 public class TowerBuilding : MonoBehaviour
 {
+    [System.Serializable]
+    public class PrestigeSectionPrefab
+    {
+        public TowerUpgradeID sectionId;
+        public TowerSection prefab;
+    }
+
     public static TowerBuilding Instance { get; private set; }
 
     [Header("Tower Sections")]
     [SerializeField] private TowerSection startingBase;
     public TowerSection StartingBase => startingBase;
-    
+
     [Header("Build Cost Scaling")]
     [SerializeField] private int buildCostIncreasePerSection = 25;
+
+    [Header("Prestige Starting Sections")]
+    [SerializeField] private List<PrestigeSectionPrefab> prestigePrefabs = new();
 
     private Vector3 startingPosition;
 
     private readonly List<TowerSection> sections = new();
+    private readonly Dictionary<TowerUpgradeID, TowerSection> prestigePrefabLookup = new();
+
+    private int[] bonuses = System.Array.Empty<int>();
+
     private int successfulBuilds;
 
     public IReadOnlyList<TowerSection> Sections => sections;
     public int SuccessfulBuilds => successfulBuilds;
+
     public event System.Action OnTowerSectionsChanged;
 
     private void Awake()
@@ -33,12 +48,47 @@ public class TowerBuilding : MonoBehaviour
         Instance = this;
 
         startingPosition = transform.position;
+
+        foreach (PrestigeSectionPrefab entry in prestigePrefabs)
+        {
+            if (entry == null || entry.prefab == null)
+                continue;
+
+            if (!prestigePrefabLookup.ContainsKey(entry.sectionId))
+                prestigePrefabLookup.Add(entry.sectionId, entry.prefab);
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
     }
 
     private void Start()
     {
-        RebuildTower();
+        if (SaveSystem.LoadedData != null)
+        {
+            ApplySaveData(SaveSystem.LoadedData.towerSections);
+
+            RestoreSuccessfulBuilds(
+                SaveSystem.LoadedData.successfulBuilds
+            );
+        }
+        else
+        {
+            ApplyPrestigeLoadout();
+            RebuildTower();
+        }
+
+        CameraControls cameraControls =
+            FindAnyObjectByType<CameraControls>();
+
+        if (cameraControls != null)
+            cameraControls.RepositionForStartingTower(this);
+
         RefreshTemporaryUpgrades();
+        OnTowerSectionsChanged?.Invoke();
     }
 
     public int GetCurrentBuildCost(TowerSection section)
@@ -50,16 +100,95 @@ public class TowerBuilding : MonoBehaviour
             buildCostIncreasePerSection * successfulBuilds;
     }
 
+    
     public bool BuildTowerSection(TowerSection section)
     {
         if (section == null)
             return false;
 
-        return InsertTowerSection(0, section);
+        int insertIndex = sections.Count == 0 ? 0 : 1;
+
+        return InsertTowerSection(insertIndex, section);
+    }
+
+
+    private void ApplyPrestigeStartingLevel(TowerSection section)
+    {
+        if (section == null || section.Data == null)
+            return;
+
+        PrestigeManager prestige = PrestigeManager.Instance;
+
+        if (prestige == null)
+            return;
+
+        int startingLevel = prestige.GetStartingLevel(
+            section.Data.towerUpgradeID
+        );
+
+        section.RestorePermanentUpgradeLevel(startingLevel);
+    }
+
+    private void ApplyPrestigeLoadout()
+    {
+        PrestigeManager prestige = PrestigeManager.Instance;
+
+        if (prestige == null)
+            return;
+
+        List<(TowerSection prefab, int startingLevel)> loadout = new();
+
+        foreach (PrestigeSectionPrefab entry in prestigePrefabs)
+        {
+            if (entry == null || entry.prefab == null)
+                continue;
+
+            if (entry.prefab.Data == null ||
+                entry.prefab.Data.towerUpgradeID != entry.sectionId)
+            {
+                Debug.LogWarning(
+                    $"Prestige prefab mismatch for {entry.sectionId}!"
+                );
+
+                continue;
+            }
+
+            int quantity = prestige.GetStartingQuantity(entry.sectionId);
+            int startingLevel = prestige.GetStartingLevel(entry.sectionId);
+
+            for (int i = 0; i < quantity; i++)
+            {
+                loadout.Add((entry.prefab, startingLevel));
+            }
+        }
+
+        // Shuffle the starting sections.
+        for (int i = 0; i < loadout.Count; i++)
+        {
+            int randomIndex = Random.Range(i, loadout.Count);
+
+            (loadout[i], loadout[randomIndex]) =
+                (loadout[randomIndex], loadout[i]);
+        }
+
+        // Instantiate in randomized order.
+        foreach (var item in loadout)
+        {
+            TowerSection section = Instantiate(item.prefab);
+
+            if (section == null)
+                continue;
+
+            section.transform.SetParent(transform);
+
+            section.RestorePermanentUpgradeLevel(item.startingLevel);
+
+            sections.Add(section);
+        }
     }
 
     public bool InsertTowerSection(int index, TowerSection section)
-    {   
+    {
         if (AbyssManager.Instance != null &&
             !AbyssManager.Instance.CanBuildMoreSections)
         {
@@ -75,15 +204,9 @@ public class TowerBuilding : MonoBehaviour
         if (economy == null)
             return false;
 
-        if (!section.IsUnlocked)
-        {
-            Debug.Log("This section is locked!");
-            return false;
-        }
-
         int buildCost = GetCurrentBuildCost(section);
 
-        if (economy.Blocks < buildCost)
+        if (economy.Mana < buildCost)
         {
             Debug.Log($"Not enough Blocks! Cost: {buildCost}");
             return false;
@@ -91,8 +214,10 @@ public class TowerBuilding : MonoBehaviour
 
         index = Mathf.Clamp(index, 0, sections.Count);
 
-        if (!economy.SpendBlocks(buildCost))
+        if (!economy.SpendMana(buildCost))
             return false;
+
+        ApplyPrestigeStartingLevel(section);
 
         section.transform.SetParent(transform);
         sections.Insert(index, section);
@@ -103,14 +228,13 @@ public class TowerBuilding : MonoBehaviour
         RefreshTemporaryUpgrades();
 
         OnTowerSectionsChanged?.Invoke();
+
         AbyssManager.Instance?.RefreshProgressUI();
+        AbyssManager.Instance?.ShowBuildLimitPopup();
 
         return true;
     }
 
-    
-    
-    
     private void RebuildTower()
     {
         if (startingBase == null)
@@ -124,7 +248,6 @@ public class TowerBuilding : MonoBehaviour
                 totalHeight += section.height;
         }
 
-        // Move the tower upward from its original position.
         transform.position = startingPosition + new Vector3(
             0f,
             totalHeight,
@@ -139,7 +262,6 @@ public class TowerBuilding : MonoBehaviour
             0f
         );
 
-        // Place sections directly below the starting tower.
         float currentY = 0f;
 
         for (int i = 0; i < sections.Count; i++)
@@ -168,7 +290,6 @@ public class TowerBuilding : MonoBehaviour
 
         return sections[0];
     }
-
 
     public int GetInsertionIndex(float mouseY)
     {
@@ -284,7 +405,6 @@ public class TowerBuilding : MonoBehaviour
         if (index < 0)
             return;
 
-        // Section directly below.
         if (index > 0)
         {
             TowerSection below = sections[index - 1];
@@ -293,7 +413,6 @@ public class TowerBuilding : MonoBehaviour
                 below.TriggerAttackImmediately();
         }
 
-        // Section directly above.
         if (index < sections.Count - 1)
         {
             TowerSection above = sections[index + 1];
@@ -303,11 +422,12 @@ public class TowerBuilding : MonoBehaviour
         }
     }
 
-    
-    
     public void RefreshTemporaryUpgrades()
     {
-        int[] bonuses = new int[sections.Count];
+        if (bonuses.Length != sections.Count)
+            bonuses = new int[sections.Count];
+        else
+            System.Array.Clear(bonuses, 0, bonuses.Length);
 
         for (int i = 0; i < sections.Count; i++)
         {
@@ -324,14 +444,14 @@ public class TowerBuilding : MonoBehaviour
                     sections[i - 1] != null &&
                     sections[i - 1].isActiveAndEnabled)
                 {
-                    bonuses[i - 1]++;
+                    bonuses[i - 1] += 5;
                 }
 
                 if (i < sections.Count - 1 &&
                     sections[i + 1] != null &&
                     sections[i + 1].isActiveAndEnabled)
                 {
-                    bonuses[i + 1]++;
+                    bonuses[i + 1] += 5;
                 }
             }
 
@@ -348,8 +468,8 @@ public class TowerBuilding : MonoBehaviour
                     IsAllianceNeighbor(above))
                 {
                     bonuses[i] += 2;
-                    bonuses[i - 1] += 2;
-                    bonuses[i + 1] += 2;
+                    bonuses[i - 1] += 7;
+                    bonuses[i + 1] += 7;
                 }
             }
         }
@@ -375,5 +495,94 @@ public class TowerBuilding : MonoBehaviour
             id == TowerUpgradeID.Flail;
     }
 
+    public List<TowerSectionSaveData> CreateSaveData()
+    {
+        List<TowerSectionSaveData> data = new();
 
+        foreach (TowerSection section in sections)
+        {
+            if (section == null || section.Data == null)
+                continue;
+
+            TowerSectionUpgradeTree tree =
+                section.GetComponent<TowerSectionUpgradeTree>();
+
+            data.Add(new TowerSectionSaveData
+            {
+                sectionId = section.Data.towerUpgradeID,
+                level = section.PermanentUpgradeLevel,
+
+                selectedBranch = tree != null
+                    ? tree.SelectedBranch
+                    : TowerSectionUpgradeTree.UpgradeChoice.None,
+
+                selectedSpecialization = tree != null
+                    ? tree.SelectedSpecialization
+                    : TowerSectionUpgradeTree.UpgradeChoice.None
+            });
+        }
+
+        return data;
+    }
+
+    public void ApplySaveData(List<TowerSectionSaveData> data)
+    {
+        if (data == null)
+            return;
+
+        // Remove existing sections.
+        foreach (TowerSection section in sections)
+        {
+            if (section != null)
+                Destroy(section.gameObject);
+        }
+
+        sections.Clear();
+
+        foreach (TowerSectionSaveData savedSection in data)
+        {
+            if (!prestigePrefabLookup.TryGetValue(
+                savedSection.sectionId,
+                out TowerSection prefab))
+            {
+                Debug.LogWarning(
+                    $"Missing tower prefab for {savedSection.sectionId}."
+                );
+
+                continue;
+            }
+
+            TowerSection section = Instantiate(prefab, transform);
+
+            if (section == null)
+                continue;
+
+            section.RestorePermanentUpgradeLevel(savedSection.level);
+
+            TowerSectionUpgradeTree tree =
+                section.GetComponent<TowerSectionUpgradeTree>();
+
+            if (tree != null)
+            {
+                tree.RestoreUpgradeChoices(
+                    savedSection.selectedBranch,
+                    savedSection.selectedSpecialization,
+                    false
+                );
+            }
+
+            sections.Add(section);
+        }
+
+        RebuildTower();
+        RefreshTemporaryUpgrades();
+
+        OnTowerSectionsChanged?.Invoke();
+        AbyssManager.Instance?.RefreshProgressUI();
+    }
+
+    public void RestoreSuccessfulBuilds(int value)
+    {
+        successfulBuilds = Mathf.Max(0, value);
+    }
 }

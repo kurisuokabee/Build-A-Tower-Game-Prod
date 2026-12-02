@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 6397563595065374891}
   - component: {fileID: 6890788113105140433}
   - component: {fileID: 2740481485338405867}
+  - component: {fileID: 7689946306172860456}
   m_Layer: 3
   m_Name: Abyss 3
   m_TagString: Untagged
@@ -113,8 +114,8 @@ MonoBehaviour:
   minionEnemies:
   - {fileID: 11400000, guid: d0b5b8c15c3f0e545ae732a12ee54fe1, type: 2}
   - {fileID: 11400000, guid: 1710953894fc72745bc07182e68b50c4, type: 2}
-  minSpawnInterval: 2
-  maxSpawnInterval: 4
+  minSpawnInterval: 0.5
+  maxSpawnInterval: 2
   tower: {fileID: 0}
 --- !u!114 &7661065900250617190
 MonoBehaviour:
@@ -130,6 +131,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxHealth: 100
   giveRewards: 1
+  spriteRenderer: {fileID: 0}
+  hitDuration: 0.15
   returnToPoolOnDeath: 1
 --- !u!114 &3812733361960072294
 MonoBehaviour:
@@ -145,7 +148,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   health: {fileID: 0}
   attackableReward: {fileID: 0}
-  startingMinionKills: 15
+  startingMinionKills: 20
   additionalKillsPerCycle: 2
   startingVulnerabilityDuration: 18
   cooldownReductionPerCycle: 3
@@ -163,11 +166,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   tower: {fileID: 0}
+  startDelay: 1
+  transitionDuration: 1
   radius: 5
   rotationSpeed: 30
   heightOffset: 10
   shakeAmount: 0.05
-  shakeSpeed: 30
 --- !u!114 &6890788113105140433
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -218,3 +222,21 @@ CircleCollider2D:
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
   m_Radius: 1
+--- !u!114 &7689946306172860456
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3391023009011692513}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f217d7bd4f497f448e3aa0330e8a288, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AttackableReward
+  blocksReward: 5
+  expReward: 10
+  guaranteedUpgradePoints: 0
+  upgradePointChance: 0
+  blocksPerLevel: 5
+  expPerLevel: 5

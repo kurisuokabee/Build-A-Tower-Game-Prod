@@ -15,6 +15,10 @@ public class TowerRelocationMode : MonoBehaviour
     [SerializeField] private Color offColor = new Color32(158, 27, 40, 255);
     [SerializeField] private Color onColor = new Color32(40, 158, 27, 255);
 
+    [Header("Tooltip")]
+    [SerializeField] private string tooltipTitle = "Section Mover (M)";
+    [SerializeField] private string tooltipDescription =
+        "Select a section, then select another section to swap their positions.";
     public bool IsRelocationMode { get; private set; }
 
     public event Action<bool> OnModeChanged;
@@ -36,6 +40,18 @@ public class TowerRelocationMode : MonoBehaviour
             toggleButton.onClick.AddListener(ToggleMode);
 
         UpdateButton();
+    }
+
+    private void Update()
+    {   
+        if (GameManager.Instance == null ||
+            GameManager.Instance.CurrentState != GameState.Playing)
+            return;
+            
+        if (Input.GetKeyDown(KeyCode.M))
+        {
+            ToggleMode();
+        }
     }
 
     private void OnDestroy()
@@ -65,6 +81,28 @@ public class TowerRelocationMode : MonoBehaviour
         Debug.Log($"Tower Relocation Mode: {(enabled ? "ON" : "OFF")}");
     }
 
+    public void ShowRelocationTooltip()
+    {
+        if (TooltipManager.Instance == null)
+            return;
+
+        string status = IsRelocationMode ? "ON" : "OFF";
+
+        TooltipManager.Instance.ShowTooltip(
+            $"{tooltipTitle} - {status}",
+            tooltipDescription,
+            this
+        );
+    }
+
+    public void HideRelocationTooltip()
+    {
+        if (TooltipManager.Instance == null)
+            return;
+
+        TooltipManager.Instance.HideTooltip(this);
+    }
+    
     private void UpdateButton()
     {
         if (buttonImage != null)

@@ -43,7 +43,7 @@ public class SakeroCombatUpgrade : MonoBehaviour
 
         return sakeroCombat != null &&
                economy != null &&
-               economy.Blocks >= GetBlockCost() &&
+               economy.Mana >= GetBlockCost() &&
                economy.Exp >= GetExpCost();
     }
 
@@ -57,12 +57,12 @@ public class SakeroCombatUpgrade : MonoBehaviour
         int blockCost = GetBlockCost();
         int expCost = GetExpCost();
 
-        if (!economy.SpendBlocks(blockCost))
+        if (!economy.SpendMana(blockCost))
             return false;
 
         if (!economy.SpendExp(expCost))
         {
-            economy.AddBlocks(blockCost);
+            economy.AddMana(blockCost);
             return false;
         }
 
@@ -71,10 +71,45 @@ public class SakeroCombatUpgrade : MonoBehaviour
             attacksPerSecondPerUpgrade
         );
 
+        SoundFXManager.Instance.PlaySound("UpgradeStat", 0.5f, 0.2f);
+        TextPopup.Instance?.ShowPopup("+1 Level to Sakero Wand!");
         UpgradeLevel++;
 
         OnUpgradesChanged?.Invoke();
 
         return true;
+    }
+
+    public void RestoreUpgradeLevel(int level)
+    {
+        UpgradeLevel = Mathf.Max(0, level);
+
+        if (sakeroCombat != null)
+            ApplyRestoredUpgrades();
+
+        OnUpgradesChanged?.Invoke();
+    }
+
+    public void SetSakeroWand(SakeroWand wand)
+    {
+        sakeroCombat = wand;
+
+        if (SaveSystem.LoadedData != null)
+        {
+            RestoreUpgradeLevel(
+                SaveSystem.LoadedData.sakeroCombatUpgradeLevel
+            );
+        }
+    }
+
+    private void ApplyRestoredUpgrades()
+    {
+        for (int i = 0; i < UpgradeLevel; i++)
+        {
+            sakeroCombat.ApplyUpgrade(
+                damagePerUpgrade,
+                attacksPerSecondPerUpgrade
+            );
+        }
     }
 }

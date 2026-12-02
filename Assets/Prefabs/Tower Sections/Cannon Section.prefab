@@ -206,7 +206,7 @@ MonoBehaviour:
     upgradePointCost: 1
   - choice: 3
     upgradeName: Nuke
-    description: Creates larger explosions and deals 2 times more damage, but attacks slower.
+    description: Creates larger explosions and deals 3 times more damage, but attacks slower.
     upgradePointCost: 7
   - choice: 4
     upgradeName: Cluster
@@ -302,11 +302,11 @@ MonoBehaviour:
   cannonPrefab: {fileID: 3977554637998876182, guid: 7e69bcf05e1fe804a8aee4c25d7b8e5a, type: 3}
   areaOfEffect: 2
   projectileCount: 1
-  nukeDamageMultiplier: 2
-  nukeExplosionMultiplier: 2
-  clusterDamageMultiplier: 0.5
-  clusterExplosionMultiplier: 0.65
-  clusterSpread: 1.5
+  nukeDamageMultiplier: 3
+  nukeExplosionMultiplier: 3
+  clusterDamageMultiplier: 0.4
+  clusterExplosionMultiplier: 0.55
+  clusterSpread: 3
   stunDuration: 2
   shardDamageMultiplier: 0.5
 --- !u!114 &2085733889658794551
@@ -321,7 +321,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e76d5a46923a32b43a658bc1b3d7b1b8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TowerSectionUpgradeIndicator
-  normalSprite: {fileID: 487109150109792457}
   upgradeSprite: {fileID: 6385105939960925624}
   pulseSpeed: 2
   minAlpha: 0
@@ -515,7 +514,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 1a003b29381ac0a4db23f509537b3b1f, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 04d44e41e08ea2246a335f6d932959ae, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

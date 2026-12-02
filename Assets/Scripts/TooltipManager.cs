@@ -39,24 +39,38 @@ public class TooltipManager : MonoBehaviour
 
     private void Update()
     {
-        if (tooltipPanel != null && tooltipPanel.activeSelf)
-        {
-            RectTransform canvasRect = canvas.GetComponent<RectTransform>();
+        if (tooltipPanel == null || !tooltipPanel.activeSelf)
+            return;
 
-            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(
-                canvasRect,
-                Input.mousePosition,
-                canvas.worldCamera,
-                out Vector2 localPoint))
-            {
-                float height = tooltipRect.rect.height;
+        RectTransform canvasRect = canvas.GetComponent<RectTransform>();
 
-                tooltipRect.localPosition = localPoint + new Vector2(
-                    offset.x,
-                    height * 0.5f + Mathf.Abs(offset.y)
-                );
-            }
-        }
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
+            canvasRect,
+            Input.mousePosition,
+            canvas.worldCamera,
+            out Vector2 localPoint))
+            return;
+
+        float width = tooltipRect.rect.width;
+        float height = tooltipRect.rect.height;
+
+        Rect bounds = canvasRect.rect;
+
+        Vector2 position = localPoint + new Vector2(
+            offset.x,
+            height * 0.5f + Mathf.Abs(offset.y)
+        );
+
+        float minX = bounds.xMin + width * tooltipRect.pivot.x;
+        float maxX = bounds.xMax - width * (1f - tooltipRect.pivot.x);
+
+        float minY = bounds.yMin + height * tooltipRect.pivot.y;
+        float maxY = bounds.yMax - height * (1f - tooltipRect.pivot.y);
+
+        position.x = Mathf.Clamp(position.x, minX, maxX);
+        position.y = Mathf.Clamp(position.y, minY, maxY);
+
+        tooltipRect.localPosition = position;
     }
 
     public void ShowTooltip(string title, string description, object owner)

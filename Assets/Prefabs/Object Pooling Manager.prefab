@@ -1,0 +1,82 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &8645240845636240594
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2210128078110227167}
+  - component: {fileID: 6681366014843882412}
+  - component: {fileID: 8707686298004574666}
+  m_Layer: 0
+  m_Name: Object Pooling Manager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2210128078110227167
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8645240845636240594}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6681366014843882412
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8645240845636240594}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5723b789a04aae439319ad7efe294f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  defaultCapacity: 10
+  maxSize: 100
+--- !u!114 &8707686298004574666
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8645240845636240594}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f692d6b095ce6548bac913d6f9fa0e0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  objectsToPreload:
+  - prefab: {fileID: 2654689790271728933, guid: efbe09dda312b0440bed435d7f99dd84, type: 3}
+    count: 20
+  - prefab: {fileID: 3584996985366035006, guid: 7e69bcf05e1fe804a8aee4c25d7b8e5a, type: 3}
+    count: 20
+  - prefab: {fileID: 6819711539384968529, guid: 23958c8482ca8a1409595d46e05b5718, type: 3}
+    count: 20
+  - prefab: {fileID: 6231459635095629281, guid: f0064f42febcd5d4aa4045524a82deb5, type: 3}
+    count: 40
+  - prefab: {fileID: 9085742504743057461, guid: ec23ce25fa1652947a0d1a83a8105baf, type: 3}
+    count: 60
+  - prefab: {fileID: 8851811888364894063, guid: b559f0286e7da784e9b246186bf27777, type: 3}
+    count: 20
+  - prefab: {fileID: 9009934065505318917, guid: a06ed7fcf635fa04a80cf19027fb5774, type: 3}
+    count: 20
+  - prefab: {fileID: 3751336812300177486, guid: b60613faf0cc0554db1f2027f7a5e30f, type: 3}
+    count: 20
+  - prefab: {fileID: 3151792904723360959, guid: 45518428660c04643a1877f075ed4d09, type: 3}
+    count: 20
+  - prefab: {fileID: 4608173635784036878, guid: e1a5f6d1a26a62849ba9d2b74573cb0c, type: 3}
+    count: 50

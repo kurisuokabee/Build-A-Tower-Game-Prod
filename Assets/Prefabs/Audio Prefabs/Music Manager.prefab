@@ -27,7 +27,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5922046221584060451}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -48,12 +48,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MusicManager
   musicSource: {fileID: 8232489121369326039}
   ambienceSource: {fileID: 1009215821249308579}
-  menuMusic: {fileID: 8300000, guid: 6a7511689c856224fbdc9b6fb529cc70, type: 3}
-  menuVolume: 1
+  menuMusic: {fileID: 8300000, guid: 2600fa07f88d51b48ae3215c889a0707, type: 3}
+  menuVolume: 0.2
   gameplayTracks: []
   gameplayVolume: 0.25
-  ambienceMusic: {fileID: 8300000, guid: 62c724a766ea94148a8e608800f6d667, type: 3}
-  ambienceVolume: 0.1
+  bossVolume: 0.1
+  endingCutsceneMusic: {fileID: 8300000, guid: 0efe4c28592ca1b468152296f0d9ea7d, type: 3}
+  endingCutsceneVolume: 0.2
+  ambienceMusic: {fileID: 8300000, guid: 5fd857602b22e834484f8ca8473defaf, type: 3}
+  ambienceVolume: 0.3
 --- !u!82 &8232489121369326039
 AudioSource:
   m_ObjectHideFlags: 0
@@ -66,14 +69,14 @@ AudioSource:
   OutputAudioMixerGroup: {fileID: 3667624814450730955, guid: 48124b4fb42653e468198ac6686ff576, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
-  m_PlayOnAwake: 1
+  m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
   Loop: 0
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0
-  Priority: 128
+  Priority: 0
   DopplerLevel: 1
   MinDistance: 1
   MaxDistance: 500
@@ -163,7 +166,7 @@ AudioSource:
   OutputAudioMixerGroup: {fileID: 3667624814450730955, guid: 48124b4fb42653e468198ac6686ff576, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
-  m_PlayOnAwake: 1
+  m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
   Loop: 0

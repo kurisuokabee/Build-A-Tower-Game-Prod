@@ -63,6 +63,11 @@ public class BossController : MonoBehaviour
             return;
 
         IsDefeated = true;
+
+        // Ensure the boss reward is granted.
+        if (attackableReward != null)
+            attackableReward.GiveReward();
+
         OnBossDefeated?.Invoke();
 
         OnDefeated();

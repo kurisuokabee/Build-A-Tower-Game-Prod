@@ -16,8 +16,6 @@ public class TooltipTrigger : MonoBehaviour,
         if (TooltipManager.Instance == null)
             return;
 
-        
-
         TooltipManager.Instance.ShowTooltip(
             tooltipTitle,
             tooltipDescription,

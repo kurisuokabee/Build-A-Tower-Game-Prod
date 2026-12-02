@@ -17,6 +17,9 @@ public class CameraControls : MonoBehaviour
     [SerializeField] private float groundLimit = 0f;
     [SerializeField] private float ceilingLimit = 20f;
 
+    [Header("Starting Camera Position")]
+    [SerializeField] private Vector2 startingOffset = new Vector2(0f, 2f);
+
     private Camera cam;
     private float originalZoom;
     private float targetZoom;
@@ -28,6 +31,29 @@ public class CameraControls : MonoBehaviour
 
         originalZoom = cam.orthographicSize;
         targetZoom = originalZoom;
+
+        transform.position = ClampCameraPosition(transform.position);
+    }
+
+    // Called after the starting tower has been built.
+    public void RepositionForStartingTower(TowerBuilding tower)
+    {
+        if (tower == null)
+            return;
+
+        float bottomY = tower.GetBottomY();
+        float topY = tower.GetTopY();
+
+        float centerY = (bottomY + topY) * 0.5f;
+
+        Vector3 position = transform.position;
+
+        position.x = tower.transform.position.x + startingOffset.x;
+        position.y = centerY + startingOffset.y;
+
+        transform.position = ClampCameraPosition(position);
+
+        targetZoom = cam.orthographicSize;
     }
 
     private void Update()
@@ -49,17 +75,17 @@ public class CameraControls : MonoBehaviour
 
         targetZoom -= Mathf.Sign(scrollInput) * zoomSpeed;
 
-        float bottomY = transform.position.y - cam.orthographicSize;
+        float availableHeight = ceilingLimit - groundLimit;
 
-        float maxAllowedZoom = Mathf.Max(
-            originalZoom,
-            ceilingLimit - bottomY
+        float maximumZoom = Mathf.Min(
+            maxZoomOut,
+            availableHeight * 0.5f
         );
 
         targetZoom = Mathf.Clamp(
             targetZoom,
-            originalZoom,
-            Mathf.Min(maxZoomOut, maxAllowedZoom)
+            Mathf.Min(originalZoom, maximumZoom),
+            maximumZoom
         );
     }
 
@@ -70,7 +96,7 @@ public class CameraControls : MonoBehaviour
         float newZoom = Mathf.Lerp(
             oldZoom,
             targetZoom,
-            zoomSmoothness * Time.deltaTime
+            zoomSmoothness * Time.unscaledDeltaTime
         );
 
         if (Mathf.Approximately(oldZoom, newZoom))
@@ -78,20 +104,13 @@ public class CameraControls : MonoBehaviour
 
         Vector3 position = transform.position;
 
-        float oldTop = position.y + oldZoom;
+        // Keep the bottom edge anchored while zooming.
         float oldBottom = position.y - oldZoom;
-
-        bool zoomingOut = newZoom > oldZoom;
-        bool topAtCeiling = oldTop >= ceilingLimit - 0.01f;
+        position.y = oldBottom + newZoom;
 
         cam.orthographicSize = newZoom;
 
-        if (zoomingOut && topAtCeiling)
-            position.y = ceilingLimit - newZoom;
-        else
-            position.y = oldBottom + newZoom;
-
-        transform.position = position;
+        transform.position = ClampCameraPosition(position);
     }
 
     private void HandlePan()
@@ -123,9 +142,14 @@ public class CameraControls : MonoBehaviour
         float minY = groundLimit + halfHeight;
         float maxY = ceilingLimit - halfHeight;
 
-        position.y = maxY < minY
-            ? minY
-            : Mathf.Clamp(position.y, minY, maxY);
+        if (maxY < minY)
+        {
+            position.y = (groundLimit + ceilingLimit) * 0.5f;
+        }
+        else
+        {
+            position.y = Mathf.Clamp(position.y, minY, maxY);
+        }
 
         return position;
     }

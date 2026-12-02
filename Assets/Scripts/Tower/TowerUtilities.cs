@@ -1,4 +1,5 @@
 
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -12,18 +13,15 @@ public class TowerUtilities : MonoBehaviour
     [SerializeField] private Button zealButton;
     [SerializeField] private Button serenityButton;
 
-    [Header("Cooldown Sliders")]
-    [SerializeField] private Slider rageCooldownSlider;
-    [SerializeField] private Slider zealCooldownSlider;
-    [SerializeField] private Slider serenityCooldownSlider;
+    [Header("Cooldown Fill Images")]
+    [SerializeField] private Image rageCooldownFill;
+    [SerializeField] private Image zealCooldownFill;
+    [SerializeField] private Image serenityCooldownFill;
 
-    [Header("Slider Backgrounds")]
-    [SerializeField] private Image rageBackground;
-    [SerializeField] private Image zealBackground;
-    [SerializeField] private Image serenityBackground;
-
-    [SerializeField] private Color cooldownColor = Color.gray;
-    [SerializeField] private Color readyColor = Color.white;
+    [Header("Cooldown Text")]
+    [SerializeField] private TMP_Text rageCooldownText;
+    [SerializeField] private TMP_Text zealCooldownText;
+    [SerializeField] private TMP_Text serenityCooldownText;
 
     [Header("Rage")]
     [SerializeField] private float rageDuration = 10f;
@@ -40,13 +38,18 @@ public class TowerUtilities : MonoBehaviour
 
     [Header("Active Utility Effect")]
     [SerializeField] private ParticleSystem activeUtilityEffect;
+
     private float rageEndTime;
     private float zealEndTime;
     private float serenityEndTime;
 
     private float rageReadyTime;
     private float zealReadyTime;
-    private float serenityReadyTime;
+    private float serenityReadyTime;    
+
+    private bool rageWasReady;
+    private bool zealWasReady;
+    private bool serenityWasReady;
 
     public bool IsRageActive => Time.time < rageEndTime;
     public bool IsZealActive => Time.time < zealEndTime;
@@ -82,39 +85,59 @@ public class TowerUtilities : MonoBehaviour
         if (serenityButton != null)
             serenityButton.onClick.AddListener(UseSerenity);
 
-        InitializeSlider(rageCooldownSlider);
-        InitializeSlider(zealCooldownSlider);
-        InitializeSlider(serenityCooldownSlider);
+        InitializeFill(rageCooldownFill);
+        InitializeFill(zealCooldownFill);
+        InitializeFill(serenityCooldownFill);
     }
 
     private void Start()
     {
-        // Start all utilities on cooldown.
-        rageReadyTime = Time.time + rageCooldown;
-        zealReadyTime = Time.time + zealCooldown;
-        serenityReadyTime = Time.time + serenityCooldown;
+        if (SaveSystem.LoadedData != null &&
+            SaveSystem.LoadedData.utilityCooldowns != null)
+        {
+            RestoreSaveData(
+                SaveSystem.LoadedData.utilityCooldowns
+            );
+        }
+        else
+        {
+            // New game: Start all utilities on cooldown.
+            rageReadyTime = Time.time + rageCooldown;
+            zealReadyTime = Time.time + zealCooldown;
+            serenityReadyTime = Time.time + serenityCooldown;
+        }
 
         UpdateButtonStates();
-        UpdateCooldownSliders();
+        UpdateCooldownFills();
+        UpdateCooldownTexts();
+
+        rageWasReady = RageCooldownRemaining <= 0f;
+        zealWasReady = ZealCooldownRemaining <= 0f;
+        serenityWasReady = SerenityCooldownRemaining <= 0f;
     }
 
     private void Update()
-    {   
+    {
         HandleUtilityInput();
+        CheckUtilityReadySounds();
+
         UpdateButtonStates();
-        UpdateCooldownSliders();
+        UpdateCooldownFills();
+        UpdateCooldownTexts();
         UpdateUtilityEffect();
     }
 
-    private void InitializeSlider(Slider slider)
+    private void InitializeFill(Image fill)
     {
-        if (slider == null)
+        if (fill == null)
             return;
 
-        slider.minValue = 0f;
-        slider.maxValue = 1f;
-        slider.value = 0f;
+        fill.type = Image.Type.Filled;
+        fill.fillMethod = Image.FillMethod.Vertical;
+        fill.fillOrigin = (int)Image.OriginVertical.Bottom;
+        fill.fillAmount = 0f;
     }
+
     private void UpdateUtilityEffect()
     {
         if (activeUtilityEffect == null)
@@ -126,13 +149,9 @@ public class TowerUtilities : MonoBehaviour
             IsSerenityActive;
 
         if (anyUtilityActive && !activeUtilityEffect.isPlaying)
-        {
             activeUtilityEffect.Play();
-        }
         else if (!anyUtilityActive && activeUtilityEffect.isPlaying)
-        {
             activeUtilityEffect.Stop();
-        }
     }
 
     private void HandleUtilityInput()
@@ -153,6 +172,7 @@ public class TowerUtilities : MonoBehaviour
         if (Keyboard.current.sKey.wasPressedThisFrame)
             UseSerenity();
     }
+
     private void UpdateButtonStates()
     {
         if (rageButton != null)
@@ -165,48 +185,42 @@ public class TowerUtilities : MonoBehaviour
             serenityButton.interactable = SerenityCooldownRemaining <= 0f;
     }
 
-    private void UpdateCooldownSliders()
+    private void UpdateCooldownFills()
     {
-        UpdateSlider(
-            rageCooldownSlider,
-            rageBackground,
-            RageCooldownRemaining,
-            rageCooldown
-        );
-
-        UpdateSlider(
-            zealCooldownSlider,
-            zealBackground,
-            ZealCooldownRemaining,
-            zealCooldown
-        );
-
-        UpdateSlider(
-            serenityCooldownSlider,
-            serenityBackground,
-            SerenityCooldownRemaining,
-            serenityCooldown
-        );
+        UpdateFill(rageCooldownFill, RageCooldownRemaining, rageCooldown);
+        UpdateFill(zealCooldownFill, ZealCooldownRemaining, zealCooldown);
+        UpdateFill(serenityCooldownFill, SerenityCooldownRemaining, serenityCooldown);
     }
 
-    private void UpdateSlider(
-        Slider slider,
-        Image background,
-        float remaining,
-        float cooldown)
+    private void UpdateFill(Image fill, float remaining, float cooldown)
     {
-        if (slider != null)
-        {
-            slider.value = cooldown > 0f
-                ? 1f - (remaining / cooldown)
-                : 1f;
-        }
+        if (fill == null)
+            return;
 
-        if (background != null)
+        fill.fillAmount = cooldown > 0f
+            ? 1f - (remaining / cooldown)
+            : 1f;
+    }
+
+    private void UpdateCooldownTexts()
+    {
+        UpdateCooldownText(rageCooldownText, "Rage", RageCooldownRemaining);
+        UpdateCooldownText(zealCooldownText, "Zeal", ZealCooldownRemaining);
+        UpdateCooldownText(serenityCooldownText, "Serenity", SerenityCooldownRemaining);
+    }
+
+    private void UpdateCooldownText(TMP_Text text, string utilityName, float remaining)
+    {
+        if (text == null)
+            return;
+
+        if (remaining > 0f)
         {
-            background.color = remaining > 0f
-                ? cooldownColor
-                : readyColor;
+            text.text = $"{utilityName} {Mathf.CeilToInt(remaining)}s";
+        }
+        else
+        {
+            text.text = $"{utilityName} RDY";
         }
     }
 
@@ -234,7 +248,9 @@ public class TowerUtilities : MonoBehaviour
         rageReadyTime = Time.time + rageCooldown;
 
         Debug.Log($"Rage activated! {rageMultiplier}x attack speed and damage for {rageDuration} seconds.");
-
+        ParticleEffectPlayer.Instance.PlayEffect(rageDuration, Color.red);
+        TextPopup.Instance?.ShowPopup("Sakero Raged!");
+        SoundFXManager.Instance.PlaySound("Utility", 0.5f);
         UpdateButtonStates();
     }
 
@@ -247,7 +263,9 @@ public class TowerUtilities : MonoBehaviour
         zealReadyTime = Time.time + zealCooldown;
 
         Debug.Log($"Zeal activated! Blocks and EXP rewards are doubled for {zealDuration} seconds.");
-
+        TextPopup.Instance?.ShowPopup("Sakero is Zealous!");
+        ParticleEffectPlayer.Instance.PlayEffect(zealDuration, Color.yellow);
+        SoundFXManager.Instance.PlaySound("Utility", 0.5f);
         UpdateButtonStates();
     }
 
@@ -260,7 +278,49 @@ public class TowerUtilities : MonoBehaviour
         serenityReadyTime = Time.time + serenityCooldown;
 
         Debug.Log($"Serenity activated! Sakero attacks all targets for {serenityDuration} seconds.");
-
+        ParticleEffectPlayer.Instance.PlayEffect(serenityDuration, Color.rebeccaPurple);
+        TextPopup.Instance?.ShowPopup("Sakero reached Serenity!");
+        SoundFXManager.Instance.PlaySound("Utility", 0.5f);
         UpdateButtonStates();
+    }
+
+    public UtilityCooldownSaveData CreateSaveData()
+    {
+        return new UtilityCooldownSaveData
+        {
+            rageRemaining = RageCooldownRemaining,
+            zealRemaining = ZealCooldownRemaining,
+            serenityRemaining = SerenityCooldownRemaining
+        };
+    }
+
+    public void RestoreSaveData(UtilityCooldownSaveData data)
+    {
+        if (data == null)
+            return;
+
+        rageReadyTime = Time.time + Mathf.Max(0f, data.rageRemaining);
+        zealReadyTime = Time.time + Mathf.Max(0f, data.zealRemaining);
+        serenityReadyTime = Time.time + Mathf.Max(0f, data.serenityRemaining);
+    }
+
+    private void CheckUtilityReadySounds()
+    {
+        bool rageReady = RageCooldownRemaining <= 0f;
+        bool zealReady = ZealCooldownRemaining <= 0f;
+        bool serenityReady = SerenityCooldownRemaining <= 0f;
+
+        if (rageReady && !rageWasReady)
+            SoundFXManager.Instance.PlaySound("UtilityReady", 0.5f, 0, 40);
+
+        if (zealReady && !zealWasReady)
+            SoundFXManager.Instance.PlaySound("UtilityReady", 0.5f, 0, 40);
+
+        if (serenityReady && !serenityWasReady)
+            SoundFXManager.Instance.PlaySound("UtilityReady", 0.5f, 0, 40);
+
+        rageWasReady = rageReady;
+        zealWasReady = zealReady;
+        serenityWasReady = serenityReady;
     }
 }

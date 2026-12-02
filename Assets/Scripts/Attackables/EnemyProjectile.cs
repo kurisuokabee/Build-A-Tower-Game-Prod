@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class EnemyProjectile : MonoBehaviour
 {
+    private const float HitDistanceSquared = 0.01f;
+
     private TowerSection target;
     private float moveSpeed;
     private int damage;
@@ -13,6 +15,11 @@ public class EnemyProjectile : MonoBehaviour
     private void Awake()
     {
         pooledObject = GetComponent<PooledObject>();
+    }
+
+    private void OnEnable()
+    {
+        target = null;
     }
 
     public void Initialize(
@@ -43,11 +50,16 @@ public class EnemyProjectile : MonoBehaviour
             moveSpeed * Time.deltaTime
         );
 
-        if ((targetPosition - transform.position).sqrMagnitude <= 0.01f)
+        if ((targetPosition - transform.position).sqrMagnitude <= HitDistanceSquared)
         {
             if (canDamageTower && AbyssManager.Instance != null)
-                AbyssManager.Instance.DamageTowerBlocks(damage);
+            {
+                AbyssManager.Instance.DamageTower(damage);
+                
+            }
+                
 
+            
             ReturnToPool();
         }
     }
@@ -60,5 +72,10 @@ public class EnemyProjectile : MonoBehaviour
             pooledObject.ReturnToPool();
         else
             ObjectPoolManager.Instance?.ReturnObject(gameObject);
+    }
+
+    private void OnDisable()
+    {
+        target = null;
     }
 }

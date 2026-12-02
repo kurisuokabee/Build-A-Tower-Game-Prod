@@ -28,7 +28,7 @@ Transform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 1818583893516432672}
   m_Father: {fileID: 0}
@@ -50,6 +50,8 @@ MonoBehaviour:
   duration: 0.34
   rewardMultiplier: 2
   damagePerAdditionalEnemy: 0.25
+  vortexParticles: {fileID: 7705275605573161386}
+  visualBaseRadius: 1
 --- !u!1 &6339194981556436647
 GameObject:
   m_ObjectHideFlags: 0

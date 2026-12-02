@@ -48,6 +48,9 @@ public class CannonProjectile : MonoBehaviour
     private AttackableHealth assignedTarget;
     private AttackableHealth ignoredTarget;
 
+    private readonly List<AttackableHealth> targetSnapshot =
+        new List<AttackableHealth>(64);
+
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -265,6 +268,7 @@ public class CannonProjectile : MonoBehaviour
         ReturnToPool();
     }
 
+    
     private void DamageAllInRange(
         Vector2 center,
         float radius,
@@ -273,11 +277,19 @@ public class CannonProjectile : MonoBehaviour
         IReadOnlyList<AttackableHealth> targets =
             AttackableTargetRegistry.Targets;
 
+        targetSnapshot.Clear();
+
+        // Copy targets before applying damage.
+        for (int i = 0; i < targets.Count; i++)
+        {
+            targetSnapshot.Add(targets[i]);
+        }
+
         float radiusSquared = radius * radius;
 
-        for (int i = targets.Count - 1; i >= 0; i--)
+        for (int i = targetSnapshot.Count - 1; i >= 0; i--)
         {
-            AttackableHealth target = targets[i];
+            AttackableHealth target = targetSnapshot[i];
 
             if (target == null ||
                 !target.gameObject.activeInHierarchy ||
@@ -289,15 +301,18 @@ public class CannonProjectile : MonoBehaviour
             Vector2 offset =
                 (Vector2)target.transform.position - center;
 
-            if (offset.sqrMagnitude <= radiusSquared)
-            {
-                ApplyWandImpact(target);
+            if (offset.sqrMagnitude > radiusSquared)
+                continue;
 
-                if (target.IsAlive)
-                    target.TakeDamage(damageAmount);
+            ApplyWandImpact(target);
+
+            if (target != null && target.IsAlive)
+            {
+                target.TakeDamage(damageAmount);
             }
         }
     }
+
 
     private void ApplyWandImpact(AttackableHealth target)
     {

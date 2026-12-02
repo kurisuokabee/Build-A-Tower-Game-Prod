@@ -6,14 +6,12 @@ public class VortexWand : SakeroWand
     [Header("Vortex")]
     [SerializeField] private VortexEffect vortexPrefab;
 
-    [Header("Serenity")]
-    [SerializeField] private float serenityVortexDuration = 3f;
-
     private VortexEffect cursorVortex;
-    private float serenityTimer;
+    private VortexEffect serenityVortex;
 
     private bool hasLeftUpgrade;
     private bool hasRightUpgrade;
+    private bool wasSerenityActive;
 
     public void SetLeftUpgradeEnabled(bool enabled)
     {
@@ -37,21 +35,28 @@ public class VortexWand : SakeroWand
         if (serenityActive)
         {
             DestroyCursorVortex();
-            serenityTimer += Time.deltaTime;
 
-            float interval =
-                1f / Mathf.Max(0.01f, CurrentAttacksPerSecond);
+            if (!wasSerenityActive)
+                SpawnSerenityVortex();
 
-            if (serenityTimer >= interval)
+            wasSerenityActive = true;
+
+            if (serenityVortex != null)
             {
-                serenityTimer -= interval;
-                AttackAllTargetsWithVortex();
+                Vector3 vortexPosition = transform.position;
+                vortexPosition.y += 2;
+
+                serenityVortex.transform.position = vortexPosition;
             }
 
             return;
         }
 
-        serenityTimer = 0f;
+        if (wasSerenityActive)
+        {
+            DestroySerenityVortex();
+            wasSerenityActive = false;
+        }
 
         AttackableHealth target =
             GetHoveredEnemy(GetMouseWorldPosition());
@@ -65,38 +70,22 @@ public class VortexWand : SakeroWand
         FollowCursorVortex();
     }
 
-    private void AttackAllTargetsWithVortex()
+    private void SpawnSerenityVortex()
     {
-        var targets = AttackableTargetRegistry.Targets;
+        DestroySerenityVortex();
 
-        if (targets == null)
-            return;
+        Vector3 spawnPosition = transform.position;
+            spawnPosition.y += 2;
 
-        float rangeSquared = serenityRange * serenityRange;
-        Vector2 sakeroPosition = transform.position;
-
-        for (int i = targets.Count - 1; i >= 0; i--)
-        {
-            AttackableHealth target = targets[i];
-
-            if (target == null ||
-                !target.gameObject.activeInHierarchy ||
-                !target.IsAlive)
-                continue;
-
-            Vector2 offset =
-                (Vector2)target.transform.position - sakeroPosition;
-
-            if (offset.sqrMagnitude > rangeSquared)
-                continue;
-
-            VortexEffect vortex = SpawnVortex(
-                target.transform.position,
+            serenityVortex = SpawnVortex(
+                spawnPosition,
                 true
             );
 
-            if (vortex != null)
-                vortex.SetTemporaryPersistent(serenityVortexDuration);
+        if (serenityVortex != null)
+        {
+            serenityVortex.SetRadius(serenityRange);
+            serenityVortex.SetPersistent(true);
         }
     }
 
@@ -131,9 +120,25 @@ public class VortexWand : SakeroWand
         cursorVortex = null;
     }
 
+    private void DestroySerenityVortex()
+    {
+        if (serenityVortex == null)
+            return;
+
+        ReturnVortex(serenityVortex.gameObject);
+        serenityVortex = null;
+    }
+
     public void CreateImpactVortex(Vector3 position)
     {
         VortexEffect vortex = SpawnVortex(position, false);
+
+        if (SoundFXManager.Instance != null)
+        {
+            SoundFXManager.Instance.PlaySound(
+                "Vortex", 0.25f, 0.2f, 180
+            );
+        }
 
         if (vortex != null)
             vortex.PullTargetsOnce();
@@ -181,7 +186,10 @@ public class VortexWand : SakeroWand
         );
 
         vortex.SetPersistent(persistent);
-        vortex.SetUpgrades(hasLeftUpgrade, hasRightUpgrade);
+        vortex.SetUpgrades(
+            hasLeftUpgrade,
+            hasRightUpgrade
+        );
 
         return vortex;
     }
@@ -200,6 +208,10 @@ public class VortexWand : SakeroWand
     protected override void OnDisable()
     {
         DestroyCursorVortex();
+        DestroySerenityVortex();
+
+        wasSerenityActive = false;
+
         base.OnDisable();
     }
 }

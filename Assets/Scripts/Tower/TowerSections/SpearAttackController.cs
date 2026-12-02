@@ -128,6 +128,8 @@ public class SpearAttackController : MonoBehaviour
                 stunDuration
             )
         );
+
+        SoundFXManager.Instance.PlaySound("SpearAttack", 0.25f, 0.4f, 180);
     }
 
     private IEnumerator ThrustRoutine(
@@ -250,14 +252,15 @@ public class SpearAttackController : MonoBehaviour
         }
     }
 
+    
     private void DetectHits(
         float damage,
         bool doubleDamage,
         bool isStunning,
         float stunDuration)
     {
-        IReadOnlyList<AttackableHealth> targets =
-            AttackableTargetRegistry.Targets;
+        List<AttackableHealth> targets =
+            new List<AttackableHealth>(AttackableTargetRegistry.Targets);
 
         Vector2 leftPosition = GetHeadPosition(leftHead, leftSpear);
         Vector2 rightPosition = GetHeadPosition(rightHead, rightSpear);
@@ -304,13 +307,12 @@ public class SpearAttackController : MonoBehaviour
                 ? damage * 2f
                 : damage;
 
-        
             towerSection?.ApplyWandImpact(target);
 
-            if (target.IsAlive)
+            if (target != null && target.IsAlive)
                 target.TakeDamage(finalDamage);
 
-            if (target.IsAlive && isStunning)
+            if (target != null && target.IsAlive && isStunning)
                 target.ApplyStun(stunDuration);
         }
     }

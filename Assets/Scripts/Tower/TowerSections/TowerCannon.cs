@@ -221,7 +221,7 @@ public class TowerCannon : TowerSection
 
     protected override void ApplyUpgradeStats()
     {
-        Damage += 0.25f;
-        AttacksPerSecond += 0.15f;
+        Damage += 0.5f;
+        AttacksPerSecond += 0.05f;
     }
 }

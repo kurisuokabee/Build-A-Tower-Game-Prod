@@ -24,7 +24,8 @@ public class TowerSectionRelocator : MonoBehaviour
 
         if (TowerRelocationMode.Instance == null ||
             !TowerRelocationMode.Instance.IsRelocationMode)
-        {
+        {   
+            CancelMove();
             return;
         }
 

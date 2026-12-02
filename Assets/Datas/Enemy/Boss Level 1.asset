@@ -16,7 +16,13 @@ MonoBehaviour:
   bossPrefab: {fileID: 520402481058813827, guid: 234b5adb49f6333449f07c16c89203b8, type: 3}
   bossSprite: {fileID: 21300000, guid: 4bac577f9d3c75949b4672a064c3b01e, type: 3}
   eventTimerLength: 60
-  maxHealth: 1000
+  bossMusic: {fileID: 8300000, guid: 9898bc4c23de2ca4c88e1d360bb4f626, type: 3}
+  spawnSFX: Boss1Spawn
+  maxHealth: 3737
   blocksReward: 1000
   expReward: 1000
-  upgradePointsReward: 5
+  upgradePointsReward: 10
+  dialogueLines:
+  - Who are you?
+  - What are you doing here?
+  - Where did you come from?

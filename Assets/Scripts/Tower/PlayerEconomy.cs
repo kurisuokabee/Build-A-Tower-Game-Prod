@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using System;
 
@@ -6,7 +7,7 @@ public class PlayerEconomy : MonoBehaviour
     public static PlayerEconomy Instance { get; private set; }
 
     [Header("Starting Resources")]
-    [SerializeField] private int startingBlocks = 0;
+    [SerializeField] private int startingMana = 0;
     [SerializeField] private int startingExp = 0;
     [SerializeField] private int startingUpgradePoints = 0;
 
@@ -14,13 +15,7 @@ public class PlayerEconomy : MonoBehaviour
     [SerializeField] private int baseExpRequired = 100;
     [SerializeField] private float expGrowth = 1.25f;
 
-    [Header("Block Capacity")]
-    [SerializeField] private float maxBlocksMultiplier = 1.5f;
-    
-    public int MaxBlocks =>
-        Mathf.CeilToInt(startingBlocks * Mathf.Pow(maxBlocksMultiplier, Level - 1));
-
-    public int Blocks { get; private set; }
+    public int Mana { get; private set; }
     public int Exp { get; private set; }
     public int Level { get; private set; } = 1;
 
@@ -28,7 +23,7 @@ public class PlayerEconomy : MonoBehaviour
     public int ExpToNextLevel { get; private set; }
 
     public int UpgradePoints { get; private set; }
-    
+
     public event Action OnResourcesChanged;
 
     private void Awake()
@@ -41,21 +36,24 @@ public class PlayerEconomy : MonoBehaviour
 
         Instance = this;
 
-        Blocks = Mathf.Min(startingBlocks, MaxBlocks);
+        Mana = startingMana;
         Exp = startingExp;
         UpgradePoints = startingUpgradePoints;
-
+        
         UpdateExpRequirement();
 
-         if (SaveSystem.LoadedData != null)
+        if (SaveSystem.LoadedData != null)
+        {
             ApplySaveData(SaveSystem.LoadedData.economy);
+        }
     }
+
     public EconomySaveData CreateSaveData()
     {
         return new EconomySaveData
         {
             level = Level,
-            blocks = Blocks,
+            mana = Mana,
             exp = Exp,
             currentLevelExp = CurrentLevelExp,
             upgradePoints = UpgradePoints
@@ -67,23 +65,22 @@ public class PlayerEconomy : MonoBehaviour
         if (data == null)
             return;
 
-        
         Level = Mathf.Max(1, data.level);
         UpdateExpRequirement();
 
         Exp = Mathf.Max(0, data.exp);
         CurrentLevelExp = Mathf.Clamp(data.currentLevelExp, 0, ExpToNextLevel - 1);
         UpgradePoints = Mathf.Max(0, data.upgradePoints);
-        Blocks = Mathf.Min(Mathf.Max(0, data.blocks), MaxBlocks);
+        Mana = Mathf.Max(0, data.mana);
 
         OnResourcesChanged?.Invoke();
     }
 
-    public void AddBlocks(int amount)
+    public void AddMana(int amount)
     {
         if (amount <= 0) return;
 
-        Blocks = Mathf.Min(Blocks + amount, MaxBlocks);
+        Mana += amount;
         OnResourcesChanged?.Invoke();
     }
 
@@ -101,6 +98,9 @@ public class PlayerEconomy : MonoBehaviour
 
             UpdateExpRequirement();
 
+            ParticleEffectPlayer.Instance.PlayEffect(5f, Color.limeGreen);
+            SoundFXManager.Instance.PlaySound("LevelUp", 0.5f, 0, 40);
+            TextPopup.Instance?.ShowPopup("Sakero Leveled Up!");
             Debug.Log($"Level Up! Level {Level}");
         }
 
@@ -117,12 +117,12 @@ public class PlayerEconomy : MonoBehaviour
         );
     }
 
-    public bool SpendBlocks(int amount)
+    public bool SpendMana(int amount)
     {
-        if (amount < 0 || Blocks < amount)
+        if (amount < 0 || Mana < amount)
             return false;
 
-        Blocks -= amount;
+        Mana -= amount;
         OnResourcesChanged?.Invoke();
 
         return true;
@@ -142,7 +142,9 @@ public class PlayerEconomy : MonoBehaviour
     public void AddUpgradePoints(int amount)
     {
         if (amount <= 0) return;
+
         UpgradePoints += amount;
+        SoundFXManager.Instance.PlaySound("Gem", 0.8f, 0.2f, 40);
         OnResourcesChanged?.Invoke();
     }
 
@@ -152,6 +154,7 @@ public class PlayerEconomy : MonoBehaviour
             return false;
 
         UpgradePoints -= amount;
+        SoundFXManager.Instance.PlaySound("Upgrade", 0.25f, 0.3f, 40);
         OnResourcesChanged?.Invoke();
 
         return true;

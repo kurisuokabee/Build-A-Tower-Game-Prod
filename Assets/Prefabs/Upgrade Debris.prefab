@@ -86,7 +86,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 20
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 99a92a428df144a4494e0c8879c7989c, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -171,9 +171,6 @@ MonoBehaviour:
   upgradePointChance: 0
   blocksPerLevel: 5
   expPerLevel: 5
-  blocksColor: {r: 0.9607844, g: 0.61960787, b: 0, a: 1}
-  expColor: {r: 0.18431373, g: 0.9607844, b: 0, a: 1}
-  upgradePointColor: {r: 1, g: 0.1618431, b: 0, a: 1}
 --- !u!114 &-9185747291432393066
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -222,4 +219,4 @@ CircleCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
-  m_Radius: 0.39
+  m_Radius: 0.66

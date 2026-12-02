@@ -206,7 +206,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 1a003b29381ac0a4db23f509537b3b1f, type: 3}
+  m_Sprite: {fileID: 21300000, guid: e29960dab9726b3419ffa42b66116819, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -493,10 +493,10 @@ MonoBehaviour:
   placeEffectDuration: 0.15
   placeEffectOvershoot: 1.2
   spriteRenderer: {fileID: 5603277553649825150}
-  spearReach: 3
-  verticalHitRange: 0.5
+  spearReach: 4
+  verticalHitRange: 0.8
   stunDuration: 2
-  additionalReach: 2
+  additionalReach: 3
 --- !u!114 &4004488886316580761
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -529,7 +529,7 @@ MonoBehaviour:
     upgradePointCost: 1
   - choice: 3
     upgradeName: Longer
-    description: Increases the spear's reach by 2 units.
+    description: Increases the spear's reach by 3 units.
     upgradePointCost: 2
   - choice: 4
     upgradeName: Ruthless
@@ -541,12 +541,12 @@ MonoBehaviour:
     upgradePointCost: 3
   - choice: 5
     upgradeName: Upgrading
-    description: Increases the level of adjacent tower sections by 1.
+    description: Increases the level of adjacent tower sections by 5.
     upgradePointCost: 5
   - choice: 6
     upgradeName: Relentless
     description: Attacks continuously, even without a target.
-    upgradePointCost: 8
+    upgradePointCost: 7
   selectedBranch: 0
   selectedSpecialization: 0
   upgradeIndicator: {fileID: 8064333980753442813}
@@ -629,7 +629,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e76d5a46923a32b43a658bc1b3d7b1b8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TowerSectionUpgradeIndicator
-  normalSprite: {fileID: 5603277553649825150}
   upgradeSprite: {fileID: 7854497965046119536}
   pulseSpeed: 2
   minAlpha: 0

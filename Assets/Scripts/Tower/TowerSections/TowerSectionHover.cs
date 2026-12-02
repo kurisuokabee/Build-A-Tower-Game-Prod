@@ -35,7 +35,14 @@ public class TowerSectionHover : MonoBehaviour
         Vector2 mousePosition =
             mainCamera.ScreenToWorldPoint(Input.mousePosition);
 
-        isHovered = sectionCollider.OverlapPoint(mousePosition);
+        bool currentlyHovered = sectionCollider.OverlapPoint(mousePosition);
+
+        if (currentlyHovered && !isHovered)
+        {
+            SoundFXManager.Instance.PlaySound("HoverTower", 0.5f, 0.2f);
+        }
+
+        isHovered = currentlyHovered;
 
         targetScale = isHovered
             ? originalScale * hoverScaleMultiplier

@@ -35,7 +35,7 @@ public class FlailWeaponController : MonoBehaviour
     private float currentAngle;
     private float phaseTimer;
     private bool isSpinPhase;
-
+    private int lastHalfRotation;
     private void Awake()
     {
         if (firstFlail != null)
@@ -216,6 +216,14 @@ public class FlailWeaponController : MonoBehaviour
 
     private void RotateWeapons(bool hasSecondWeapon)
     {
+        int currentHalfRotation = Mathf.FloorToInt(Mathf.Abs(currentAngle) / 360f);
+
+        if (currentHalfRotation > lastHalfRotation)
+        {
+            SoundFXManager.Instance.PlaySound("FlailSwing", 0.15f, 0.4f, 200);
+            lastHalfRotation = currentHalfRotation;
+        }
+
         Quaternion rotation =
             Quaternion.Euler(0f, 0f, currentAngle);
 
@@ -227,7 +235,6 @@ public class FlailWeaponController : MonoBehaviour
 
         if (secondFlail != null && hasSecondWeapon)
         {
-            // Both flails rotate in the same direction.
             secondFlail.localRotation =
                 secondRestRotation * rotation;
         }

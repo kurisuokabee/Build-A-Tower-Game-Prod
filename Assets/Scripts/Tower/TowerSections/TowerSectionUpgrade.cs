@@ -40,20 +40,32 @@ public class TowerSectionUpgrade : MonoBehaviour
 
         foreach (UpgradeData data in upgrades)
         {
-            upgradeLookup[data.sectionId] = data;
+            if (data != null)
+                upgradeLookup.TryAdd(data.sectionId, data);
         }
+
+        if (SaveSystem.LoadedData != null)
+        {
+            ApplySaveData(SaveSystem.LoadedData.sectionUpgrades);
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
     }
 
     public int GetLevel(TowerUpgradeID sectionId)
     {
-        return upgradeLookup.TryGetValue(sectionId, out var data)
+        return upgradeLookup.TryGetValue(sectionId, out UpgradeData data)
             ? data.level
             : 0;
     }
 
     public int GetExpCost(TowerUpgradeID sectionId)
     {
-        if (!upgradeLookup.TryGetValue(sectionId, out var data))
+        if (!upgradeLookup.TryGetValue(sectionId, out UpgradeData data))
             return -1;
 
         return Mathf.RoundToInt(
@@ -75,15 +87,17 @@ public class TowerSectionUpgrade : MonoBehaviour
 
     public bool Upgrade(TowerUpgradeID sectionId)
     {
-        if (!CanUpgrade(sectionId))
+        if (!upgradeLookup.TryGetValue(sectionId, out UpgradeData data))
             return false;
 
-        UpgradeData data = upgradeLookup[sectionId];
         PlayerEconomy economy = PlayerEconomy.Instance;
+
+        if (economy == null)
+            return false;
 
         int expCost = GetExpCost(sectionId);
 
-        if (!economy.SpendExp(expCost))
+        if (economy.Exp < expCost || !economy.SpendExp(expCost))
             return false;
 
         data.level++;
@@ -107,10 +121,53 @@ public class TowerSectionUpgrade : MonoBehaviour
 
     public int GetBuildCost(TowerUpgradeID sectionId, int baseCost)
     {
-        if (!upgradeLookup.TryGetValue(sectionId, out var data))
+        if (!upgradeLookup.TryGetValue(sectionId, out UpgradeData data))
             return baseCost;
 
         return baseCost +
             data.buildCostIncreasePerUpgrade * data.level;
+    }
+
+    public List<SectionUpgradeSaveData> CreateSaveData()
+    {
+        List<SectionUpgradeSaveData> saveData = new();
+
+        foreach (UpgradeData data in upgrades)
+        {
+            if (data == null)
+                continue;
+
+            saveData.Add(new SectionUpgradeSaveData
+            {
+                sectionId = data.sectionId,
+                level = data.level
+            });
+        }
+
+        return saveData;
+    }
+
+    public void ApplySaveData(List<SectionUpgradeSaveData> saveData)
+    {
+        if (saveData == null)
+            return;
+
+        foreach (UpgradeData data in upgrades)
+        {
+            if (data != null)
+                data.level = 0;
+        }
+
+        foreach (SectionUpgradeSaveData savedUpgrade in saveData)
+        {
+            if (upgradeLookup.TryGetValue(
+                savedUpgrade.sectionId,
+                out UpgradeData data))
+            {
+                data.level = Mathf.Max(0, savedUpgrade.level);
+            }
+        }
+
+        OnUpgradesChanged?.Invoke();
     }
 }

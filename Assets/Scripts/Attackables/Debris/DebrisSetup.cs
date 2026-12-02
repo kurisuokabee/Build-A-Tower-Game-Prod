@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 [RequireComponent(typeof(DebrisMovement))]
@@ -6,6 +7,13 @@ using UnityEngine;
 [RequireComponent(typeof(Debris))]
 public class DebrisSetup : MonoBehaviour
 {
+    private Debris debris;
+
+    private void Awake()
+    {
+        debris = GetComponent<Debris>();
+    }
+
     public void Initialize(DebrisData data, float healthMultiplier)
     {
         if (data == null)
@@ -37,5 +45,14 @@ public class DebrisSetup : MonoBehaviour
         {
             reward.Initialize(data.type, data.BaseReward);
         }
+
+        // Register after initialization.
+        DebrisSpawner.Instance?.RegisterDebris(debris);
+    }
+
+    private void OnDisable()
+    {
+        // Remove from tracking when returned to the pool.
+        DebrisSpawner.Instance?.UnregisterDebris(debris);
     }
 }

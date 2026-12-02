@@ -1,10 +1,13 @@
+
 using UnityEngine;
 
 public class PooledObject : MonoBehaviour
 {
     private bool isReturning;
+   
 
     public GameObject Prefab { get; private set; }
+
 
     public void SetPrefab(GameObject prefab)
     {
@@ -15,6 +18,8 @@ public class PooledObject : MonoBehaviour
     {
         isReturning = false;
     }
+
+    
 
     public void ReturnToPool()
     {

@@ -67,7 +67,7 @@ public class Abyss2Clone : MonoBehaviour
         if (isOriginal)
             return false;
 
-        bossController.SharedHealth.TakeSharedDamage(damage);
+        bossController.SharedHealth.TakeSharedDamage(damage, false);
         return true;
     }
 }

@@ -19,7 +19,7 @@ public class SakeroSpawner : MonoBehaviour
 
     [Header("Custom Cursor")]
     [SerializeField] private Image cursorImage;
-
+    [SerializeField] private SakeroPlatformTooltip platformTooltip;
     private const string SelectedSakeroKey = "SelectedSakero";
 
     private void Start()
@@ -35,9 +35,7 @@ public class SakeroSpawner : MonoBehaviour
             return;
         }
 
-        int selectedIndex = PlayerPrefs.GetInt(
-            SelectedSakeroKey, 0
-        );
+        int selectedIndex = PlayerPrefs.GetInt(SelectedSakeroKey, 0);
 
         selectedIndex = Mathf.Clamp(
             selectedIndex, 0, sakeroOptions.Length - 1
@@ -51,11 +49,9 @@ public class SakeroSpawner : MonoBehaviour
             return;
         }
 
-        // Update custom cursor
         if (cursorImage != null)
             cursorImage.sprite = selected.cursorSprite;
 
-        // Spawn Sakero
         Transform parent = spawnPoint != null
             ? spawnPoint
             : transform;
@@ -65,10 +61,21 @@ public class SakeroSpawner : MonoBehaviour
         sakero.transform.localPosition = new Vector3(0f, 1f, 0f);
         sakero.transform.localRotation = Quaternion.identity;
 
-        // Initialize upgrade UI
-        SakeroCombatUpgrade upgrade =
-            sakero.GetComponent<SakeroCombatUpgrade>();
+        // Assign spawned wand to the scene's upgrade manager
+        SakeroWand wand = sakero.GetComponent<SakeroWand>();
 
+        if (platformTooltip != null)
+            platformTooltip.Initialize(wand);
+            
+        SakeroCombatUpgrade upgrade =
+            FindAnyObjectByType<SakeroCombatUpgrade>();
+
+        if (upgrade != null)
+            upgrade.SetSakeroWand(wand);
+        else
+            Debug.LogError("SakeroCombatUpgrade manager not found!");
+
+        // Initialize upgrade UI
         SakeroCombatUpgradeUI upgradeUI =
             FindAnyObjectByType<SakeroCombatUpgradeUI>();
 

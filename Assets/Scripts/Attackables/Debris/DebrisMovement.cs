@@ -6,6 +6,8 @@ public class DebrisMovement : MonoBehaviour
     [Header("Movement")]
     [SerializeField] private float fallSpeed = 3f;
 
+    [SerializeField] private float despawnHeight = -9f;
+
     [Header("Rotation")]
     [SerializeField] private Vector2 rotationSpeedRange = new Vector2(15f, 40f);
 
@@ -54,22 +56,33 @@ public class DebrisMovement : MonoBehaviour
             ? attackableSlow.CurrentSpeedMultiplier
             : 1f;
 
-        transform.position +=
-            fallSpeed * speedMultiplier * Time.deltaTime * Vector3.down;
+        float deltaTime = Time.deltaTime;
+
+        Vector3 position = transform.position;
+
+        position.y -= fallSpeed * speedMultiplier * deltaTime;
+
+        if (position.y < despawnHeight)
+        {
+            ReturnToPool();
+            return;
+        }
+
+        transform.position = position;
 
         transform.Rotate(
             Vector3.forward,
-            rotationSpeed * Time.deltaTime
+            rotationSpeed * deltaTime
         );
+    }
 
-        if (transform.position.y < -9f) 
-        {
-            if (pooledObject != null)
-                pooledObject.ReturnToPool();
-            else if (ObjectPoolManager.Instance != null)
-                ObjectPoolManager.Instance.ReturnObject(gameObject);
-            else
-                gameObject.SetActive(false);
-        }
+    private void ReturnToPool()
+    {
+        if (pooledObject != null)
+            pooledObject.ReturnToPool();
+        else if (ObjectPoolManager.Instance != null)
+            ObjectPoolManager.Instance.ReturnObject(gameObject);
+        else
+            gameObject.SetActive(false);
     }
 }

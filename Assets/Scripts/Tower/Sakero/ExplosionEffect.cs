@@ -29,6 +29,7 @@ public class ExplosionEffect : MonoBehaviour
             );
 
             explosionParticles.Play();
+            SoundFXManager.Instance.PlaySound("Explosion", 0.25f, 0.2f, 180);
         }
 
         if (explosionRing != null)

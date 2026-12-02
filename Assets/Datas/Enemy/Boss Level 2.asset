@@ -16,7 +16,13 @@ MonoBehaviour:
   bossPrefab: {fileID: 7603641867094077787, guid: 848ecdb7f08027047a6e8621c0df4496, type: 3}
   bossSprite: {fileID: 21300000, guid: a135d052c7ef4774a9da22cef8fc075e, type: 3}
   eventTimerLength: 120
-  maxHealth: 2000
+  bossMusic: {fileID: 8300000, guid: eb85743c16efcce458b9a973a5b37db4, type: 3}
+  spawnSFX: Boss2Spawn
+  maxHealth: 8181
   blocksReward: 2500
   expReward: 2500
-  upgradePointsReward: 10
+  upgradePointsReward: 20
+  dialogueLines:
+  - Come play with me!
+  - Come find me!
+  - Come look for me!

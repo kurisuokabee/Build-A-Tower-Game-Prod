@@ -1,10 +1,7 @@
 using System;
+using System.Collections.Generic;
+using UnityEngine;
 
-/// <summary>
-/// Everything that gets written to the save file.
-/// Fields must be public and [Serializable] so JsonUtility can read and write them.
-/// To save something new, add a section class here and see README.md ("Adding more to the save").
-/// </summary>
 [Serializable]
 public class SaveData
 {
@@ -12,14 +9,61 @@ public class SaveData
     public string savedAtUtc;
 
     public EconomySaveData economy = new EconomySaveData();
+    public List<TowerSectionSaveData> towerSections = new();
+    public List<SectionUpgradeSaveData> sectionUpgrades = new();
+
+    public int sakeroCombatUpgradeLevel;
+    public int currentAbyssLevel = 1;
+    public int successfulBuilds;
+    public UtilityCooldownSaveData utilityCooldowns = new UtilityCooldownSaveData();
+
+    public List<HordeEnemySaveData> hordeEnemies =
+        new List<HordeEnemySaveData>();
+
 }
 
 [Serializable]
 public class EconomySaveData
 {
     public int level = 1;
-    public int blocks;
+    public int mana;
     public int exp;
     public int currentLevelExp;
     public int upgradePoints;
+}
+
+[Serializable]
+public class TowerSectionSaveData
+{
+    public TowerUpgradeID sectionId;
+    public int level;
+
+    public TowerSectionUpgradeTree.UpgradeChoice selectedBranch;
+    public TowerSectionUpgradeTree.UpgradeChoice selectedSpecialization;
+}
+
+[Serializable]
+public class SectionUpgradeSaveData
+{
+    public TowerUpgradeID sectionId;
+    public int level;
+}
+
+[Serializable]
+public class UtilityCooldownSaveData
+{
+    public float rageRemaining;
+    public float zealRemaining;
+    public float serenityRemaining;
+}
+
+
+[System.Serializable]
+public class HordeEnemySaveData
+{
+    public string enemyDataName;
+    public Vector3 position;
+    public Quaternion rotation;
+    public float maxHealth;
+    public float currentHealth;
 }

@@ -9,6 +9,9 @@ public class EnemySetup : MonoBehaviour
     [SerializeField] private SpriteRenderer spriteRenderer;
     [SerializeField] private AttackableReward attackableReward;
 
+    public EnemyData EnemyData { get; private set; }
+    public bool IsHordeEnemy { get; private set; }
+
     private void Awake()
     {
         if (enemyAttack == null)
@@ -24,10 +27,19 @@ public class EnemySetup : MonoBehaviour
             attackableReward = GetComponent<AttackableReward>();
     }
 
-    public void Initialize(EnemyData data, TowerSection target)
+    public void Initialize(
+        EnemyData data,
+        TowerSection target,
+        bool isHordeEnemy = false)
     {
         if (data == null)
             return;
+
+        // Remove any previous registration.
+        EnemySpawner.Instance?.UnregisterEnemy(this);
+
+        EnemyData = data;
+        IsHordeEnemy = isHordeEnemy;
 
         float attackRange = data.attackType == EnemyAttack.AttackType.Melee
             ? Random.Range(1.2f, 1.6f)
@@ -50,5 +62,13 @@ public class EnemySetup : MonoBehaviour
                 data.upgradePointsReward
             );
         }
+
+        if (IsHordeEnemy)
+            EnemySpawner.Instance?.RegisterEnemy(this);
+    }
+
+    private void OnDisable()
+    {
+        EnemySpawner.Instance?.UnregisterEnemy(this);
     }
 }

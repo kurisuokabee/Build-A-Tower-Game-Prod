@@ -18,7 +18,7 @@ public class BossHealthBar : MonoBehaviour
     private AttackableHealth bossHealth;
     private BossShield bossShield;
     private Abyss3Boss abyss3Boss;
-
+    private bool wasShieldVisible;
     private float damageTimer;
 
     private void Update()
@@ -74,6 +74,12 @@ public class BossHealthBar : MonoBehaviour
                 !abyss3Boss.IsDefeated;
 
             shieldSlider.gameObject.SetActive(showShield);
+
+            if (showShield != wasShieldVisible)
+            {
+                SoundFXManager.Instance?.PlaySound("BossShield", 0.5f, 0.2f, 20);
+                wasShieldVisible = showShield;
+            }
 
             if (showShield)
             {
@@ -141,8 +147,10 @@ public class BossHealthBar : MonoBehaviour
         healthSlider.value = initialPercentage;
         ghostSlider.value = initialPercentage;
 
-        damageTimer = 0f;
+        damageTimer = 0f;   
 
+        wasShieldVisible = false;
+        
         gameObject.SetActive(true);
     }
 

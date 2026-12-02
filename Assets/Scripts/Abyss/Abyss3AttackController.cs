@@ -63,9 +63,9 @@ public class Abyss3AttackController : MonoBehaviour
 
         if (enemyObj == null)
             return;
-
+        SoundFXManager.Instance?.PlaySound("BossProjectile", 0.2f, 0.2f);
         Abyss3Minion minion = enemyObj.GetComponent<Abyss3Minion>();
-
+        
         if (minion == null)
             minion = enemyObj.AddComponent<Abyss3Minion>();
 

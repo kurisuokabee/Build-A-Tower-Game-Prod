@@ -16,7 +16,7 @@ public class SakeroCombatUpgradeTooltipTrigger : MonoBehaviour, IPointerEnterHan
             $"+{upgrade.DamagePerUpgrade:F1} Damage\n" +
             $"+{upgrade.AttacksPerSecondPerUpgrade:F2} Attacks Speed";
 
-        TooltipManager.Instance.ShowTooltip("Sakero Combat Upgrade", description, this);
+        TooltipManager.Instance.ShowTooltip("Upgrade Sakero Wand (Space)", description, this);
     }
 
     public void OnPointerExit(PointerEventData eventData)

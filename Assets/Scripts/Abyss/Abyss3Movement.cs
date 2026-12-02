@@ -1,10 +1,15 @@
 
 using UnityEngine;
+using System.Collections;
 
 public class Abyss3BossMovement : MonoBehaviour
 {
     [Header("Movement Target")]
     [SerializeField] private TowerBuilding tower;
+
+    [Header("Spawn Movement")]
+    [SerializeField] private float startDelay = 1.5f;
+    [SerializeField] private float transitionDuration = 1.5f;
 
     [Header("Circular Movement")]
     [SerializeField, Min(0.1f)] private float radius = 5f;
@@ -13,11 +18,14 @@ public class Abyss3BossMovement : MonoBehaviour
 
     [Header("Movement Shake")]
     [SerializeField] private float shakeAmount = 0.08f;
-    [SerializeField] private float shakeSpeed = 40f;
+    
 
     private Vector3 circleCenter;
+    private Vector3 spawnPosition;
+
     private float angle;
-    private float shakeTimer;
+    private bool isMoving;
+    
 
     private void Start()
     {
@@ -31,6 +39,8 @@ public class Abyss3BossMovement : MonoBehaviour
             return;
         }
 
+        spawnPosition = transform.position;
+
         Vector3 towerPosition = tower.StartingBase.transform.position;
 
         circleCenter = new Vector3(
@@ -39,13 +49,47 @@ public class Abyss3BossMovement : MonoBehaviour
             towerPosition.z
         );
 
-        Vector3 offset = transform.position - circleCenter;
+        Vector3 offset = spawnPosition - circleCenter;
 
         angle = Mathf.Atan2(offset.y, offset.x) * Mathf.Rad2Deg;
+
+        StartCoroutine(StartCircularMovement());
+    }
+
+    private IEnumerator StartCircularMovement()
+    {
+        // Stay at the original spawn position.
+        yield return new WaitForSeconds(startDelay);
+
+        float elapsed = 0f;
+
+        Vector3 targetPosition = GetCirclePosition();
+
+        // Smoothly move from spawn position to the circle.
+        while (elapsed < transitionDuration)
+        {
+            elapsed += Time.deltaTime;
+
+            float t = Mathf.Clamp01(elapsed / transitionDuration);
+            t = Mathf.SmoothStep(0f, 1f, t);
+
+            transform.position = Vector3.Lerp(
+                spawnPosition,
+                targetPosition,
+                t
+            );
+
+            yield return null;
+        }
+
+        isMoving = true;
     }
 
     private void Update()
     {
+        if (!isMoving)
+            return;
+
         angle += rotationSpeed * Time.deltaTime;
 
         if (angle >= 360f)
@@ -61,8 +105,6 @@ public class Abyss3BossMovement : MonoBehaviour
 
         Vector3 movementPosition = circleCenter + offset;
 
-        shakeTimer += Time.deltaTime * shakeSpeed;
-
         Vector3 shakeOffset = new Vector3(
             Random.Range(-shakeAmount, shakeAmount),
             Random.Range(-shakeAmount, shakeAmount),
@@ -70,5 +112,18 @@ public class Abyss3BossMovement : MonoBehaviour
         );
 
         transform.position = movementPosition + shakeOffset;
+    }
+
+    private Vector3 GetCirclePosition()
+    {
+        float radians = angle * Mathf.Deg2Rad;
+
+        Vector3 offset = new Vector3(
+            Mathf.Cos(radians) * radius,
+            Mathf.Sin(radians) * radius,
+            0f
+        );
+
+        return circleCenter + offset;
     }
 }

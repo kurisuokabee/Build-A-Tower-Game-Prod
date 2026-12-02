@@ -1,9 +1,9 @@
+
 using UnityEngine;
 
 public class TowerSectionUpgradeIndicator : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] private SpriteRenderer normalSprite;
     [SerializeField] private SpriteRenderer upgradeSprite;
 
     [Header("Animation")]
@@ -11,18 +11,14 @@ public class TowerSectionUpgradeIndicator : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float minAlpha = 0f;
     [SerializeField, Range(0f, 1f)] private float maxAlpha = 1f;
 
-    private bool canUpgrade;
-
     private void Awake()
     {
         SetAlpha(upgradeSprite, 0f);
+        enabled = false;
     }
 
     private void Update()
     {
-        if (!canUpgrade)
-            return;
-
         float t = (Mathf.Sin(Time.time * pulseSpeed) + 1f) * 0.5f;
         float alpha = Mathf.Lerp(minAlpha, maxAlpha, t);
 
@@ -31,7 +27,7 @@ public class TowerSectionUpgradeIndicator : MonoBehaviour
 
     public void SetUpgradeAvailable(bool available)
     {
-        canUpgrade = available;
+        enabled = available;
 
         if (!available)
             SetAlpha(upgradeSprite, 0f);
@@ -39,6 +35,9 @@ public class TowerSectionUpgradeIndicator : MonoBehaviour
 
     private void SetAlpha(SpriteRenderer sprite, float alpha)
     {
+        if (sprite == null)
+            return;
+
         Color color = sprite.color;
         color.a = alpha;
         sprite.color = color;

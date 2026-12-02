@@ -18,7 +18,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &9054855578703828868
 Transform:
   m_ObjectHideFlags: 0
@@ -124,7 +124,7 @@ PolygonCollider2D:
   m_CallbackLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
@@ -372,7 +372,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 1a003b29381ac0a4db23f509537b3b1f, type: 3}
+  m_Sprite: {fileID: 21300000, guid: b5a2b9e0794ff2f4eb000405792fb0c6, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -493,7 +493,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &880537742007344179
 Transform:
   m_ObjectHideFlags: 0
@@ -635,7 +635,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &6717514908271204232
 Transform:
   m_ObjectHideFlags: 0
@@ -777,7 +777,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &5689421722301878672
 Transform:
   m_ObjectHideFlags: 0
@@ -883,7 +883,7 @@ PolygonCollider2D:
   m_CallbackLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
@@ -1150,11 +1150,11 @@ MonoBehaviour:
   - choice: 5
     upgradeName: 'Multi-Sword '
     description: Adds an additional sword.
-    upgradePointCost: 2
+    upgradePointCost: 4
   - choice: 6
     upgradeName: Alliance
-    description: Gains 2 levels when adjacent to both a Spear and a Flail or Sword. Adjacent sections also gain 2 levels.
-    upgradePointCost: 5
+    description: Gains 7 levels when adjacent to both a Spear and a Flail or Sword. Adjacent sections also gain 7 levels.
+    upgradePointCost: 7
   selectedBranch: 0
   selectedSpecialization: 0
   upgradeIndicator: {fileID: 7237557229119759942}
@@ -1223,10 +1223,10 @@ MonoBehaviour:
   secondFlail: {fileID: 4102398368437904359}
   secondBall: {fileID: 880537742007344179}
   secondSword: {fileID: 5689421722301878672}
-  firstBallHitbox: {fileID: 0}
-  firstSwordHitbox: {fileID: 0}
-  secondBallHitbox: {fileID: 0}
-  secondSwordHitbox: {fileID: 0}
+  firstBallHitbox: {fileID: 4520327275127781945}
+  firstSwordHitbox: {fileID: 4801421448657721676}
+  secondBallHitbox: {fileID: 3200650122177095596}
+  secondSwordHitbox: {fileID: 7754702678926590904}
   rotationSpeed: 180
   chargingRotationSpeed: 720
   spinDuration: 2
@@ -1271,7 +1271,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e76d5a46923a32b43a658bc1b3d7b1b8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TowerSectionUpgradeIndicator
-  normalSprite: {fileID: 2794029778892909037}
   upgradeSprite: {fileID: 194628433406152906}
   pulseSpeed: 2
   minAlpha: 0

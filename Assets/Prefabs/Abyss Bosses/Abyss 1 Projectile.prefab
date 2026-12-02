@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 5365037305310346743}
   - component: {fileID: 4607679159429296526}
   - component: {fileID: 1861529185544928870}
+  - component: {fileID: 1049664253284715828}
   m_Layer: 3
   m_Name: Abyss 1 Projectile
   m_TagString: Untagged
@@ -107,8 +108,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 12f7607138af9ec45b33bb5f30515a97, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  maxHealth: 500
+  maxHealth: 1000
   giveRewards: 1
+  spriteRenderer: {fileID: 0}
+  hitDuration: 0.15
   returnToPoolOnDeath: 0
 --- !u!114 &4607679159429296526
 MonoBehaviour:
@@ -123,8 +126,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   health: {fileID: 5365037305310346743}
-  movementSpeed: 0.01
-  hitDistance: 0.1
+  movementSpeed: 0.25
+  hitDistance: 0.15
+  pulseSpeed: 0.5
+  pulseScale: 1.2
+  pulseVolume: 0.25
+  maxPulseSpeed: 6
+  pulseAcceleration: 2
 --- !u!58 &1861529185544928870
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -161,3 +169,18 @@ CircleCollider2D:
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
   m_Radius: 0.5
+--- !u!114 &1049664253284715828
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6601814793245174929}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58de6c2554323d94da29660e7332c42a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AttackableSlow
+  slowedColor: {r: 0.5294118, g: 0.8078432, b: 0.9803922, a: 1}
+  hitColor: {r: 1, g: 0, b: 0, a: 1}
+  hitDuration: 0.15

@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "New Boss Data", menuName = "Abyss/Boss Data")]
@@ -12,6 +11,12 @@ public class BossData : ScriptableObject
     [Header("Event Settings")]
     public float eventTimerLength = 60f;
 
+    [Header("Boss Music")]
+    public AudioClip bossMusic;
+
+    [Header("Boss Spawn SFX")]
+    public string spawnSFX;
+
     [Header("Combat Stats")]
     [SerializeField] private float maxHealth = 300f;
 
@@ -21,4 +26,8 @@ public class BossData : ScriptableObject
     [Min(0)] public int upgradePointsReward = 1;
 
     public float MaxHealth => maxHealth;
+
+    [Header("Boss Dialogue")]
+    [TextArea(2, 5)]
+    public string[] dialogueLines;
 }

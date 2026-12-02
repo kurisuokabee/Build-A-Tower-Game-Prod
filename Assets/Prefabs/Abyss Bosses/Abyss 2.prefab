@@ -48,6 +48,7 @@ GameObject:
   - component: {fileID: 6175234057836519986}
   - component: {fileID: 1602745825716828358}
   - component: {fileID: 4880841122144170380}
+  - component: {fileID: -3074052051075839073}
   m_Layer: 3
   m_Name: Abyss 2
   m_TagString: Untagged
@@ -144,11 +145,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   health: {fileID: 3313467928173858606}
-  clonesPerSide: 6
+  attackableReward: {fileID: 0}
+  clonesPerSide: 8
   horizontalSpacing: 5
-  verticalSpacing: 6
-  minSwitchInterval: 6
-  maxSwitchInterval: 12
+  verticalSpacing: 4
+  minSwitchInterval: 5
+  maxSwitchInterval: 10
 --- !u!114 &3313467928173858606
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -163,6 +165,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxHealth: 100
   giveRewards: 0
+  spriteRenderer: {fileID: 0}
+  hitDuration: 0.15
   returnToPoolOnDeath: 1
 --- !u!114 &2892208585349990242
 MonoBehaviour:
@@ -177,7 +181,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   minMovementSpeed: 1
-  maxMovementSpeed: 3
+  maxMovementSpeed: 4
   movementRange: 5
 --- !u!114 &-3241301457894401055
 MonoBehaviour:
@@ -192,6 +196,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   health: {fileID: 0}
+  attackableReward: {fileID: 0}
 --- !u!114 &6175234057836519986
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -204,7 +209,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 95bec593d3f2d014bb5d02ac2dbae2a3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bobbingAmount: 0.08
+  bobbingAmount: 0.1
   bobbingSpeed: 2
 --- !u!114 &1602745825716828358
 MonoBehaviour:
@@ -218,10 +223,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 75f9b3c497334a6489e52a8d4c767cdc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  minAttackInterval: 2
-  maxAttackInterval: 5
+  minAttackInterval: 1.5
+  maxAttackInterval: 4
   projectileSpeed: 5
-  damage: 10
+  damage: 25
   projectilePrefab: {fileID: 9121807198593708600, guid: 2ff9cd9961a2cd4469768b2950abfc63, type: 3}
   projectileSpawnPoint: {fileID: 4283877598497699615}
 --- !u!58 &4880841122144170380
@@ -260,3 +265,21 @@ CircleCollider2D:
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
   m_Radius: 1
+--- !u!114 &-3074052051075839073
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7603641867094077787}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f217d7bd4f497f448e3aa0330e8a288, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AttackableReward
+  blocksReward: 5
+  expReward: 10
+  guaranteedUpgradePoints: 0
+  upgradePointChance: 0
+  blocksPerLevel: 5
+  expPerLevel: 5

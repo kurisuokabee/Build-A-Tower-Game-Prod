@@ -80,6 +80,7 @@ public class Abyss1AttackController : MonoBehaviour
             return false;
         }
 
+        SoundFXManager.Instance.PlaySound("Boss1Attack", 0.5f, 0.2f, 20);
         projectile.Initialize(
             tower.StartingBase.transform,
             projectileSpeed,

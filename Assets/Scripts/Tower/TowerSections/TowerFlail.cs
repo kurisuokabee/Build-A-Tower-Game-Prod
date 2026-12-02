@@ -88,6 +88,6 @@ public class TowerFlail : TowerSection
 
     protected override void ApplyUpgradeStats()
     {
-        Damage += 0.5f;
+        Damage += 1.5f;
     }
 }

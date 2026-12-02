@@ -1,7 +1,7 @@
-
 using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class MainMenuManager : MonoBehaviour
@@ -11,20 +11,43 @@ public class MainMenuManager : MonoBehaviour
     [SerializeField] private GameObject settingsPanel;
     [SerializeField] private GameObject sakeroSelectionPanel;
 
+    [Header("Save System")]
+    [SerializeField] private Button continueButton;
+    [SerializeField] private string gameplaySceneName = "Gameplay";
+
     private void Start()
     {
         ShowMainMenu();
+        SetupContinueButton();
+
+        //SaveSystem.ResetAllPlayerData();
     }
 
-    // [Header("Continue (Save System)")]
-    // [Tooltip("The Continue button in the scene. Shown only when a save file exists.")]
-    // [SerializeField] private Button continueButton;
-
-   
-    private void Awake()
+    private void SetupContinueButton()
     {
-        //SaveSystem.ClearLoaded();
-        //SetupContinueButton();
+        if (continueButton == null)
+            return;
+
+        bool hasSave = SaveSystem.HasSave();
+        continueButton.gameObject.SetActive(hasSave);
+    }
+
+    public void StartNewGame()
+    {   
+        SaveSystem.ClearLoaded();
+        SceneManager.LoadScene(gameplaySceneName);
+    }
+
+    public void ContinueGame()
+    {
+        if (!SaveSystem.LoadForContinue())
+        {
+            Debug.LogWarning("No valid save file found.");
+            SetupContinueButton();
+            return;
+        }
+
+        SceneManager.LoadScene(gameplaySceneName);
     }
 
     public void ShowMainMenu()
@@ -63,7 +86,6 @@ public class MainMenuManager : MonoBehaviour
 #endif
     }
 
-    
     private void ResetPointer()
     {
         StartCoroutine(ResetPointerState());

@@ -173,6 +173,8 @@ public class Abyss2Boss : BossController
         currentMainBoss = candidates[Random.Range(0, candidates.Count)];
         currentMainBoss.SetMainBoss(true);
 
+        SoundFXManager.Instance?.PlaySound("Boss1Move", 0.25f, 20);
+        
         switchTimer = Random.Range(
             minSwitchInterval,
             Mathf.Max(minSwitchInterval, maxSwitchInterval)

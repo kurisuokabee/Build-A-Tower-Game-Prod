@@ -21,13 +21,17 @@ public class BossTimerUI : MonoBehaviour
 
     private void Start()
     {
-        // Retry in case AbyssManager was initialized after OnEnable.
         SubscribeToEvents();
 
-        if (abyssManager != null && abyssManager.IsBossEventActive)
+        if (abyssManager != null &&
+            (abyssManager.IsBossEventActive || abyssManager.IsBossCountdownActive))
+        {
             ShowTimer();
+        }
         else
+        {
             HideTimer(false);
+        }
     }
 
     private void OnDisable()
@@ -74,6 +78,7 @@ public class BossTimerUI : MonoBehaviour
 
     private void UpdateTimerDisplay(float timeRemaining, float totalTime)
     {
-        timerText.text = $"Boss Timer: {Mathf.Ceil(timeRemaining)}s";
+        timerText.enabled = true;
+        timerText.text = $"{Mathf.Ceil(timeRemaining)}s";
     }
 }

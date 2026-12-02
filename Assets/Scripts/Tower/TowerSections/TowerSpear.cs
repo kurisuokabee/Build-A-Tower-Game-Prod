@@ -140,7 +140,7 @@ public class TowerSpear : TowerSection
 
     protected override void ApplyUpgradeStats()
     {
-        Damage += 1.5f;
+        Damage += 2.5f;
         AttacksPerSecond += 0.1f;
     }
 }

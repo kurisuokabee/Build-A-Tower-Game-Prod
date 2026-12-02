@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 public class DebrisSpawner : MonoBehaviour
-{   
+{
     public static DebrisSpawner Instance { get; private set; }
 
     [Header("Debris Data Types")]
@@ -27,6 +27,17 @@ public class DebrisSpawner : MonoBehaviour
     [SerializeField] private float initialSpawnTopOffset = 2f;
 
     private readonly List<DebrisData> availableDebris = new();
+    private readonly List<SpawnArea> validSpawnAreas = new();
+
+    private readonly HashSet<Debris> activeDebris = new();
+    private readonly List<Debris> debrisClearBuffer = new();
+
+    private float totalSpawnWeight;
+    private float cachedSpawnInterval;
+    private float cachedHealthMultiplier;
+
+    private int cachedPlayerLevel = -1;
+    private int cachedSectionCount = -1;
 
     private bool isSpawningEnabled = true;
     private float spawnTimer;
@@ -40,7 +51,9 @@ public class DebrisSpawner : MonoBehaviour
         }
 
         Instance = this;
+
         CacheAvailableDebris();
+        CacheValidSpawnAreas();
     }
 
     private void Start()
@@ -52,13 +65,14 @@ public class DebrisSpawner : MonoBehaviour
             return;
         }
 
-        if (!HasValidSpawnAreas())
+        if (validSpawnAreas.Count == 0)
         {
             Debug.LogError("DebrisSpawner has no valid SpawnAreas!", this);
             enabled = false;
             return;
         }
 
+        RefreshCachedValues();
         SpawnInitialDebris();
     }
 
@@ -67,13 +81,13 @@ public class DebrisSpawner : MonoBehaviour
         if (!isSpawningEnabled)
             return;
 
+        RefreshCachedValues();
+
         spawnTimer += Time.deltaTime;
 
-        float currentInterval = GetCurrentSpawnInterval();
-
-        if (spawnTimer >= currentInterval)
+        if (spawnTimer >= cachedSpawnInterval)
         {
-            spawnTimer -= currentInterval;
+            spawnTimer -= cachedSpawnInterval;
             SpawnDebris();
         }
     }
@@ -92,28 +106,44 @@ public class DebrisSpawner : MonoBehaviour
             : 0;
     }
 
-    private float GetCurrentSpawnInterval()
-    {
-        int level = GetPlayerLevel();
-
-        float progress = Mathf.InverseLerp(
-            1,
-            Mathf.Max(1, levelForMaximumSpawnRate),
-            level
-        );
-
-        return Mathf.Lerp(
-            startingSpawnInterval,
-            minimumSpawnInterval,
-            progress
-        );
-    }
-
-    private float GetDebrisHealthMultiplier()
+    private void RefreshCachedValues()
     {
         int level = GetPlayerLevel();
         int sections = GetTowerSectionCount();
 
+        bool levelChanged = level != cachedPlayerLevel;
+        bool sectionsChanged = sections != cachedSectionCount;
+
+        if (levelChanged)
+        {
+            float progress = Mathf.InverseLerp(
+                1,
+                Mathf.Max(1, levelForMaximumSpawnRate),
+                level
+            );
+
+            cachedSpawnInterval = Mathf.Lerp(
+                startingSpawnInterval,
+                minimumSpawnInterval,
+                progress
+            );
+
+            cachedPlayerLevel = level;
+        }
+
+        if (levelChanged || sectionsChanged)
+        {
+            cachedHealthMultiplier = CalculateHealthMultiplier(
+                level,
+                sections
+            );
+
+            cachedSectionCount = sections;
+        }
+    }
+
+    private float CalculateHealthMultiplier(int level, int sections)
+    {
         float levelMultiplier =
             1f + Mathf.Max(0, level - 1) * healthIncreasePerLevel;
 
@@ -126,58 +156,43 @@ public class DebrisSpawner : MonoBehaviour
     private void CacheAvailableDebris()
     {
         availableDebris.Clear();
+        totalSpawnWeight = 0f;
 
         if (debrisDatas == null)
             return;
 
         foreach (DebrisData data in debrisDatas)
         {
-            if (data != null && data.prefab != null)
-                availableDebris.Add(data);
+            if (data == null || data.prefab == null)
+                continue;
+
+            availableDebris.Add(data);
+            totalSpawnWeight += Mathf.Max(0f, data.spawnWeight);
         }
     }
 
-    private bool HasValidSpawnAreas()
+    private void CacheValidSpawnAreas()
     {
+        validSpawnAreas.Clear();
+
         if (spawnAreas == null)
-            return false;
+            return;
 
         foreach (SpawnArea area in spawnAreas)
         {
             if (area != null)
-                return true;
+                validSpawnAreas.Add(area);
         }
-
-        return false;
     }
 
     private SpawnArea GetRandomSpawnArea()
     {
-        int validCount = 0;
-
-        foreach (SpawnArea area in spawnAreas)
-        {
-            if (area != null)
-                validCount++;
-        }
-
-        if (validCount == 0)
+        if (validSpawnAreas.Count == 0)
             return null;
 
-        int selectedIndex = Random.Range(0, validCount);
-
-        foreach (SpawnArea area in spawnAreas)
-        {
-            if (area == null)
-                continue;
-
-            if (selectedIndex == 0)
-                return area;
-
-            selectedIndex--;
-        }
-
-        return null;
+        return validSpawnAreas[
+            Random.Range(0, validSpawnAreas.Count)
+        ];
     }
 
     private void SpawnInitialDebris()
@@ -236,7 +251,7 @@ public class DebrisSpawner : MonoBehaviour
 
         if (setup != null)
         {
-            setup.Initialize(data, GetDebrisHealthMultiplier());
+            setup.Initialize(data, cachedHealthMultiplier);
         }
         else
         {
@@ -252,15 +267,14 @@ public class DebrisSpawner : MonoBehaviour
         if (availableDebris.Count == 0)
             return null;
 
-        float totalWeight = 0f;
+        if (totalSpawnWeight <= 0f)
+        {
+            return availableDebris[
+                Random.Range(0, availableDebris.Count)
+            ];
+        }
 
-        foreach (DebrisData data in availableDebris)
-            totalWeight += Mathf.Max(0f, data.spawnWeight);
-
-        if (totalWeight <= 0f)
-            return availableDebris[Random.Range(0, availableDebris.Count)];
-
-        float roll = Random.Range(0f, totalWeight);
+        float roll = Random.Range(0f, totalSpawnWeight);
 
         foreach (DebrisData data in availableDebris)
         {
@@ -278,25 +292,47 @@ public class DebrisSpawner : MonoBehaviour
         isSpawningEnabled = enabled;
     }
 
-    public void ClearAllDebris()
+    public void RegisterDebris(Debris debris)
     {
-        Debris[] allDebris = FindObjectsByType<Debris>();
-
-        foreach (var d in allDebris)
-        {
-            if (d != null && d.gameObject.activeInHierarchy)
-            {
-                PooledObject pooled = d.GetComponent<PooledObject>();
-
-                if (pooled != null)
-                    pooled.ReturnToPool();
-                else
-                    ObjectPoolManager.Instance?.ReturnObject(d.gameObject);
-            }
-        }
+        if (debris != null)
+            activeDebris.Add(debris);
     }
 
-    public void SpawnResourceDebrisAt(Vector3 spawnPosition, float healthMultiplier)
+    public void UnregisterDebris(Debris debris)
+    {
+        if (debris != null)
+            activeDebris.Remove(debris);
+    }
+
+    public void ClearAllDebris()
+    {
+        debrisClearBuffer.Clear();
+
+        foreach (Debris debris in activeDebris)
+        {
+            if (debris != null && debris.gameObject.activeInHierarchy)
+                debrisClearBuffer.Add(debris);
+        }
+
+        foreach (Debris debris in debrisClearBuffer)
+        {
+            if (debris == null)
+                continue;
+
+            PooledObject pooled = debris.GetComponent<PooledObject>();
+
+            if (pooled != null)
+                pooled.ReturnToPool();
+            else
+                ObjectPoolManager.Instance?.ReturnObject(debris.gameObject);
+        }
+
+        debrisClearBuffer.Clear();
+    }
+
+    public void SpawnResourceDebrisAt(
+        Vector3 spawnPosition,
+        float healthMultiplier)
     {
         DebrisData data = ChooseDebrisData();
 
@@ -309,7 +345,11 @@ public class DebrisSpawner : MonoBehaviour
                 spawnPosition,
                 Quaternion.identity
             )
-            : Instantiate(data.prefab, spawnPosition, Quaternion.identity);
+            : Instantiate(
+                data.prefab,
+                spawnPosition,
+                Quaternion.identity
+            );
 
         if (debrisObj == null)
             return;
@@ -327,5 +367,11 @@ public class DebrisSpawner : MonoBehaviour
                 debrisObj
             );
         }
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
     }
 }
