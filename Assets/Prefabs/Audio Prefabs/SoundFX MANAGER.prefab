@@ -47,6 +47,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SoundFXManager
   sfxPrefab: {fileID: 4608173635784036878, guid: e1a5f6d1a26a62849ba9d2b74573cb0c, type: 3}
   library: {fileID: 3534524278774182468}
+  heroSfxGroup: {fileID: 1897578349582568133, guid: 48124b4fb42653e468198ac6686ff576, type: 2}
+  combatSfxGroup: {fileID: 8054196315684626756, guid: 48124b4fb42653e468198ac6686ff576, type: 2}
+  maxConcurrentOneShots: 24
+  maxConcurrentPerCombatClip: 4
+  maxConcurrentPerHeroClip: 8
+  heroPriorityThreshold: 60
+  combatPriorityThreshold: 120
+  densityDuckStrength: 0.45
+  minCombatVolumeScale: 0.35
+  heroDuckMultiplier: 0.6
+  heroDuckDuration: 0.25
+  duckRecoverySpeed: 4
+  heroPitchRange: {x: 1, y: 1}
+  midPitchRange: {x: 0.95, y: 1.05}
+  combatPitchRange: {x: 0.9, y: 1.12}
 --- !u!114 &3534524278774182468
 MonoBehaviour:
   m_ObjectHideFlags: 0

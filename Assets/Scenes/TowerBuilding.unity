@@ -132,11 +132,11 @@ GameObject:
   - component: {fileID: 5223087}
   - component: {fileID: 5223086}
   - component: {fileID: 5223085}
-  - component: {fileID: 5223089}
   - component: {fileID: 5223090}
   - component: {fileID: 5223091}
+  - component: {fileID: 5223092}
   m_Layer: 5
-  m_Name: Cannon
+  m_Name: Conjure Slot 4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -176,16 +176,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0fb466c8926957d44811ed3e9f57f49a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  sectionPrefab: {fileID: 8307491947319934874, guid: 6b841d6cfe2e87f448066aba0a16e7bb, type: 3}
+  slotIndex: 3
   tower: {fileID: 1756381108}
-  upgradeID: 2
-  sectionButton: {fileID: 5223086}
-  blockCostText: {fileID: 1766102682}
-  upgradeButton: {fileID: 2024820516}
-  resourceCostText: {fileID: 594938804}
+  sectionNameText: {fileID: 2054962075}
+  sectionIcon: {fileID: 51971929}
+  statsSectionNameText: {fileID: 608377635}
   statsLevelText: {fileID: 1226779585}
   damageText: {fileID: 2054831613}
   attackSpeedText: {fileID: 577404785}
+  sectionButton: {fileID: 5223086}
+  blockCostText: {fileID: 1766102682}
+  buildTooltip: {fileID: 5223092}
+  upgradeButton: {fileID: 2024820516}
+  resourceCostText: {fileID: 594938804}
+  upgradeTooltip: {fileID: 2024820522}
 --- !u!114 &5223086
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -268,20 +272,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5223083}
   m_CullTransparentMesh: 1
---- !u!114 &5223089
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5223083}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 221aea693f099734fbb50da1614e1c56, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TooltipTrigger
-  tooltipTitle: Conjure Cannon (4)
-  tooltipDescription: Fires explosive projectiles that deal area damage.
 --- !u!114 &5223090
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -314,6 +304,20 @@ MonoBehaviour:
   hoverVolume: 0.25
   clickVolume: 0.25
   soundPriority: 40
+--- !u!114 &5223092
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5223083}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e2e5002852114b439bb9884505f23e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerSectionTooltipTrigger
+  tooltipType: 0
+  sectionData: {fileID: 11400000, guid: 2fd2419c4bcd8e741bb131704aa7a11f, type: 2}
 --- !u!1 &18908198
 GameObject:
   m_ObjectHideFlags: 0
@@ -407,7 +411,7 @@ GameObject:
   - component: {fileID: 26847145}
   - component: {fileID: 26847147}
   m_Layer: 5
-  m_Name: Spear
+  m_Name: Stats Slot 1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2022,11 +2026,11 @@ GameObject:
   - component: {fileID: 258359173}
   - component: {fileID: 258359172}
   - component: {fileID: 258359171}
-  - component: {fileID: 258359175}
   - component: {fileID: 258359176}
   - component: {fileID: 258359177}
+  - component: {fileID: 258359178}
   m_Layer: 5
-  m_Name: Flail
+  m_Name: Conjure Slot 2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2066,16 +2070,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0fb466c8926957d44811ed3e9f57f49a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  sectionPrefab: {fileID: 76237885973357492, guid: e939d2fad47f63640b8e06b55e8f639f, type: 3}
+  slotIndex: 1
   tower: {fileID: 1756381108}
-  upgradeID: 3
-  sectionButton: {fileID: 258359172}
-  blockCostText: {fileID: 1321425409}
-  upgradeButton: {fileID: 1604996568}
-  resourceCostText: {fileID: 1141970496}
+  sectionNameText: {fileID: 45025025}
+  sectionIcon: {fileID: 338010056}
+  statsSectionNameText: {fileID: 179925163}
   statsLevelText: {fileID: 1972430155}
   damageText: {fileID: 584284848}
   attackSpeedText: {fileID: 525270091}
+  sectionButton: {fileID: 258359172}
+  blockCostText: {fileID: 1321425409}
+  buildTooltip: {fileID: 258359178}
+  upgradeButton: {fileID: 1604996568}
+  resourceCostText: {fileID: 1141970496}
+  upgradeTooltip: {fileID: 1604996574}
 --- !u!114 &258359172
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2158,20 +2166,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 258359169}
   m_CullTransparentMesh: 1
---- !u!114 &258359175
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 258359169}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 221aea693f099734fbb50da1614e1c56, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TooltipTrigger
-  tooltipTitle: Conjure FLAIL (2)
-  tooltipDescription: Swings spinning weapons to damage nearby entities.
 --- !u!114 &258359176
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2204,6 +2198,20 @@ MonoBehaviour:
   hoverVolume: 0.25
   clickVolume: 0.25
   soundPriority: 40
+--- !u!114 &258359178
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 258359169}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e2e5002852114b439bb9884505f23e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerSectionTooltipTrigger
+  tooltipType: 0
+  sectionData: {fileID: 11400000, guid: 235e1e7eda9239f4aa7101ce61cb06be, type: 2}
 --- !u!1 &279481367
 GameObject:
   m_ObjectHideFlags: 0
@@ -5986,7 +5994,7 @@ GameObject:
   - component: {fileID: 646673391}
   - component: {fileID: 646673394}
   m_Layer: 5
-  m_Name: Rage
+  m_Name: Slot 1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6827,7 +6835,7 @@ GameObject:
   - component: {fileID: 712680850}
   - component: {fileID: 712680849}
   m_Layer: 5
-  m_Name: Arrow
+  m_Name: Stats Slot 3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7282,11 +7290,11 @@ GameObject:
   - component: {fileID: 790326604}
   - component: {fileID: 790326603}
   - component: {fileID: 790326606}
-  - component: {fileID: 790326607}
   - component: {fileID: 790326608}
   - component: {fileID: 790326609}
+  - component: {fileID: 790326610}
   m_Layer: 5
-  m_Name: Arrow
+  m_Name: Conjure Slot 3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7408,30 +7416,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0fb466c8926957d44811ed3e9f57f49a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  sectionPrefab: {fileID: -647035547220281149, guid: 11e1f0b25d2e23c489752c852bd0c194, type: 3}
+  slotIndex: 2
   tower: {fileID: 1756381108}
-  upgradeID: 0
-  sectionButton: {fileID: 790326603}
-  blockCostText: {fileID: 1422689455}
-  upgradeButton: {fileID: 1991301846}
-  resourceCostText: {fileID: 2015023607}
+  sectionNameText: {fileID: 2112014028}
+  sectionIcon: {fileID: 968092020}
+  statsSectionNameText: {fileID: 997035812}
   statsLevelText: {fileID: 1925836093}
   damageText: {fileID: 1315925446}
   attackSpeedText: {fileID: 2115892077}
---- !u!114 &790326607
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 790326601}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 221aea693f099734fbb50da1614e1c56, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TooltipTrigger
-  tooltipTitle: Conjure Arrow (3)
-  tooltipDescription: Shoots arrows at entities from a distance.
+  sectionButton: {fileID: 790326603}
+  blockCostText: {fileID: 1422689455}
+  buildTooltip: {fileID: 790326610}
+  upgradeButton: {fileID: 1991301846}
+  resourceCostText: {fileID: 2015023607}
+  upgradeTooltip: {fileID: 1991301852}
 --- !u!114 &790326608
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7464,6 +7462,20 @@ MonoBehaviour:
   hoverVolume: 0.25
   clickVolume: 0.25
   soundPriority: 40
+--- !u!114 &790326610
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 790326601}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e2e5002852114b439bb9884505f23e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerSectionTooltipTrigger
+  tooltipType: 0
+  sectionData: {fileID: 11400000, guid: 82604555845f16546a1b850d6ee4772e, type: 2}
 --- !u!1 &882150949
 GameObject:
   m_ObjectHideFlags: 0
@@ -9731,7 +9743,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 317.35437, y: -38.19995}
+  m_AnchoredPosition: {x: 317.3544, y: -38.19995}
   m_SizeDelta: {x: 589.71, y: 269.91}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1055629839
@@ -10633,6 +10645,8 @@ MonoBehaviour:
   maxZoomOut: 55
   zoomSmoothness: 10
   panSpeed: 2
+  leftLimit: -60
+  rightLimit: 60
   groundLimit: -8
   ceilingLimit: 100
   startingOffset: {x: 0, y: 1.67}
@@ -12429,7 +12443,7 @@ GameObject:
   - component: {fileID: 1307842127}
   - component: {fileID: 1307842132}
   m_Layer: 5
-  m_Name: Zeal
+  m_Name: Slot 2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13981,7 +13995,7 @@ GameObject:
   - component: {fileID: 1436780996}
   - component: {fileID: 1436780995}
   m_Layer: 5
-  m_Name: Cannon
+  m_Name: Stats Slot 4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16965,7 +16979,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 52c8d96eeb322b34dba1b3520b324a87, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  areaSize: {x: 18, y: 5}
+  areaSize: {x: 35, y: 5}
 --- !u!4 &1518866729
 Transform:
   m_ObjectHideFlags: 0
@@ -16975,7 +16989,7 @@ Transform:
   m_GameObject: {fileID: 1518866727}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -9.64, y: 102.42, z: 0}
+  m_LocalPosition: {x: -18.47, y: 102.42, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -19528,7 +19542,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 317.35437, y: -38.19995}
+  m_AnchoredPosition: {x: 317.3544, y: -38.19995}
   m_SizeDelta: {x: 589.71, y: 269.91}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1602815469
@@ -19647,10 +19661,10 @@ GameObject:
   - component: {fileID: 1604996569}
   - component: {fileID: 1604996568}
   - component: {fileID: 1604996571}
-  - component: {fileID: 1604996572}
   - component: {fileID: 1604996573}
+  - component: {fileID: 1604996574}
   m_Layer: 5
-  m_Name: Flail Upgrade Button
+  m_Name: Upgrade Slot 2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19773,20 +19787,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ButtonHoverEffect
   hoverScaleMultiplier: 1.1
   hoverSpeed: 10
---- !u!114 &1604996572
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1604996566}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 221aea693f099734fbb50da1614e1c56, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TooltipTrigger
-  tooltipTitle: Upgrade Flail (Alt + 2)
-  tooltipDescription: '+1.5 damage  '
 --- !u!114 &1604996573
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -19805,6 +19805,20 @@ MonoBehaviour:
   hoverVolume: 0.25
   clickVolume: 0.25
   soundPriority: 40
+--- !u!114 &1604996574
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1604996566}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e2e5002852114b439bb9884505f23e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerSectionTooltipTrigger
+  tooltipType: 1
+  sectionData: {fileID: 11400000, guid: 235e1e7eda9239f4aa7101ce61cb06be, type: 2}
 --- !u!1 &1616832335
 GameObject:
   m_ObjectHideFlags: 0
@@ -19955,7 +19969,7 @@ GameObject:
   - component: {fileID: 1660778758}
   - component: {fileID: 1660778757}
   m_Layer: 5
-  m_Name: Flail
+  m_Name: Stats Slot 2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20634,10 +20648,10 @@ GameObject:
   - component: {fileID: 1756051376}
   - component: {fileID: 1756051375}
   - component: {fileID: 1756051378}
-  - component: {fileID: 1756051379}
   - component: {fileID: 1756051380}
+  - component: {fileID: 1756051381}
   m_Layer: 5
-  m_Name: Spear Upgrade Button
+  m_Name: Upgrade Slot 1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20760,20 +20774,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ButtonHoverEffect
   hoverScaleMultiplier: 1.1
   hoverSpeed: 10
---- !u!114 &1756051379
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1756051373}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 221aea693f099734fbb50da1614e1c56, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TooltipTrigger
-  tooltipTitle: Upgrade Spear (Alt + 1)
-  tooltipDescription: '+2.5 damage and +0.1 attack speed '
 --- !u!114 &1756051380
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -20792,6 +20792,20 @@ MonoBehaviour:
   hoverVolume: 0.25
   clickVolume: 0.25
   soundPriority: 40
+--- !u!114 &1756051381
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1756051373}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e2e5002852114b439bb9884505f23e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerSectionTooltipTrigger
+  tooltipType: 1
+  sectionData: {fileID: 11400000, guid: cd4a6017b6d1d894eb068567cf282e2d, type: 2}
 --- !u!1 &1756381106
 GameObject:
   m_ObjectHideFlags: 0
@@ -20847,16 +20861,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Tower
   startingBase: {fileID: 2135924730}
-  buildCostIncreasePerSection: 35
-  prestigePrefabs:
-  - sectionId: 0
-    prefab: {fileID: -647035547220281149, guid: 11e1f0b25d2e23c489752c852bd0c194, type: 3}
-  - sectionId: 2
-    prefab: {fileID: 8307491947319934874, guid: 6b841d6cfe2e87f448066aba0a16e7bb, type: 3}
-  - sectionId: 3
-    prefab: {fileID: 76237885973357492, guid: e939d2fad47f63640b8e06b55e8f639f, type: 3}
-  - sectionId: 1
-    prefab: {fileID: 1943861942243901281, guid: e92222678f4e5ba43bfc9a30ed7f3ed1, type: 3}
+  sectionPrefab: {fileID: 5637662906403355052, guid: 11e1f0b25d2e23c489752c852bd0c194, type: 3}
+  buildCostIncreasePerSection: 50
+  prestigeSections:
+  - data: {fileID: 11400000, guid: 82604555845f16546a1b850d6ee4772e, type: 2}
+  - data: {fileID: 11400000, guid: cd4a6017b6d1d894eb068567cf282e2d, type: 2}
+  - data: {fileID: 11400000, guid: 235e1e7eda9239f4aa7101ce61cb06be, type: 2}
+  - data: {fileID: 11400000, guid: 2fd2419c4bcd8e741bb131704aa7a11f, type: 2}
+  - data: {fileID: 11400000, guid: b13d60dccdfc7554ea51b9da08467376, type: 2}
+  - data: {fileID: 11400000, guid: 2162ecda86f0cab4e874b705cb3d0b6c, type: 2}
+  - data: {fileID: 11400000, guid: c9a42c3459e54334ab8805ca926835fc, type: 2}
+  - data: {fileID: 11400000, guid: 6be69ff4fb1b4fe4f8cfaa1435544d74, type: 2}
 --- !u!114 &1756381109
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -20871,6 +20886,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   tower: {fileID: 1756381108}
   ghostPrefab: {fileID: 1915853774566234915, guid: e18c485fe5adb8d4b8328642b82ee3c3, type: 3}
+  mergedBracketColor: {r: 0.25, g: 0.9, b: 1, a: 0.95}
+  mergeAnchorColor: {r: 1, g: 0.85, b: 0.25, a: 0.95}
+  selectedSourceColor: {r: 1, g: 1, b: 1, a: 0.95}
+  insertionLineColor: {r: 0.35, g: 1, b: 0.45, a: 0.98}
+  swapHighlightColor: {r: 0.35, g: 1, b: 0.45, a: 0.95}
+  pixelSize: 0.05
+  bracketThicknessPixels: 1
+  bracketHookPixels: 3
+  insertionArrowPixels: 2
+  bracketHorizontalPadding: 0.18
+  bracketSortingOrder: 20
+  bracketMaterialOverride: {fileID: 2100000, guid: f2d91cefb363fd8448116eb7e1095b69, type: 2}
+  showBracketsOnlyInRelocationMode: 0
 --- !u!114 &1756381111
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -20883,9 +20911,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 650e190199b87f14088e38f8f04bc28c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  startingMana: 500
-  startingExp: 100
-  startingUpgradePoints: 0
+  startingMana: 50000
+  startingExp: 10000
+  startingUpgradePoints: 1000
   baseExpRequired: 200
   expGrowth: 1.6
 --- !u!114 &1756381112
@@ -20931,7 +20959,23 @@ MonoBehaviour:
     baseExpCost: 35
     expCostMultiplier: 1.6
   - sectionId: 2
-    buildCostIncreasePerUpgrade: 25
+    buildCostIncreasePerUpgrade: 50
+    baseExpCost: 35
+    expCostMultiplier: 1.6
+  - sectionId: 4
+    buildCostIncreasePerUpgrade: 100
+    baseExpCost: 35
+    expCostMultiplier: 1.6
+  - sectionId: 5
+    buildCostIncreasePerUpgrade: 250
+    baseExpCost: 35
+    expCostMultiplier: 1.6
+  - sectionId: 6
+    buildCostIncreasePerUpgrade: 100
+    baseExpCost: 35
+    expCostMultiplier: 1.6
+  - sectionId: 7
+    buildCostIncreasePerUpgrade: 100
     baseExpCost: 35
     expCostMultiplier: 1.6
 --- !u!114 &1756381114
@@ -20951,7 +20995,7 @@ MonoBehaviour:
   offColor: {r: 0.3679245, g: 0.109336056, b: 0.13627234, a: 1}
   onColor: {r: 0.2601015, g: 0.5660378, b: 0.2322891, a: 1}
   tooltipTitle: Section Mover (M)
-  tooltipDescription: Select a section, then select another section to swap their positions.
+  tooltipDescription: Click two sections to swap. Shift+Click adjacent sections to merge them into a group (moves by inserting). Shift+Right-Click to unmerge.
 --- !u!114 &1756381115
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -20964,22 +21008,32 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e28a96ea36148c140956b9e0026dd058, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  rageButton: {fileID: 646673393}
-  zealButton: {fileID: 1307842129}
-  serenityButton: {fileID: 2112859529}
-  rageCooldownFill: {fileID: 1760833552}
-  zealCooldownFill: {fileID: 1829293650}
-  serenityCooldownFill: {fileID: 719729943}
-  rageCooldownText: {fileID: 418845142}
-  zealCooldownText: {fileID: 1966484026}
-  serenityCooldownText: {fileID: 144465635}
-  rageDuration: 10
-  rageCooldown: 60
-  rageMultiplier: 1.5
-  zealDuration: 7
-  zealCooldown: 150
-  serenityDuration: 5
-  serenityCooldown: 180
+  allEmotions:
+  - {fileID: 11400000, guid: 15a66505d5e24ff489a4edc627e52893, type: 2}
+  - {fileID: 11400000, guid: fe7bfe066a74fe246aac6ea92cdf2671, type: 2}
+  - {fileID: 11400000, guid: c151fff9f06ea7540b20881bccb5eb2a, type: 2}
+  - {fileID: 11400000, guid: 0fa05974319172a44ae97cdacf6eedf5, type: 2}
+  - {fileID: 11400000, guid: 0166bd44aa26a974abf29ae77c26b6d2, type: 2}
+  - {fileID: 11400000, guid: 82f50525ebf8fdf48a39c597dc0cb6a7, type: 2}
+  emotionSlots:
+  - button: {fileID: 646673393}
+    iconImage: {fileID: 1724254629}
+    cooldownFill: {fileID: 1760833552}
+    cooldownText: {fileID: 418845142}
+    tooltipTrigger: {fileID: 646673391}
+    hotkey: 0
+  - button: {fileID: 1307842129}
+    iconImage: {fileID: 1960666725}
+    cooldownFill: {fileID: 1829293650}
+    cooldownText: {fileID: 1966484026}
+    tooltipTrigger: {fileID: 1307842128}
+    hotkey: 0
+  - button: {fileID: 2112859529}
+    iconImage: {fileID: 889076711}
+    cooldownFill: {fileID: 719729943}
+    cooldownText: {fileID: 144465635}
+    tooltipTrigger: {fileID: 2112859528}
+    hotkey: 0
   activeUtilityEffect: {fileID: 1759559770}
 --- !u!114 &1756381116
 MonoBehaviour:
@@ -23630,7 +23684,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 52c8d96eeb322b34dba1b3520b324a87, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  areaSize: {x: 18, y: 5}
+  areaSize: {x: 35, y: 5}
 --- !u!4 &1839154199
 Transform:
   m_ObjectHideFlags: 0
@@ -23640,7 +23694,7 @@ Transform:
   m_GameObject: {fileID: 1839154197}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 9.64, y: 102.42, z: 0}
+  m_LocalPosition: {x: 18.47, y: 102.42, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -23687,8 +23741,8 @@ MonoBehaviour:
   levelForMaximumSpawnRate: 15
   healthIncreasePerLevel: 0.2
   healthIncreasePerSection: 0.1
-  initialDebrisCount: 150
-  initialSpawnBottomY: 20
+  initialDebrisCount: 200
+  initialSpawnBottomY: 10
   initialSpawnTopOffset: 2
 --- !u!4 &1864001357
 Transform:
@@ -23757,7 +23811,7 @@ MonoBehaviour:
   tooltipRect: {fileID: 481188679}
   layoutElement: {fileID: 481188684}
   canvas: {fileID: 971600327}
-  maxWidth: 350
+  maxWidth: 400
   offset: {x: 0, y: 25}
 --- !u!1 &1898557417
 GameObject:
@@ -25129,11 +25183,11 @@ GameObject:
   - component: {fileID: 1984822889}
   - component: {fileID: 1984822888}
   - component: {fileID: 1984822887}
-  - component: {fileID: 1984822891}
   - component: {fileID: 1984822892}
   - component: {fileID: 1984822893}
+  - component: {fileID: 1984822894}
   m_Layer: 5
-  m_Name: Spear
+  m_Name: Conjure Slot 1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25173,16 +25227,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0fb466c8926957d44811ed3e9f57f49a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  sectionPrefab: {fileID: 1943861942243901281, guid: e92222678f4e5ba43bfc9a30ed7f3ed1, type: 3}
+  slotIndex: 0
   tower: {fileID: 1756381108}
-  upgradeID: 1
-  sectionButton: {fileID: 1984822888}
-  blockCostText: {fileID: 526684426}
-  upgradeButton: {fileID: 1756051375}
-  resourceCostText: {fileID: 306791399}
+  sectionNameText: {fileID: 1206562668}
+  sectionIcon: {fileID: 502830780}
+  statsSectionNameText: {fileID: 2124332841}
   statsLevelText: {fileID: 905441649}
   damageText: {fileID: 628337197}
   attackSpeedText: {fileID: 572200455}
+  sectionButton: {fileID: 1984822888}
+  blockCostText: {fileID: 526684426}
+  buildTooltip: {fileID: 1984822894}
+  upgradeButton: {fileID: 1756051375}
+  resourceCostText: {fileID: 306791399}
+  upgradeTooltip: {fileID: 1756051381}
 --- !u!114 &1984822888
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -25265,20 +25323,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1984822885}
   m_CullTransparentMesh: 1
---- !u!114 &1984822891
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1984822885}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 221aea693f099734fbb50da1614e1c56, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TooltipTrigger
-  tooltipTitle: Conjure SPEAR (1)
-  tooltipDescription: Stabs nearby entities with powerful spear attacks.
 --- !u!114 &1984822892
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -25311,6 +25355,20 @@ MonoBehaviour:
   hoverVolume: 0.25
   clickVolume: 0.25
   soundPriority: 40
+--- !u!114 &1984822894
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1984822885}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e2e5002852114b439bb9884505f23e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerSectionTooltipTrigger
+  tooltipType: 0
+  sectionData: {fileID: 11400000, guid: cd4a6017b6d1d894eb068567cf282e2d, type: 2}
 --- !u!1 &1991301844
 GameObject:
   m_ObjectHideFlags: 0
@@ -25324,10 +25382,10 @@ GameObject:
   - component: {fileID: 1991301847}
   - component: {fileID: 1991301846}
   - component: {fileID: 1991301849}
-  - component: {fileID: 1991301850}
   - component: {fileID: 1991301851}
+  - component: {fileID: 1991301852}
   m_Layer: 5
-  m_Name: Arrow Upgrade Button
+  m_Name: Upgrade Slot 3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25450,20 +25508,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ButtonHoverEffect
   hoverScaleMultiplier: 1.1
   hoverSpeed: 10
---- !u!114 &1991301850
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1991301844}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 221aea693f099734fbb50da1614e1c56, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TooltipTrigger
-  tooltipTitle: Upgrade Arrow (Alt + 3)
-  tooltipDescription: '+2 damage and +0.1 attack speed '
 --- !u!114 &1991301851
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -25482,6 +25526,20 @@ MonoBehaviour:
   hoverVolume: 0.25
   clickVolume: 0.25
   soundPriority: 40
+--- !u!114 &1991301852
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1991301844}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e2e5002852114b439bb9884505f23e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerSectionTooltipTrigger
+  tooltipType: 1
+  sectionData: {fileID: 11400000, guid: 82604555845f16546a1b850d6ee4772e, type: 2}
 --- !u!1 &2015023605
 GameObject:
   m_ObjectHideFlags: 0
@@ -25769,10 +25827,10 @@ GameObject:
   - component: {fileID: 2024820517}
   - component: {fileID: 2024820516}
   - component: {fileID: 2024820519}
-  - component: {fileID: 2024820520}
   - component: {fileID: 2024820521}
+  - component: {fileID: 2024820522}
   m_Layer: 5
-  m_Name: Cannon Upgrade Button
+  m_Name: Upgrade Slot 4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25895,20 +25953,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ButtonHoverEffect
   hoverScaleMultiplier: 1.1
   hoverSpeed: 10
---- !u!114 &2024820520
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2024820514}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 221aea693f099734fbb50da1614e1c56, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TooltipTrigger
-  tooltipTitle: Upgrade Cannon (Alt + 4)
-  tooltipDescription: '+0.5 damage and +0.05 attack speed '
 --- !u!114 &2024820521
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -25927,6 +25971,20 @@ MonoBehaviour:
   hoverVolume: 0.25
   clickVolume: 0.25
   soundPriority: 40
+--- !u!114 &2024820522
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2024820514}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e2e5002852114b439bb9884505f23e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerSectionTooltipTrigger
+  tooltipType: 1
+  sectionData: {fileID: 11400000, guid: 2fd2419c4bcd8e741bb131704aa7a11f, type: 2}
 --- !u!1 &2032985224
 GameObject:
   m_ObjectHideFlags: 0
@@ -26662,7 +26720,7 @@ GameObject:
   - component: {fileID: 2112859527}
   - component: {fileID: 2112859532}
   m_Layer: 5
-  m_Name: Serenity
+  m_Name: Slot 3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27304,7 +27362,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -0.00061035156, y: 0}
+  m_AnchoredPosition: {x: -0.00048828125, y: 0}
   m_SizeDelta: {x: -1285.29, y: -496.36}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2131417032
@@ -27497,15 +27555,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4b82507d9b1a363429fe01c93d6b7391, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SakeroSpawner
+  sharedSakeroPrefab: {fileID: 3007068732873399724, guid: 7cbcc53aee08a8c419b8b9b9e9ab3832, type: 3}
   sakeroOptions:
-  - prefab: {fileID: 3007068732873399724, guid: 7cbcc53aee08a8c419b8b9b9e9ab3832, type: 3}
+  - wandData: {fileID: 11400000, guid: 143c2ec3e6c91d64b9ea1089b7e56cd7, type: 2}
     cursorSprite: {fileID: 21300000, guid: cbfffabce12fba941a8b658e5f15727c, type: 3}
-  - prefab: {fileID: 3529120878794323526, guid: fb89eb4b09cea2a42abd289ac8213cfe, type: 3}
+  - wandData: {fileID: 11400000, guid: 20ff4e7de212fae46a359605d59c8534, type: 2}
     cursorSprite: {fileID: 21300000, guid: b843778959284ff45a7d6d1d0e046009, type: 3}
-  - prefab: {fileID: 1861109979085126831, guid: 248d0a1e192488446aaefe4546dfe332, type: 3}
-    cursorSprite: {fileID: 21300000, guid: 2843f135c56f0304f92863f5047b6346, type: 3}
-  - prefab: {fileID: 5118990911612410412, guid: 41700adb8f1294d44901cf08470d89a1, type: 3}
+  - wandData: {fileID: 11400000, guid: ec7cc25c49f4079409676e6a66d4d0c3, type: 2}
+    cursorSprite: {fileID: 21300000, guid: 1ffd440cc64749e40b5c14cd7b83002e, type: 3}
+  - wandData: {fileID: 11400000, guid: 2b73f030ef8341c4eb453362ab54ccc9, type: 2}
     cursorSprite: {fileID: 21300000, guid: b9d246edbcfc58041821af0dac997cbb, type: 3}
+  - wandData: {fileID: 11400000, guid: ee95df947d49dc148986ed9afaf3eb40, type: 2}
+    cursorSprite: {fileID: 21300000, guid: 13facca2bc860d04fbd65d35e51cbeb4, type: 3}
+  - wandData: {fileID: 11400000, guid: 665b3b7e21aaf2b4896f64e7075ef39a, type: 2}
+    cursorSprite: {fileID: 21300000, guid: a38b9c7eabe37454b9035c321d62668c, type: 3}
+  - wandData: {fileID: 11400000, guid: a3fbd425ba693724a8a21e116f2a8725, type: 2}
+    cursorSprite: {fileID: 21300000, guid: 2843f135c56f0304f92863f5047b6346, type: 3}
+  - wandData: {fileID: 11400000, guid: 78303faa86cae054d995e38cb307c763, type: 2}
+    cursorSprite: {fileID: 21300000, guid: bee957e4654663b4caa79ffcbc76f93b, type: 3}
+  selectionMode: 0
+  inspectorWandIndex: 1
   spawnPoint: {fileID: 2135924728}
   cursorImage: {fileID: 1464513018}
   platformTooltip: {fileID: 2135924734}
@@ -27571,10 +27640,6 @@ MonoBehaviour:
   mainCamera: {fileID: 0}
   showDelay: 0.25
   defaultMessage: sad
-  iceMessage: The section below also slows its targets with icy attacks, reducing their movement speed.
-  electricMessage: The section below triggers chain lightning, spreading electrical damage from one target to nearby enemies.
-  meteorMessage: The section below calls down meteors on its targets, dealing additional damage upon impact.
-  vortexMessage: The section below creates impact vortices that pull nearby enemies toward the point of impact.
 --- !u!1001 &2176416197217449080
 PrefabInstance:
   m_ObjectHideFlags: 0

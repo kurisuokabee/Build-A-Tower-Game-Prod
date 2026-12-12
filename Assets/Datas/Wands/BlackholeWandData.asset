@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3459fdb0a281bd4687894c44b37bc54, type: 3}
+  m_Name: BlackholeWandData
+  m_EditorClassIdentifier: Assembly-CSharp::WandData
+  wandId: 7
+  baseDamage: 2
+  attacksPerSecond: 1
+  serenityRange: 25
+  attackBehaviourPrefab: {fileID: 6098603325480998290, guid: 0ce395e8db6afba4398c9af0bcf08349, type: 3}
+  leftUpgrade:
+    upgradeName: Singularity
+    description: Slows the blackhole's pull but instantly destroys non-boss entities that reach its center.
+    upgradePointCost: 1
+  rightUpgrade:
+    upgradeName: Event\nHorizon
+    description: Creates a ring inside the blackhole. Entities that cross the ring have a chance to be duplicated.
+    upgradePointCost: 1
+  damagePerUpgrade: 2
+  attacksPerSecondPerUpgrade: 0.25
+  platformTooltipMessage: The section below triggers the blackhole's damage on the entity it hits.

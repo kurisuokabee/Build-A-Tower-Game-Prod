@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3459fdb0a281bd4687894c44b37bc54, type: 3}
+  m_Name: IceWandData
+  m_EditorClassIdentifier: Assembly-CSharp::WandData
+  baseDamage: 15
+  attacksPerSecond: 1
+  serenityRange: 30
+  attackBehaviourPrefab: {fileID: 1423050592677257377, guid: fa1a70ef64dd51049a4332911f6712c1, type: 3}
+  leftUpgrade:
+    upgradeName: Deep\nFreeze
+    description: Each hit slows entities further and increases the damage they take based on how much they are slowed. +5 bonus damage at max slow.
+    upgradePointCost: 1
+  rightUpgrade:
+    upgradeName: Frozen\nShatter
+    description: Slowed entities have a 25% change to be frozen. When a frozen entity dies, it releases 4 ice shards that damage and slow nearby entities.
+    upgradePointCost: 1
+  damagePerUpgrade: 5
+  attacksPerSecondPerUpgrade: 0.1
+  platformTooltipMessage: The section below also has a chance to freeze its targets with icy winds, temporarily stopping their movement.

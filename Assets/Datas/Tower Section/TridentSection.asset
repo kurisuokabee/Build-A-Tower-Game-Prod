@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2377247736a80745a15c78a9f6824ac, type: 3}
+  m_Name: TridentSection
+  m_EditorClassIdentifier: Assembly-CSharp::TowerSectionData
+  sectionName: Trident
+  sectionDescription: Two tridents that impale and pin nearby entities while firing piercing water balls that apply Wet to entities, making them vulnerable to Ice and Lightning attacks
+  icon: {fileID: 21300000, guid: 0d278962d201e3640b265cfd8228becf, type: 3}
+  cost: 250
+  towerUpgradeID: 4
+  normalSprite: {fileID: 21300000, guid: 913b079eb8d572047ad0925df7974534, type: 3}
+  upgradeIndicatorSprite: {fileID: 21300000, guid: 062cc3bf7602eef44828867f4ad498b0, type: 3}
+  attackRange: 15
+  attacksPerSecond: 0.25
+  damage: 10
+  damageIncreasePerLevel: 2
+  attackSpeedIncreasePerLevel: 0.05
+  upgrades:
+  - choice: 1
+    upgradeName: 'Rusty\nTrident '
+    description: Deals damage over time to entities pinned on the tridents.
+    upgradePointCost: 2
+  - choice: 3
+    upgradeName: Multi-Waterball
+    description: Fires 2 additional water balls with each attack.
+    upgradePointCost: 3
+  - choice: 4
+    upgradeName: Exploding\nWater
+    description: Water balls explode on their first hit instead of piercing through entities.
+    upgradePointCost: 5
+  - choice: 2
+    upgradeName: 'Poseidon''s\nTrident '
+    description: The tridents no longer protrude or pin enemies. Instead, both become piercing projectiles that travel toward enemies on their respective sides before returning to the tower. Each projectile applies Wet to every entity it hits.
+    upgradePointCost: 8
+  - choice: 5
+    upgradeName: Ice\nTrident
+    description: Slows entities it hits. If an entity is already Wet, it gets frozen instead.
+    upgradePointCost: 5
+  - choice: 6
+    upgradeName: Electric\nTrident
+    description: Creates chain lightning between entities hit by the tridents, dealing bonus damage to Wet entities.
+    upgradePointCost: 5
+  attackBehaviourPrefab: {fileID: 5797431767194121555, guid: dc2cc9100c724df4a84429395cd44457, type: 3}

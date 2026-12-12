@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2377247736a80745a15c78a9f6824ac, type: 3}
+  m_Name: KnightsSection
+  m_EditorClassIdentifier: Assembly-CSharp::TowerSectionData
+  sectionName: Knights
+  sectionDescription: Summons two familiar knights that attack nearby entities.
+  icon: {fileID: 21300000, guid: cb057d4da104814409f1c458eef0be44, type: 3}
+  cost: 500
+  towerUpgradeID: 5
+  normalSprite: {fileID: 21300000, guid: cb057d4da104814409f1c458eef0be44, type: 3}
+  upgradeIndicatorSprite: {fileID: 21300000, guid: 7dbcab6bd4c11c240b5601b9c699ffac, type: 3}
+  attackRange: 30
+  attacksPerSecond: 0.35
+  damage: 15
+  damageIncreasePerLevel: 2
+  attackSpeedIncreasePerLevel: 0.05
+  upgrades:
+  - choice: 1
+    upgradeName: Angel\nKnights
+    description: Knights only target debris, dealing bonus damage and gaining a chance to earn extra rewards when destroying it.
+    upgradePointCost: 5
+  - choice: 3
+    upgradeName: Apostles
+    description: Adjacent sections gain the Angel Knights' bonus debris damage and chance to earn extra rewards.
+    upgradePointCost: 5
+  - choice: 4
+    upgradeName: Archangels
+    description: Greatly reduces attack speed but allows Knights to instantly destroy debris and earn 2x rewards.
+    upgradePointCost: 10
+  - choice: 2
+    upgradeName: Demon\nKnights
+    description: Knights only target enemies, dealing bonus damage and attacking faster. They also have a small chance to target Sakero.
+    upgradePointCost: 5
+  - choice: 5
+    upgradeName: Fiends
+    description: Adjacent sections only target enemies and gain 6.66 bonus levels.
+    upgradePointCost: 6
+  - choice: 6
+    upgradeName: Hell\nSpawn
+    description: Gives enemies killed by Knights a chance to revive with increased health and damage. Revived enemies grant increased rewards when killed again.
+    upgradePointCost: 10
+  attackBehaviourPrefab: {fileID: 4263310608047128578, guid: e7720d105c655bf4eaa7310dd0192e04, type: 3}

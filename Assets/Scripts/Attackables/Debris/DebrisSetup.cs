@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 [RequireComponent(typeof(DebrisMovement))]
@@ -9,6 +8,9 @@ public class DebrisSetup : MonoBehaviour
 {
     private Debris debris;
 
+    public DebrisData DebrisData { get; private set; }
+    public float HealthMultiplier { get; private set; } = 1f;
+
     private void Awake()
     {
         debris = GetComponent<Debris>();
@@ -18,6 +20,9 @@ public class DebrisSetup : MonoBehaviour
     {
         if (data == null)
             return;
+
+        DebrisData = data;
+        HealthMultiplier = healthMultiplier;
 
         SpriteRenderer sr = GetComponentInChildren<SpriteRenderer>();
 
@@ -42,17 +47,13 @@ public class DebrisSetup : MonoBehaviour
         AttackableReward reward = GetComponent<AttackableReward>();
 
         if (reward != null)
-        {
             reward.Initialize(data.type, data.BaseReward);
-        }
 
-        // Register after initialization.
         DebrisSpawner.Instance?.RegisterDebris(debris);
     }
 
     private void OnDisable()
     {
-        // Remove from tracking when returned to the pool.
         DebrisSpawner.Instance?.UnregisterDebris(debris);
     }
 }

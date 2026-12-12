@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3459fdb0a281bd4687894c44b37bc54, type: 3}
+  m_Name: StoneWandData
+  m_EditorClassIdentifier: Assembly-CSharp::WandData
+  wandId: 2
+  baseDamage: 12
+  attacksPerSecond: 2
+  serenityRange: 20
+  attackBehaviourPrefab: {fileID: 209879072754432414, guid: 9ee43d4d69f59f74393a75943d9fe94b, type: 3}
+  leftUpgrade:
+    upgradeName: Super\nSonic
+    description: Fires 50% slower but launches stones at x3 speed, dealing x2 damage.
+    upgradePointCost: 1
+  rightUpgrade:
+    upgradeName: Focus\nFire
+    description: Fires two additional stones at the targeted entity.
+    upgradePointCost: 1
+  damagePerUpgrade: 8
+  attacksPerSecondPerUpgrade: 0.1
+  platformTooltipMessage: The section below fires a stone cannon projectile at the entity it hits.

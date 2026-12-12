@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2377247736a80745a15c78a9f6824ac, type: 3}
+  m_Name: WhirlwindSection
+  m_EditorClassIdentifier: Assembly-CSharp::TowerSectionData
+  sectionName: Whirlwind
+  sectionDescription: Fires a Wind Projectile that explodes on impact. Killing a target spawns a Whirlwind. Projectiles passing through a Whirlwind gain bonus speed and damage, and explosions inside it gain bonus AoE.
+  icon: {fileID: 21300000, guid: 375823034506136478bffaa90bc17498, type: 3}
+  cost: 750
+  towerUpgradeID: 6
+  normalSprite: {fileID: 21300000, guid: 375823034506136478bffaa90bc17498, type: 3}
+  upgradeIndicatorSprite: {fileID: 21300000, guid: abc23ad23e0b69749a64b8c8489a705f, type: 3}
+  attackRange: 15
+  attacksPerSecond: 0.25
+  damage: 10
+  damageIncreasePerLevel: 5
+  attackSpeedIncreasePerLevel: 0.1
+  upgrades:
+  - choice: 1
+    upgradeName: Multi-Wind
+    description: Fires 2 additional Wind Projectiles.
+    upgradePointCost: 3
+  - choice: 3
+    upgradeName: Wind\nSlice
+    description: Fires a piercing Wind Slice that passes through all targets and explodes at the end of its lifetime.
+    upgradePointCost: 5
+  - choice: 4
+    upgradeName: Storm
+    description: Wind Projectiles split into 2 smaller Wind Projectiles mid-flight.
+    upgradePointCost: 5
+  - choice: 2
+    upgradeName: Hurricane
+    description: Increases Whirlwind radius and duration.
+    upgradePointCost: 3
+  - choice: 5
+    upgradeName: Sonic\nArrow
+    description: When adjacent to two Arrow Sections, grants both +5 levels and increases the Whirlwind's projectile speed and damage bonuses.
+    upgradePointCost: 5
+  - choice: 6
+    upgradeName: Cannon\nBlast
+    description: When adjacent to two Cannon Sections, grants both +5 levels and increases the Whirlwind's explosion AoE bonus.
+    upgradePointCost: 5
+  attackBehaviourPrefab: {fileID: 7106905524519203105, guid: 285a4d3a6fb4e05429a3477d5eb41afc, type: 3}

@@ -13,10 +13,40 @@ MonoBehaviour:
   m_Name: ArrowSection
   m_EditorClassIdentifier: 
   sectionName: Arrow
+  sectionDescription: Shoots arrows at entities from a distance.
   icon: {fileID: 21300000, guid: 954e330ea94abc8459c02340688f55be, type: 3}
   cost: 75
-  requiredLevel: 1
   towerUpgradeID: 0
+  normalSprite: {fileID: 21300000, guid: 954e330ea94abc8459c02340688f55be, type: 3}
+  upgradeIndicatorSprite: {fileID: 21300000, guid: 11be0b42ca056f8478083058e0b883fc, type: 3}
   attackRange: 20
   attacksPerSecond: 0.2
   damage: 10
+  damageIncreasePerLevel: 5
+  attackSpeedIncreasePerLevel: 0.05
+  upgrades:
+  - choice: 1
+    upgradeName: Piercing\nArrow
+    description: Arrows pierce through all entities.
+    upgradePointCost: 1
+  - choice: 3
+    upgradeName: Returning\nArrow
+    description: Arrows return to the tower, dealing less damage on the way back.
+    upgradePointCost: 3
+  - choice: 4
+    upgradeName: Follow\nArrow
+    description: Arrows target the entity under the cursor.
+    upgradePointCost: 5
+  - choice: 2
+    upgradeName: Multi-Shot\nArrow
+    description: Shoots 2 additional arrows, each dealing less damage.
+    upgradePointCost: 3
+  - choice: 5
+    upgradeName: Homing\nArrow
+    description: Arrows home in on entities.
+    upgradePointCost: 4
+  - choice: 6
+    upgradeName: Barrage\nArrow
+    description: Fires 2 additional arrows sequentially, each dealing less damage.
+    upgradePointCost: 4
+  attackBehaviourPrefab: {fileID: 8369063765919315428, guid: 7050311ee261ec0459ec7e8a87795a34, type: 3}

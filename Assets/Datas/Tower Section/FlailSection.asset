@@ -13,10 +13,40 @@ MonoBehaviour:
   m_Name: FlailSection
   m_EditorClassIdentifier: 
   sectionName: Flail
+  sectionDescription: Swings spinning weapons to damage nearby entities.
   icon: {fileID: 21300000, guid: b5a2b9e0794ff2f4eb000405792fb0c6, type: 3}
   cost: 50
-  requiredLevel: 1
   towerUpgradeID: 3
+  normalSprite: {fileID: 21300000, guid: b5a2b9e0794ff2f4eb000405792fb0c6, type: 3}
+  upgradeIndicatorSprite: {fileID: 21300000, guid: 1a003b29381ac0a4db23f509537b3b1f, type: 3}
   attackRange: 10
-  attacksPerSecond: 0
+  attacksPerSecond: 0.1
   damage: 8
+  damageIncreasePerLevel: 5
+  attackSpeedIncreasePerLevel: 0.05
+  upgrades:
+  - choice: 1
+    upgradeName: Multi-Flail
+    description: Adds additional flail.
+    upgradePointCost: 3
+  - choice: 3
+    upgradeName: Charging\nFlail
+    description: 'Charges briefly before rapidly spinning, then repeats the cycle. '
+    upgradePointCost: 5
+  - choice: 4
+    upgradeName: Roulette\nFlail
+    description: Has a chance to dea x0.1 to x5 damage when hitting entities.
+    upgradePointCost: 5
+  - choice: 2
+    upgradeName: Sword\nSection
+    description: Changes the flail into a sword.
+    upgradePointCost: 1
+  - choice: 5
+    upgradeName: Multi-Sword
+    description: Adds additional sword.
+    upgradePointCost: 3
+  - choice: 6
+    upgradeName: Alliance
+    description: When both adjacent sections are either Spear Sections or Flail/Sword Sections, grants +7 levels to itself and each adjacent section.
+    upgradePointCost: 7
+  attackBehaviourPrefab: {fileID: 5169885726183464227, guid: d739cdd55c071634b93245ce75fb2a61, type: 3}

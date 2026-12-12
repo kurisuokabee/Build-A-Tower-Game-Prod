@@ -17,6 +17,8 @@ GameObject:
   - component: {fileID: 8234974672109742319}
   - component: {fileID: 8208008858323050212}
   - component: {fileID: 7127652161376944501}
+  - component: {fileID: 8669791296035151284}
+  - component: {fileID: -1694462295153746335}
   m_Layer: 3
   m_Name: Mana Debris
   m_TagString: Debris
@@ -124,6 +126,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   fallSpeed: 3
+  despawnHeight: -9
   rotationSpeedRange: {x: 15, y: 40}
   scaleRange: {x: 0.8, y: 1.2}
 --- !u!114 &181048697716952406
@@ -153,7 +156,6 @@ MonoBehaviour:
   maxHealth: 100
   giveRewards: 1
   spriteRenderer: {fileID: 0}
-  hitColor: {r: 1, g: 0.41037738, b: 0.66764593, a: 1}
   hitDuration: 0.15
   returnToPoolOnDeath: 1
 --- !u!114 &8234974672109742319
@@ -224,4 +226,29 @@ CircleCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
-  m_Radius: 0.53
+  m_Radius: 0.32
+--- !u!114 &8669791296035151284
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9085742504743057461}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 43b708d2973f5d745ac85bf01831f11c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AttackablePinned
+--- !u!114 &-1694462295153746335
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9085742504743057461}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1542eef5eaaa13849a156746e2eef3da, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AttackableWet
+  wetDuration: 5

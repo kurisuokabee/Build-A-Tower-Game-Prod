@@ -1,4 +1,3 @@
-
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -83,9 +82,15 @@ public class DebrisSpawner : MonoBehaviour
 
         RefreshCachedValues();
 
-        spawnTimer += Time.deltaTime;
+        float spawnRateMultiplier =
+            TowerUtilities.Instance != null &&
+            TowerUtilities.Instance.IsBoredomActive
+                ? Mathf.Max(0.1f, TowerUtilities.Instance.BoredomSpawnRateMultiplier)
+                : 1f;
 
-        if (spawnTimer >= cachedSpawnInterval)
+        spawnTimer += Time.deltaTime * spawnRateMultiplier;
+
+        while (spawnTimer >= cachedSpawnInterval)
         {
             spawnTimer -= cachedSpawnInterval;
             SpawnDebris();

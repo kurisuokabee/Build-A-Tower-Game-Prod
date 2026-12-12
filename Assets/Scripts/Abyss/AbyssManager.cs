@@ -1,4 +1,3 @@
-
 using System;
 using TMPro;
 using UnityEngine;
@@ -172,7 +171,7 @@ public class AbyssManager : MonoBehaviour
 
             if (currentSecond < lastCountdownSecond && currentSecond > 0)
             {
-                SoundFXManager.Instance?.PlaySound("Countdown", 0.7f, 20);
+                SoundFXManager.Instance?.PlaySound("Countdown", 0.7f, 0f, 20);
                 lastCountdownSecond = currentSecond;
             }
 
@@ -375,7 +374,7 @@ public class AbyssManager : MonoBehaviour
             return;
         }
 
-        SoundFXManager.Instance?.PlaySound(data.spawnSFX, 0.25f, 20);
+        SoundFXManager.Instance?.PlaySound(data.spawnSFX, 0.25f, 0f, 20);
         bossController.Initialize(data);
 
         if (bossHealthBar != null)
@@ -536,6 +535,8 @@ public class AbyssManager : MonoBehaviour
 
         if (success)
         {
+            SoundFXManager.Instance?.PlaySound("BossVictory", 0.8f, 0f, 15);
+
             Debug.Log(
                 $"Boss for Abyss Level {currentAbyssLevel} defeated!"
             );
@@ -631,7 +632,7 @@ public class AbyssManager : MonoBehaviour
         Vector3 popupPosition = towerBuilding.transform.position;
         popupPosition.y += 2.5f;
 
-        SoundFXManager.Instance.PlaySound("SakeroHit", 0.5f, 0.2f, 80);
+        SoundFXManager.Instance.PlaySound("SakeroHit", 0.5f, 0.2f, 50);
 
         if (RewardPopupManager.Instance != null)
         {

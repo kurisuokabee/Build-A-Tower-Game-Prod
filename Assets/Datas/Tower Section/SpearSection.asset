@@ -13,10 +13,40 @@ MonoBehaviour:
   m_Name: SpearSection
   m_EditorClassIdentifier: 
   sectionName: Spear
-  icon: {fileID: 21300000, guid: e29960dab9726b3419ffa42b66116819, type: 3}
+  sectionDescription: Stabs nearby entities with powerful spear attacks.
+  icon: {fileID: 21300000, guid: a77a7c3dc7f12fa4cb0cc5418fe590e4, type: 3}
   cost: 25
-  requiredLevel: 1
   towerUpgradeID: 1
+  normalSprite: {fileID: 21300000, guid: e29960dab9726b3419ffa42b66116819, type: 3}
+  upgradeIndicatorSprite: {fileID: 21300000, guid: 0099bd5bbcc1b314688577ed113de8ef, type: 3}
   attackRange: 10
-  attacksPerSecond: 1
+  attacksPerSecond: 0.5
   damage: 15
+  damageIncreasePerLevel: 10
+  attackSpeedIncreasePerLevel: 0.1
+  upgrades:
+  - choice: 1
+    upgradeName: Stunning\nSpear
+    description: Stuns entities hit by the spears.
+    upgradePointCost: 1
+  - choice: 3
+    upgradeName: Longer\nSpear
+    description: Increases spear reach by 3.
+    upgradePointCost: 2
+  - choice: 4
+    upgradeName: Ruthless\nSpear
+    description: Every third attack deals triple damage.
+    upgradePointCost: 3
+  - choice: 2
+    upgradeName: Synergy\nSpear
+    description: Triggers attacks from adjacent tower sections whenever the spear attacks.
+    upgradePointCost: 3
+  - choice: 5
+    upgradeName: Upgrading\nSpear
+    description: Grants 5 additional levels to adjacent tower sections.
+    upgradePointCost: 5
+  - choice: 6
+    upgradeName: Relentless\nSpear
+    description: Attacks continuously, even when no entities are nearby.
+    upgradePointCost: 8
+  attackBehaviourPrefab: {fileID: 4215218423042610078, guid: 341e459eaee9f5d41a0483e64cf277db, type: 3}

@@ -1,0 +1,135 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+public class TowerSectionUnlockOverlay : MonoBehaviour,
+    IPointerEnterHandler,
+    IPointerExitHandler
+{
+    [Header("Unlock Target")]
+    [SerializeField] private TowerUpgradeID sectionId = TowerUpgradeID.Trident;
+
+    [Header("Lock Overlay")]
+    [SerializeField] private GameObject lockOverlay;
+    [SerializeField] private Button targetButton;
+
+    [Header("Progress Text (Optional)")]
+    [SerializeField] private TMP_Text progressText;
+
+    [Header("Tooltip")]
+    [SerializeField] private string lockedTooltipTitle = "Locked Section";
+    [TextArea(2, 5)]
+    [SerializeField] private string lockedTooltipDescription;
+    [SerializeField] private bool appendProgressToTooltip = true;
+
+    private bool isPointerOver;
+
+    private void Start()
+    {
+        RefreshLock();
+    }
+
+    private void OnEnable()
+    {
+        TowerSectionUnlockManager.OnSectionUnlocked += HandleSectionUnlocked;
+        TowerSectionUnlockManager.OnUnlocksChanged += RefreshLock;
+        RefreshLock();
+    }
+
+    private void OnDisable()
+    {
+        TowerSectionUnlockManager.OnSectionUnlocked -= HandleSectionUnlocked;
+        TowerSectionUnlockManager.OnUnlocksChanged -= RefreshLock;
+
+        isPointerOver = false;
+        HideTooltip();
+    }
+
+    private void HandleSectionUnlocked(TowerUpgradeID unlockedId)
+    {
+        if (unlockedId == sectionId)
+            RefreshLock();
+    }
+
+    public void RefreshLock()
+    {
+        bool unlocked = TowerSectionUnlockManager.IsUnlocked(sectionId);
+
+        if (lockOverlay != null)
+            lockOverlay.SetActive(!unlocked);
+
+        if (targetButton != null)
+            targetButton.interactable = unlocked;
+
+        if (progressText != null)
+        {
+            progressText.gameObject.SetActive(!unlocked);
+
+            if (!unlocked)
+            {
+                progressText.text =
+                    TowerSectionUnlockManager.GetUnlockRequirementText(sectionId);
+            }
+        }
+
+        if (unlocked)
+        {
+            HideTooltip();
+        }
+        else if (isPointerOver)
+        {
+            ShowTooltip();
+        }
+    }
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        isPointerOver = true;
+
+        if (!TowerSectionUnlockManager.IsUnlocked(sectionId))
+            ShowTooltip();
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        isPointerOver = false;
+        HideTooltip();
+    }
+
+    private void ShowTooltip()
+    {
+        if (TooltipManager.Instance == null)
+            return;
+
+        string title = string.IsNullOrWhiteSpace(lockedTooltipTitle)
+            ? "Locked Section"
+            : lockedTooltipTitle;
+
+        TooltipManager.Instance.ShowTooltip(
+            title,
+            BuildTooltipDescription(),
+            this
+        );
+    }
+
+    private string BuildTooltipDescription()
+    {
+        string requirement =
+            TowerSectionUnlockManager.GetUnlockRequirementText(sectionId);
+
+        if (string.IsNullOrWhiteSpace(lockedTooltipDescription))
+            return requirement;
+
+        if (!appendProgressToTooltip || string.IsNullOrWhiteSpace(requirement))
+            return lockedTooltipDescription;
+
+        return $"{lockedTooltipDescription}\n\n{requirement}";
+    }
+
+    private void HideTooltip()
+    {
+        if (TooltipManager.Instance != null)
+            TooltipManager.Instance.HideTooltip(this);
+    }
+}

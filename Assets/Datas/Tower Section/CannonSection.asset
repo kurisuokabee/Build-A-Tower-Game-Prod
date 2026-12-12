@@ -13,10 +13,40 @@ MonoBehaviour:
   m_Name: CannonSection
   m_EditorClassIdentifier: 
   sectionName: Cannon
+  sectionDescription: Fires explosive projectiles that deal area damage.
   icon: {fileID: 21300000, guid: 04d44e41e08ea2246a335f6d932959ae, type: 3}
   cost: 150
-  requiredLevel: 1
   towerUpgradeID: 2
+  normalSprite: {fileID: 21300000, guid: 04d44e41e08ea2246a335f6d932959ae, type: 3}
+  upgradeIndicatorSprite: {fileID: 21300000, guid: 000ad593ef06fe943b8842fdfdb3d53c, type: 3}
   attackRange: 15
   attacksPerSecond: 0.2
   damage: 25
+  damageIncreasePerLevel: 8
+  attackSpeedIncreasePerLevel: 0.025
+  upgrades:
+  - choice: 1
+    upgradeName: Missile\nCannon
+    description: Fires a cannonball in a straight line instead of an arc.
+    upgradePointCost: 1
+  - choice: 3
+    upgradeName: Nuke\nCannon
+    description: Increases explosion radius and damage but reduces attack speed.
+    upgradePointCost: 8
+  - choice: 4
+    upgradeName: Cluster\nCannon
+    description: Splits into 4 smaller cannonballs mid-flight, each exploding on impact.
+    upgradePointCost: 5
+  - choice: 2
+    upgradeName: Trebuchet\nCannon
+    description: Hurls a stone that stuns its target on impact without dealing area damage.
+    upgradePointCost: 3
+  - choice: 5
+    upgradeName: Trebuchet\nCannon II
+    description: Causes the stone to shatter into smaller stones on impact, each stunning targets they hit.
+    upgradePointCost: 5
+  - choice: 6
+    upgradeName: Bombardment\nCannon
+    description: Prioritizes entities with the highest maximum health. Adjacent Cannon sections with this upgrade also attack the same target.
+    upgradePointCost: 7
+  attackBehaviourPrefab: {fileID: 3991966628300752959, guid: 800459290fa3c6d46918e7d84bcb6993, type: 3}

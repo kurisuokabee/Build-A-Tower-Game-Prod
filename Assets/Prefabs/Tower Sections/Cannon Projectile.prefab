@@ -112,6 +112,8 @@ MonoBehaviour:
   shardSpeed: 7
   shardLifetime: 1.5
   explosionPrefab: {fileID: 6390275190891703079, guid: 603bff97119b2b846950cb5096e4afc7, type: 3}
+  explosionParticleColor: {r: 0.6981132, g: 0.19667374, b: 0.10866857, a: 1}
+  explosionRingColor: {r: 0.5566038, g: 0.16251625, b: 0.112896055, a: 1}
 --- !u!50 &8456427368527307420
 Rigidbody2D:
   serializedVersion: 5

@@ -1,17 +1,59 @@
-
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Audio;
 
 public class SoundFXManager : MonoBehaviour
 {
+    private class ActiveOneShot
+    {
+        public AudioSource source;
+        public AudioClip clip;
+        public int priority;
+        public float baseVolume;
+        public float startTime;
+        public bool isCombat;
+    }
+
     public static SoundFXManager Instance;
 
     [Header("References")]
     [SerializeField] private GameObject sfxPrefab;
     [SerializeField] private AudioLibrary library;
 
+    [Header("Optional Audio Mixer Groups")]
+    [SerializeField] private AudioMixerGroup heroSfxGroup;
+    [SerializeField] private AudioMixerGroup combatSfxGroup;
+
+    [Header("Voice Limits")]
+    [SerializeField, Min(1)] private int maxConcurrentOneShots = 12;
+    [SerializeField, Min(1)] private int maxConcurrentPerCombatClip = 2;
+    [SerializeField, Min(1)] private int maxConcurrentPerHeroClip = 4;
+
+    [Header("Priority Tiers (0 = Highest, 255 = Lowest)")]
+    [SerializeField, Range(0, 255)] private int heroPriorityThreshold = 60;
+    [SerializeField, Range(0, 255)] private int combatPriorityThreshold = 120;
+
+    [Header("Density & Hero Ducking")]
+    [SerializeField, Min(0f)] private float densityDuckStrength = 0.45f;
+    [SerializeField, Range(0.1f, 1f)] private float minCombatVolumeScale = 0.35f;
+    [SerializeField, Range(0.1f, 1f)] private float heroDuckMultiplier = 0.6f;
+    [SerializeField, Min(0f)] private float heroDuckDuration = 0.25f;
+    [SerializeField, Min(0.1f)] private float duckRecoverySpeed = 4f;
+
+    [Header("Pitch Ranges by Tier")]
+    [SerializeField] private Vector2 heroPitchRange = new Vector2(1f, 1f);
+    [SerializeField] private Vector2 midPitchRange = new Vector2(0.95f, 1.05f);
+    [SerializeField] private Vector2 combatPitchRange = new Vector2(0.90f, 1.12f);
+
     private readonly Dictionary<AudioClip, float> nextPlayTime = new();
+    private readonly Dictionary<AudioClip, float> lastPitchByClip = new();
+    private readonly Dictionary<GameObject, AudioSource> audioSourceCache = new();
+    private readonly Dictionary<AudioSource, PooledObject> pooledObjectCache = new();
+    private readonly List<ActiveOneShot> activeOneShots = new();
+    private readonly Stack<ActiveOneShot> entryPool = new();
+
+    private float heroDuckTimer;
+    private float currentCombatDuck = 1f;
 
     public AudioLibrary Library => library;
 
@@ -28,15 +70,58 @@ public class SoundFXManager : MonoBehaviour
         }
     }
 
-    
-    
+    private void Update()
+    {
+        float unscaledDelta = Time.unscaledDeltaTime;
+
+        if (heroDuckTimer > 0f)
+        {
+            heroDuckTimer -= unscaledDelta;
+            currentCombatDuck = Mathf.MoveTowards(
+                currentCombatDuck,
+                heroDuckMultiplier,
+                duckRecoverySpeed * 3f * unscaledDelta
+            );
+        }
+        else if (!Mathf.Approximately(currentCombatDuck, 1f))
+        {
+            currentCombatDuck = Mathf.MoveTowards(
+                currentCombatDuck,
+                1f,
+                duckRecoverySpeed * unscaledDelta
+            );
+        }
+
+        for (int i = activeOneShots.Count - 1; i >= 0; i--)
+        {
+            ActiveOneShot entry = activeOneShots[i];
+            AudioSource source = entry.source;
+
+            if (source == null)
+            {
+                ReleaseEntryAt(i);
+                continue;
+            }
+
+            if (!source.isPlaying)
+            {
+                ReleaseEntryAt(i);
+                ReturnToPool(source);
+                continue;
+            }
+
+            if (entry.isCombat)
+                source.volume = entry.baseVolume * currentCombatDuck;
+        }
+    }
+
     public void PlaySound(
         string clipName,
         float volume = 1f,
         float cooldown = 0f,
         int priority = 128)
     {
-        if (library == null)
+        if (library == null || string.IsNullOrEmpty(clipName))
             return;
 
         AudioClip clip = library.Get(clipName);
@@ -44,32 +129,185 @@ public class SoundFXManager : MonoBehaviour
         if (clip == null)
             return;
 
+        int clampedPriority = Mathf.Clamp(priority, 0, 255);
+        bool isHero = clampedPriority <= heroPriorityThreshold;
+        bool isCombat = clampedPriority >= combatPriorityThreshold;
+
         float currentTime = Time.unscaledTime;
 
-        if (nextPlayTime.TryGetValue(clip, out float nextTime) &&
+        if (cooldown > 0f &&
+            nextPlayTime.TryGetValue(clip, out float nextTime) &&
             currentTime < nextTime)
+        {
+            return;
+        }
+
+        int clipLimit = isHero
+            ? maxConcurrentPerHeroClip
+            : maxConcurrentPerCombatClip;
+
+        if (CountActiveClip(clip) >= clipLimit)
             return;
 
-        AudioSource source = GetObject();
+        AudioSource source = AcquireVoice(clampedPriority, isHero);
 
         if (source == null)
             return;
 
-        nextPlayTime[clip] = currentTime + cooldown;
+        if (cooldown > 0f)
+            nextPlayTime[clip] = currentTime + cooldown;
+
+        float finalBaseVolume = Mathf.Clamp01(volume);
+
+        if (isCombat)
+        {
+            int activeCombatCount = CountActiveCombatVoices();
+            float densityScale = 1f / Mathf.Sqrt(
+                1f + activeCombatCount * densityDuckStrength
+            );
+            densityScale = Mathf.Max(minCombatVolumeScale, densityScale);
+            finalBaseVolume *= densityScale;
+        }
+        else if (isHero && heroDuckDuration > 0f)
+        {
+            heroDuckTimer = Mathf.Max(heroDuckTimer, heroDuckDuration);
+        }
 
         source.Stop();
         source.loop = false;
         source.clip = clip;
-        source.volume = volume;
-        source.pitch = Random.Range(0.95f, 1.05f);
-        source.priority = Mathf.Clamp(priority, 0, 255);
+        source.priority = clampedPriority;
+        source.pitch = PickPitch(clip, isHero, isCombat);
+
+        if (isHero && heroSfxGroup != null)
+            source.outputAudioMixerGroup = heroSfxGroup;
+        else if (!isHero && combatSfxGroup != null)
+            source.outputAudioMixerGroup = combatSfxGroup;
+
+        source.volume = isCombat
+            ? finalBaseVolume * currentCombatDuck
+            : finalBaseVolume;
 
         source.Play();
 
-        StartCoroutine(DisableAfterPlayingSound(source));
+        ActiveOneShot entry = entryPool.Count > 0
+            ? entryPool.Pop()
+            : new ActiveOneShot();
+
+        entry.source = source;
+        entry.clip = clip;
+        entry.priority = clampedPriority;
+        entry.baseVolume = finalBaseVolume;
+        entry.startTime = currentTime;
+        entry.isCombat = isCombat;
+
+        activeOneShots.Add(entry);
     }
 
+    private AudioSource AcquireVoice(int incomingPriority, bool isHero)
+    {
+        if (activeOneShots.Count < maxConcurrentOneShots)
+            return GetObject();
 
+        // Voice cap reached: only steal if we find a strictly lower-priority active voice.
+        int victimIndex = -1;
+        int worstPriority = -1;
+        float oldestStartTime = float.MaxValue;
+
+        for (int i = 0; i < activeOneShots.Count; i++)
+        {
+            ActiveOneShot candidate = activeOneShots[i];
+
+            if (candidate.source == null)
+                continue;
+
+            bool canSteal = candidate.priority > incomingPriority ||
+                            (isHero && candidate.isCombat);
+
+            if (!canSteal)
+                continue;
+
+            if (candidate.priority > worstPriority ||
+                (candidate.priority == worstPriority &&
+                 candidate.startTime < oldestStartTime))
+            {
+                worstPriority = candidate.priority;
+                oldestStartTime = candidate.startTime;
+                victimIndex = i;
+            }
+        }
+
+        if (victimIndex < 0)
+            return null;
+
+        AudioSource stolenSource = activeOneShots[victimIndex].source;
+        ReleaseEntryAt(victimIndex);
+        stolenSource.Stop();
+
+        return stolenSource;
+    }
+
+    private int CountActiveClip(AudioClip clip)
+    {
+        int count = 0;
+
+        for (int i = 0; i < activeOneShots.Count; i++)
+        {
+            if (activeOneShots[i].clip == clip)
+                count++;
+        }
+
+        return count;
+    }
+
+    private int CountActiveCombatVoices()
+    {
+        int count = 0;
+
+        for (int i = 0; i < activeOneShots.Count; i++)
+        {
+            if (activeOneShots[i].isCombat)
+                count++;
+        }
+
+        return count;
+    }
+
+    private float PickPitch(AudioClip clip, bool isHero, bool isCombat)
+    {
+        Vector2 range = isHero
+            ? heroPitchRange
+            : (isCombat ? combatPitchRange : midPitchRange);
+
+        float minPitch = Mathf.Min(range.x, range.y);
+        float maxPitch = Mathf.Max(range.x, range.y);
+
+        if (Mathf.Approximately(minPitch, maxPitch))
+            return minPitch;
+
+        float pitch = Random.Range(minPitch, maxPitch);
+
+        // Nudge away from the previous pitch on the same clip to avoid robotic repeats.
+        if (lastPitchByClip.TryGetValue(clip, out float lastPitch) &&
+            Mathf.Abs(pitch - lastPitch) < 0.03f)
+        {
+            float span = maxPitch - minPitch;
+            pitch = minPitch + ((pitch - minPitch + span * 0.5f) % span);
+        }
+
+        lastPitchByClip[clip] = pitch;
+        return pitch;
+    }
+
+    private void ReleaseEntryAt(int index)
+    {
+        ActiveOneShot entry = activeOneShots[index];
+        activeOneShots.RemoveAt(index);
+
+        entry.source = null;
+        entry.clip = null;
+        entryPool.Push(entry);
+    }
 
     public AudioSource PlayLoop(AudioClip clip)
     {
@@ -84,7 +322,10 @@ public class SoundFXManager : MonoBehaviour
         source.Stop();
         source.clip = clip;
         source.volume = 1f;
-        source.pitch = Random.Range(0.95f, 1.05f);
+        source.pitch = Random.Range(midPitchRange.x, midPitchRange.y);
+
+        if (combatSfxGroup != null)
+            source.outputAudioMixerGroup = combatSfxGroup;
 
         source.loop = true;
         source.Play();
@@ -99,14 +340,6 @@ public class SoundFXManager : MonoBehaviour
 
         source.Stop();
         ReturnToPool(source);
-    }
-
-    private IEnumerator DisableAfterPlayingSound(AudioSource source)
-    {
-        yield return new WaitWhile(() => source != null && source.isPlaying);
-
-        if (source != null)
-            ReturnToPool(source);
     }
 
     private AudioSource GetObject()
@@ -126,13 +359,18 @@ public class SoundFXManager : MonoBehaviour
         if (obj == null)
             return null;
 
-        AudioSource source = obj.GetComponent<AudioSource>();
-
-        if (source == null)
+        if (!audioSourceCache.TryGetValue(obj, out AudioSource source) || source == null)
         {
-            Debug.LogError("SFX Prefab is missing an AudioSource!", obj);
-            ObjectPoolManager.Instance.ReturnObject(obj);
-            return null;
+            source = obj.GetComponent<AudioSource>();
+
+            if (source == null)
+            {
+                Debug.LogError("SFX Prefab is missing an AudioSource!", obj);
+                ObjectPoolManager.Instance.ReturnObject(obj);
+                return null;
+            }
+
+            audioSourceCache[obj] = source;
         }
 
         return source;
@@ -140,15 +378,41 @@ public class SoundFXManager : MonoBehaviour
 
     private void ReturnToPool(AudioSource source)
     {
+        if (source == null)
+            return;
+
         source.Stop();
         source.loop = false;
         source.clip = null;
 
-        PooledObject pooled = source.GetComponent<PooledObject>();
+        if (!pooledObjectCache.TryGetValue(source, out PooledObject pooled) || pooled == null)
+        {
+            pooled = source.GetComponent<PooledObject>();
+
+            if (pooled != null)
+                pooledObjectCache[source] = pooled;
+        }
 
         if (pooled != null)
             pooled.ReturnToPool();
         else
             ObjectPoolManager.Instance?.ReturnObject(source.gameObject);
+    }
+
+    private void OnApplicationPause(bool pauseStatus)
+    {
+        if (pauseStatus)
+            FlushUnlockProgress();
+    }
+
+    private void OnApplicationQuit()
+    {
+        FlushUnlockProgress();
+    }
+
+    private void FlushUnlockProgress()
+    {
+        TowerSectionUnlockManager.Flush();
+        WandUnlockManager.Flush();
     }
 }

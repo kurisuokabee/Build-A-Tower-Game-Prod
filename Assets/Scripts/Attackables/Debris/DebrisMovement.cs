@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class DebrisMovement : MonoBehaviour
@@ -17,7 +16,7 @@ public class DebrisMovement : MonoBehaviour
     private PooledObject pooledObject;
     private AttackableHealth attackableHealth;
     private AttackableSlow attackableSlow;
-
+    private AttackablePinned attackablePinned;
     private float rotationSpeed;
 
     private void Awake()
@@ -25,10 +24,13 @@ public class DebrisMovement : MonoBehaviour
         pooledObject = GetComponent<PooledObject>();
         attackableHealth = GetComponent<AttackableHealth>();
         attackableSlow = GetComponent<AttackableSlow>();
+        attackablePinned = GetComponent<AttackablePinned>();
     }
 
     public void Initialize(float speed)
     {
+        enabled = true;
+
         fallSpeed = speed;
 
         rotationSpeed = Random.Range(
@@ -49,6 +51,9 @@ public class DebrisMovement : MonoBehaviour
 
     private void Update()
     {
+        if (attackablePinned != null && attackablePinned.IsPinned)
+            return;
+
         if (attackableHealth != null && attackableHealth.IsStunned)
             return;
 
@@ -56,7 +61,7 @@ public class DebrisMovement : MonoBehaviour
             ? attackableSlow.CurrentSpeedMultiplier
             : 1f;
 
-        float deltaTime = Time.deltaTime;
+        float deltaTime = Time.deltaTime * TowerUtilities.CurrentBlissSpeedScale;
 
         Vector3 position = transform.position;
 
