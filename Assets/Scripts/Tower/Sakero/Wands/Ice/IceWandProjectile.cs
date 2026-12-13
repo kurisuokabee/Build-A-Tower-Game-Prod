@@ -6,6 +6,7 @@ public class IceWandProjectile : MonoBehaviour, IWhirlwindAffectable
     [Header("Projectile Settings")]
     [SerializeField] private float speed = 10f;
     [SerializeField] private float hitDistance = 0.15f;
+    [SerializeField, Min(0.5f)] private float maxLifetime = 6f;
 
     [Header("Ice Effect")]
     [SerializeField, Range(0f, 1f)] private float slowMultiplier = 0.5f;
@@ -35,6 +36,7 @@ public class IceWandProjectile : MonoBehaviour, IWhirlwindAffectable
 
     private bool isShard;
     private bool isHail;
+    private float lifeTimer;
 
     private PooledObject pooledObject;
 
@@ -64,6 +66,7 @@ public class IceWandProjectile : MonoBehaviour, IWhirlwindAffectable
         frozenShatterEnabled = false;
         isShard = false;
         isHail = false;
+        lifeTimer = 0f;
 
         nearbyTargets.Clear();
 
@@ -108,6 +111,7 @@ public class IceWandProjectile : MonoBehaviour, IWhirlwindAffectable
 
         isShard = false;
         isHail = false;
+        lifeTimer = 0f;
 
         SetInitialDirection();
         WhirlwindProjectileRegistry.RefreshProjectile(this);
@@ -176,6 +180,16 @@ public class IceWandProjectile : MonoBehaviour, IWhirlwindAffectable
 
     private void Update()
     {
+        float scaledDeltaTime = Time.deltaTime * TowerUtilities.CurrentBlissSpeedScale;
+
+        lifeTimer += scaledDeltaTime;
+
+        if (lifeTimer >= maxLifetime)
+        {
+            ReturnToPool();
+            return;
+        }
+
         if (IsValidTarget(target))
         {
             Vector3 targetPosition = target.transform.position;
@@ -199,8 +213,6 @@ public class IceWandProjectile : MonoBehaviour, IWhirlwindAffectable
 
         RotateTowardsTarget(currentDirection);
 
-        float scaledDeltaTime = Time.deltaTime * TowerUtilities.CurrentBlissSpeedScale;
-
         transform.position += currentDirection *
             (speed * whirlwindSpeedMultiplier * scaledDeltaTime);
     }
@@ -210,8 +222,12 @@ public class IceWandProjectile : MonoBehaviour, IWhirlwindAffectable
         AttackableHealth nearestTarget = null;
         float nearestDistance = float.MaxValue;
 
-        foreach (AttackableHealth candidate in AttackableTargetRegistry.Targets)
+        var targets = AttackableTargetRegistry.Targets;
+
+        for (int i = 0; i < targets.Count; i++)
         {
+            AttackableHealth candidate = targets[i];
+
             if (!IsValidTarget(candidate))
                 continue;
 
@@ -264,10 +280,12 @@ public class IceWandProjectile : MonoBehaviour, IWhirlwindAffectable
                     slowDuration
                 );
 
-                float slowAmount = 1f - slow.CurrentSpeedMultiplier;
+                float maxSlowAmount = Mathf.Max(0.01f, 1f - minimumSlowMultiplier);
+                float slowProgress = Mathf.Clamp01(
+                    (1f - slow.CurrentSpeedMultiplier) / maxSlowAmount
+                );
 
-                finalDamage *= 1f +
-                    slowAmount * bonusDamageAtFullSlow;
+                finalDamage += slowProgress * bonusDamageAtFullSlow;
             }
             else
             {
@@ -334,8 +352,12 @@ public class IceWandProjectile : MonoBehaviour, IWhirlwindAffectable
 
         float radiusSquared = shardRadius * shardRadius;
 
-        foreach (AttackableHealth candidate in AttackableTargetRegistry.Targets)
+        var targets = AttackableTargetRegistry.Targets;
+
+        for (int i = 0; i < targets.Count; i++)
         {
+            AttackableHealth candidate = targets[i];
+
             if (!IsValidTarget(candidate) || candidate == target)
                 continue;
 

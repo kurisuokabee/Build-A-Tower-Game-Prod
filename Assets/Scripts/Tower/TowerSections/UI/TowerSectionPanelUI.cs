@@ -29,6 +29,14 @@ public class TowerSectionPanelUI : MonoBehaviour
 
     private void Update()
     {
+        if (GameManager.Instance != null &&
+            GameManager.Instance.CurrentState != GameState.Playing)
+            return;
+
+        if (AbyssManager.Instance != null &&
+            AbyssManager.Instance.IsBossDialoguePlaying)
+            return;
+
         if (Keyboard.current == null)
             return;
 

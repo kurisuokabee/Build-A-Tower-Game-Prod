@@ -27,6 +27,7 @@ public class ThundercloudWandBehaviour : WandAttackBehaviour
     private readonly HashSet<AttackableHealth> cloudHitTargets = new();
     private readonly HashSet<AttackableHealth> nimbusHitTargets = new();
     private readonly HashSet<AttackableHealth> towerImpactHitTargets = new();
+    private readonly List<AttackableHealth> candidateTargetsBuffer = new();
 
     private ThundercloudEffect thundercloud;
     private ThundercloudEffect nimbusCloud;
@@ -51,7 +52,7 @@ public class ThundercloudWandBehaviour : WandAttackBehaviour
         thundercloud = SpawnCloud(wand.transform.position);
 
         if (thundercloud != null)
-            thundercloud.Initialize(wand.transform);
+            thundercloud.Initialize(wand.transform, true, true);
 
         UpdateNimbusCloud();
     }
@@ -160,12 +161,12 @@ public class ThundercloudWandBehaviour : WandAttackBehaviour
 
             float rangeSquared = Wand.SerenityRange * Wand.SerenityRange;
 
-            // Original cloud uses Sakero's Serenity range.
-            Vector2 sakeroOffset =
+            // Original cloud uses its own Serenity range.
+            Vector2 cloudOffset =
                 (Vector2)target.transform.position -
-                (Vector2)Wand.transform.position;
+                (Vector2)thundercloud.transform.position;
 
-            if (sakeroOffset.sqrMagnitude <= rangeSquared)
+            if (cloudOffset.sqrMagnitude <= rangeSquared)
             {
                 cloudHitTargets.Clear();
                 PerformCloudAttack(
@@ -212,9 +213,10 @@ public class ThundercloudWandBehaviour : WandAttackBehaviour
         if (IsValidTarget(target))
             nimbusHitTargets.Add(target);
 
-        AttackableHealth nimbusTarget = FindNearestTarget(
+        AttackableHealth nimbusTarget = FindRandomTargetInRange(
             nimbusCloud.transform.position,
-            nimbusHitTargets
+            nimbusHitTargets,
+            Wand.SerenityRange
         );
 
         if (nimbusTarget == null)
@@ -230,10 +232,18 @@ public class ThundercloudWandBehaviour : WandAttackBehaviour
     public override void CollectAdditionalSerenityTargets(
         List<AttackableHealth> targets)
     {
-        if (nimbusCloud == null)
+        CollectCloudSerenityTargets(thundercloud, targets);
+        CollectCloudSerenityTargets(nimbusCloud, targets);
+    }
+
+    private void CollectCloudSerenityTargets(
+        ThundercloudEffect cloud,
+        List<AttackableHealth> targets)
+    {
+        if (cloud == null)
             return;
 
-        Vector2 nimbusPosition = nimbusCloud.transform.position;
+        Vector2 cloudPosition = cloud.transform.position;
         float rangeSquared = Wand.SerenityRange * Wand.SerenityRange;
 
         var registeredTargets = AttackableTargetRegistry.Targets;
@@ -246,7 +256,7 @@ public class ThundercloudWandBehaviour : WandAttackBehaviour
                 continue;
 
             Vector2 offset =
-                (Vector2)target.transform.position - nimbusPosition;
+                (Vector2)target.transform.position - cloudPosition;
 
             if (offset.sqrMagnitude > rangeSquared)
                 continue;
@@ -302,7 +312,8 @@ public class ThundercloudWandBehaviour : WandAttackBehaviour
         {
             AttackableHealth nextTarget = FindNearestTarget(
                 previousPosition,
-                towerImpactHitTargets
+                towerImpactHitTargets,
+                chainRange
             );
 
             if (nextTarget == null)
@@ -361,9 +372,10 @@ public class ThundercloudWandBehaviour : WandAttackBehaviour
             }
             else
             {
-                firstTarget = FindNearestTarget(
+                firstTarget = FindRandomTargetInRange(
                     cloudPosition,
-                    allHitTargets
+                    allHitTargets,
+                    Wand.SerenityRange
                 );
             }
 
@@ -408,7 +420,8 @@ public class ThundercloudWandBehaviour : WandAttackBehaviour
 
                 currentTarget = FindNearestTarget(
                     targetPosition,
-                    allHitTargets
+                    allHitTargets,
+                    chainRange
                 );
 
                 if (currentTarget == null)
@@ -417,14 +430,50 @@ public class ThundercloudWandBehaviour : WandAttackBehaviour
         }
     }
 
+    private AttackableHealth FindRandomTargetInRange(
+        Vector2 origin,
+        HashSet<AttackableHealth> hitTargets,
+        float searchRange)
+    {
+        var targets = AttackableTargetRegistry.Targets;
+        float rangeSquared = searchRange * searchRange;
+
+        candidateTargetsBuffer.Clear();
+
+        for (int i = 0; i < targets.Count; i++)
+        {
+            AttackableHealth candidate = targets[i];
+
+            if (!IsValidTarget(candidate) ||
+                hitTargets.Contains(candidate))
+                continue;
+
+            float distanceSquared =
+                ((Vector2)candidate.transform.position - origin).sqrMagnitude;
+
+            if (distanceSquared > rangeSquared)
+                continue;
+
+            candidateTargetsBuffer.Add(candidate);
+        }
+
+        if (candidateTargetsBuffer.Count == 0)
+            return null;
+
+        return candidateTargetsBuffer[
+            Random.Range(0, candidateTargetsBuffer.Count)
+        ];
+    }
+
     private AttackableHealth FindNearestTarget(
         Vector2 origin,
-        HashSet<AttackableHealth> hitTargets)
+        HashSet<AttackableHealth> hitTargets,
+        float searchRange)
     {
         var targets = AttackableTargetRegistry.Targets;
 
         AttackableHealth nearestTarget = null;
-        float nearestDistanceSquared = chainRange * chainRange;
+        float nearestDistanceSquared = searchRange * searchRange;
 
         for (int i = 0; i < targets.Count; i++)
         {

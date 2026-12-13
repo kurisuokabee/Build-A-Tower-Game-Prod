@@ -2817,7 +2817,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TooltipTrigger
   tooltipTitle: Gems
-  tooltipDescription: Use to give sakero and its tower sections upgraded functions.
+  tooltipDescription: Used to unlock special upgrades for Sakero and his tower sections.
 --- !u!1 &356883000
 GameObject:
   m_ObjectHideFlags: 0
@@ -3154,6 +3154,143 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
+--- !u!1 &404380225
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 404380226}
+  - component: {fileID: 404380228}
+  - component: {fileID: 404380227}
+  m_Layer: 5
+  m_Name: Text (TMP)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &404380226
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 404380225}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 824136910}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &404380227
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 404380225}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: Pause
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: dc36b3fdc14f47ebb36fd484a67e268a, type: 2}
+  m_sharedMaterial: {fileID: 2140032, guid: dc36b3fdc14f47ebb36fd484a67e268a, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 14
+  m_fontSizeBase: 14
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 0
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656bu
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!222 &404380228
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 404380225}
+  m_CullTransparentMesh: 1
 --- !u!1 &418845140
 GameObject:
   m_ObjectHideFlags: 0
@@ -3902,6 +4039,103 @@ CanvasGroup:
   m_Interactable: 0
   m_BlocksRaycasts: 0
   m_IgnoreParentGroups: 0
+--- !u!1 &493934968
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 493934971}
+  - component: {fileID: 493934970}
+  - component: {fileID: 493934969}
+  m_Layer: 0
+  m_Name: 'Tutorial Manager '
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &493934969
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 493934968}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90d4ac13b911c3a47b9381095a5c8182, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TutorialManager
+  tutorialUI: {fileID: 493934970}
+  startDelay: 1.4
+  hideDelay: 2.5
+  nextStepDelay: 2.5
+  finalStepDuration: 10
+  forcePlayInEditor: 0
+  steps:
+  - step: 0
+    title: Gather Resources
+    description: Hover over falling debris to destroy it and collect Mana, EXP, and Gems.
+  - step: 1
+    title: Camera Controls
+    description: Drag across the screen to pan the camera and scroll to zoom in or out.
+  - step: 2
+    title: Conjure a Tower Section
+    description: Spend Mana to conjure a Tower Section. Hover any button to see its details.
+  - step: 3
+    title: Upgrade Stats
+    description: Spend EXP to level up your Tower Sections or Sakero's Wand. Hover the buttons for details.
+  - step: 4
+    title: Specialize with Gems
+    description: Click a Tower Section or Sakero to spend Gems and unlock special upgrade paths.
+  - step: 5
+    title: Relocate & Merge
+    description: Press M to toggle Relocation Mode to move, swap, or merge your Tower Sections. Hover the Mover button for details.
+  - step: 6
+    title: Emotion Abilities
+    description: Activate your Emotion abilities for temporary buffs. Hover them to see each effect.
+  - step: 7
+    title: Escape the Abyss
+    description: Keep conjuring up to the conjure limit to summon and defeat the Abyss Bosses!
+--- !u!114 &493934970
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 493934968}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a8a5632271ee7044a9414d76dae82b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TutorialUI
+  tutorialPanel: {fileID: 1848322223}
+  titleText: {fileID: 1450849472}
+  descriptionText: {fileID: 907726239}
+  tutorialRect: {fileID: 1848322225}
+  layoutElement: {fileID: 1848322224}
+  canvas: {fileID: 971600327}
+  worldOffset: {x: 0, y: 3, z: 0}
+  maxWidth: 350
+  screenPadding: {x: 20, y: 20}
+--- !u!4 &493934971
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 493934968}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &502830778
 GameObject:
   m_ObjectHideFlags: 0
@@ -4009,10 +4243,34 @@ MonoBehaviour:
   enemies:
   - {fileID: 11400000, guid: d0b5b8c15c3f0e545ae732a12ee54fe1, type: 2}
   - {fileID: 11400000, guid: 1710953894fc72745bc07182e68b50c4, type: 2}
+  - {fileID: 11400000, guid: 078059bfbdc25fb47b5270b2f81f8435, type: 2}
+  - {fileID: 11400000, guid: f73fb4c739f72b3419a6a9dc57823d46, type: 2}
   spawnAreas:
   - {fileID: 1978983661}
   - {fileID: 1147166473}
   tower: {fileID: 1756381108}
+  baseSpawnInterval: 15
+  minSpawnInterval: 2
+  spawnIntervalReductionPerLevel: 0.75
+  healthGrowthPerLevel: 0.16
+  healthIncreasePerSection: 0.08
+  damageGrowthPerLevel: 0.12
+  damageIncreasePerSection: 0.03
+  enableSwarmEvent: 1
+  minSwarmInterval: 120
+  maxSwarmInterval: 180
+  swarmTriggerChance: 1
+  minSwarmCount: 6
+  maxSwarmCount: 10
+  minSwarmStaggerDelay: 0.15
+  maxSwarmStaggerDelay: 0.4
+  minSwarmIncreasePerLevel: 0.5
+  maxSwarmIncreasePerLevel: 0.5
+  maxSwarmCap: 0
+  swarmAlertMessage: An enemy swarm is approaching!
+  swarmSfxName: Swarm
+  swarmSfxVolume: 0.6
+  swarmSfxPriority: 45
 --- !u!4 &511715518
 Transform:
   m_ObjectHideFlags: 0
@@ -4591,7 +4849,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Prestige
+  m_text: Attunement
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dc36b3fdc14f47ebb36fd484a67e268a, type: 2}
   m_sharedMaterial: {fileID: 2140032, guid: dc36b3fdc14f47ebb36fd484a67e268a, type: 2}
@@ -4670,6 +4928,175 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 560963368}
+  m_CullTransparentMesh: 1
+--- !u!1 &563684875
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 563684876}
+  - component: {fileID: 563684882}
+  - component: {fileID: 563684881}
+  - component: {fileID: 563684880}
+  - component: {fileID: 563684879}
+  - component: {fileID: 563684878}
+  - component: {fileID: 563684877}
+  m_Layer: 5
+  m_Name: Button
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &563684876
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 563684875}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 824136910}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: -0.00000023841858}
+  m_SizeDelta: {x: 86.99, y: 30.39}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &563684877
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 563684875}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15d6bc0a33498f04b9ead79cd5253f5e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AutoButtonSound
+  hoverSound: hoverSound
+  clickSound: clickSound
+  disabledClickSound: disabledClickSound
+  hoverVolume: 0.25
+  clickVolume: 0.25
+  soundPriority: 40
+--- !u!114 &563684878
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 563684875}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 221aea693f099734fbb50da1614e1c56, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TooltipTrigger
+  tooltipTitle: (P)
+  tooltipDescription: Pause Game.
+--- !u!114 &563684879
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 563684875}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b733c12efeb550446b273aee36d8b719, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonHoverEffect
+  hoverScaleMultiplier: 1.1
+  hoverSpeed: 10
+--- !u!114 &563684880
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 563684875}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Navigation:
+    m_Mode: 3
+    m_WrapAround: 0
+    m_SelectOnUp: {fileID: 0}
+    m_SelectOnDown: {fileID: 0}
+    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnRight: {fileID: 0}
+  m_Transition: 2
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
+    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_SpriteState:
+    m_HighlightedSprite: {fileID: 21300000, guid: 53501697beb1d5240ac2202177463d79, type: 3}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
+  m_AnimationTriggers:
+    m_NormalTrigger: Normal
+    m_HighlightedTrigger: Highlighted
+    m_PressedTrigger: Pressed
+    m_SelectedTrigger: Selected
+    m_DisabledTrigger: Disabled
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 563684881}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &563684881
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 563684875}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 6536c079390c11f44937e13d0f3d77e9, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &563684882
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 563684875}
   m_CullTransparentMesh: 1
 --- !u!1 &572200453
 GameObject:
@@ -5677,17 +6104,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   pauseMenuContainer: {fileID: 2131417030}
   pausePanel: {fileID: 1212058467}
-  prestigeConfirmationPanel: {fileID: 1201403144}
+  attunementConfirmationPanel: {fileID: 1201403144}
   canvas: {fileID: 971600324}
   restartConfirmationPanel: {fileID: 1220478202}
+  pauseButton: {fileID: 563684880}
   resumeButton: {fileID: 948343371}
-  prestigeButton: {fileID: 882150952}
+  attunementButton: {fileID: 882150952}
   saveAndQuitButton: {fileID: 2120016303}
   restartButton: {fileID: 1898557420}
   confirmRestartButton: {fileID: 1125742287}
   cancelRestartButton: {fileID: 142592941}
-  confirmPrestigeButton: {fileID: 967644225}
-  cancelPrestigeButton: {fileID: 1390105493}
+  confirmAttunementButton: {fileID: 967644225}
+  cancelAttunementButton: {fileID: 1390105493}
+  confirmAttunementLockedPanel: {fileID: 775870492}
+  attunementWarningText: {fileID: 1602815469}
+  minAttunementLevel: 10
   fadeImage: {fileID: 1318563096}
   fadeDuration: 5
   endingSceneName: EndingCutscene
@@ -7078,6 +7509,126 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 734150846}
   m_CullTransparentMesh: 1
+--- !u!1 &735752939
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 735752941}
+  - component: {fileID: 735752940}
+  m_Layer: 0
+  m_Name: Spawn Area (1)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &735752940
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 735752939}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52c8d96eeb322b34dba1b3520b324a87, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  areaSize: {x: 35, y: 5}
+--- !u!4 &735752941
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 735752939}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 18.47, y: -11.199997, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 779043650}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &743841062
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 743841063}
+  - component: {fileID: 743841065}
+  - component: {fileID: 743841064}
+  m_Layer: 5
+  m_Name: BG
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &743841063
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 743841062}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 824136910}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -0.00000095367, y: -0.000036001}
+  m_SizeDelta: {x: 86.99, y: 30.39}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &743841064
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 743841062}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 0, g: 0, b: 0, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: c9baf5b1540063e4388189bd297497e9, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &743841065
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 743841062}
+  m_CullTransparentMesh: 1
 --- !u!1 &769179824
 GameObject:
   m_ObjectHideFlags: 0
@@ -7142,7 +7693,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 2236
+  m_SortingOrder: 2100
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 44337ad5d462c414c8dce92e411bfdf1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -7223,8 +7774,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 221aea693f099734fbb50da1614e1c56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TooltipTrigger
-  tooltipTitle: locked
-  tooltipDescription: 'Defeat Kha''ulomir to Unlock Prestige. '
+  tooltipTitle: Locked
+  tooltipDescription: Defeat Kha'ulomir to unlock Attunement.
 --- !u!114 &775870495
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7277,6 +7828,85 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 775870492}
   m_CullTransparentMesh: 1
+--- !u!1 &779043648
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 779043650}
+  - component: {fileID: 779043649}
+  m_Layer: 0
+  m_Name: Updraft Spawner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &779043649
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 779043648}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cdea71f6b1bc4d840b1d10723a7b39a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UpdraftSpawner
+  spawnAreas:
+  - {fileID: 1878710064}
+  - {fileID: 735752940}
+  tower: {fileID: 0}
+  debrisDatas:
+  - {fileID: 11400000, guid: c75f2985558f863419d6cb3f45ead502, type: 2}
+  - {fileID: 11400000, guid: c16dfaa40e7d3404581c03075542bf8f, type: 2}
+  - {fileID: 11400000, guid: ccc270d0c195c9d42a7be16ede38e5bd, type: 2}
+  enemyDatas:
+  - {fileID: 11400000, guid: d0b5b8c15c3f0e545ae732a12ee54fe1, type: 2}
+  - {fileID: 11400000, guid: 1710953894fc72745bc07182e68b50c4, type: 2}
+  - {fileID: 11400000, guid: 078059bfbdc25fb47b5270b2f81f8435, type: 2}
+  - {fileID: 11400000, guid: f73fb4c739f72b3419a6a9dc57823d46, type: 2}
+  minEventInterval: 60
+  maxEventInterval: 90
+  eventTriggerChance: 1
+  minBurstCount: 48
+  maxBurstCount: 64
+  enemySpawnChance: 0.05
+  minStaggerDelay: 0.08
+  maxStaggerDelay: 0.22
+  minBurstIncreasePerLevel: 3
+  maxBurstIncreasePerLevel: 3
+  maxBurstCap: 0
+  minLaunchSpeed: 25
+  maxLaunchSpeed: 50
+  horizontalSpread: 2.5
+  updraftGravity: 14
+  horizontalDrag: 1.5
+  alertMessage: An updraft is rising!
+  updraftSfxName: Updraft
+  updraftSfxVolume: 0.6
+  updraftSfxPriority: 45
+--- !u!4 &779043650
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 779043648}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1878710065}
+  - {fileID: 735752941}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &790326601
 GameObject:
   m_ObjectHideFlags: 0
@@ -7476,6 +8106,44 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TowerSectionTooltipTrigger
   tooltipType: 0
   sectionData: {fileID: 11400000, guid: 82604555845f16546a1b850d6ee4772e, type: 2}
+--- !u!1 &824136909
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 824136910}
+  m_Layer: 5
+  m_Name: Pause
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &824136910
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 824136909}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 743841063}
+  - {fileID: 404380226}
+  - {fileID: 563684876}
+  m_Father: {fileID: 971600328}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 379.8, y: -402.4}
+  m_SizeDelta: {x: 92.84, y: 35.21}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &882150949
 GameObject:
   m_ObjectHideFlags: 0
@@ -7491,7 +8159,7 @@ GameObject:
   - component: {fileID: 882150951}
   - component: {fileID: 882150955}
   m_Layer: 5
-  m_Name: Prestige
+  m_Name: Attunement
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7891,6 +8559,143 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 905441647}
   m_CullTransparentMesh: 1
+--- !u!1 &907726236
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 907726237}
+  - component: {fileID: 907726238}
+  - component: {fileID: 907726239}
+  m_Layer: 5
+  m_Name: Description
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &907726237
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 907726236}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1848322225}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 68.875, y: -60.545013}
+  m_SizeDelta: {x: 107.75, y: 16.29}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &907726238
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 907726236}
+  m_CullTransparentMesh: 1
+--- !u!114 &907726239
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 907726236}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: Description
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 3b145732e9461e54084f7e6e83765a72, type: 2}
+  m_sharedMaterial: {fileID: 2140032, guid: dc36b3fdc14f47ebb36fd484a67e268a, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 34
+  m_fontSizeBase: 34
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 0
+  m_HorizontalAlignment: 1
+  m_VerticalAlignment: 256
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1.2
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656bu
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 1
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!1 &930563651
 GameObject:
   m_ObjectHideFlags: 0
@@ -8422,7 +9227,7 @@ GameObject:
   - component: {fileID: 967644224}
   - component: {fileID: 967644228}
   m_Layer: 5
-  m_Name: Prestige
+  m_Name: Attunement
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8491,10 +9296,10 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 21300000, guid: dd76e2fc2d4b55a4695ae40e86827d2a, type: 3}
+    m_HighlightedSprite: {fileID: 21300000, guid: 91d7851f372632049ae3deeb2464a8c0, type: 3}
     m_PressedSprite: {fileID: 0}
     m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 21300000, guid: 92cf6982a9cca724aa9c564e27971a5e, type: 3}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -8750,9 +9555,11 @@ RectTransform:
   - {fileID: 992785667}
   - {fileID: 108902423}
   - {fileID: 209228465}
+  - {fileID: 824136910}
   - {fileID: 990594411}
   - {fileID: 981555343}
   - {fileID: 1040644692}
+  - {fileID: 1848322225}
   - {fileID: 1212058468}
   - {fileID: 481188679}
   - {fileID: 1464513014}
@@ -9743,7 +10550,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 317.3544, y: -38.19995}
+  m_AnchoredPosition: {x: 317.3544, y: -101}
   m_SizeDelta: {x: 589.71, y: 269.91}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1055629839
@@ -9766,7 +10573,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Are you sure you want to restart? All unsaved progress will be lost
+  m_text: 'Restart your current run.
 
 
     Are you sure?'
@@ -10350,8 +11157,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 221aea693f099734fbb50da1614e1c56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TooltipTrigger
-  tooltipTitle: Exp
-  tooltipDescription: Use to upgrade tower section stats.
+  tooltipTitle: EXP
+  tooltipDescription: Used to upgrade Sakero's wand and tower section stats.
 --- !u!1 &1112689078
 GameObject:
   m_ObjectHideFlags: 0
@@ -11271,7 +12078,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 52c8d96eeb322b34dba1b3520b324a87, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  areaSize: {x: 5, y: 100}
+  areaSize: {x: 15, y: 100}
 --- !u!4 &1147166474
 Transform:
   m_ObjectHideFlags: 0
@@ -11281,7 +12088,7 @@ Transform:
   m_GameObject: {fileID: 1147166472}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 17.49, y: 44.6, z: 0}
+  m_LocalPosition: {x: 25, y: 44.6, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -11574,12 +12381,12 @@ GameObject:
   - component: {fileID: 1201403147}
   - component: {fileID: 1201403146}
   m_Layer: 5
-  m_Name: Prestige
+  m_Name: Attunement
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1201403145
 RectTransform:
   m_ObjectHideFlags: 0
@@ -11859,7 +12666,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 0, g: 0, b: 0, a: 0.95686275}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -11901,7 +12708,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1220478203
 RectTransform:
   m_ObjectHideFlags: 0
@@ -12248,6 +13055,8 @@ MonoBehaviour:
   bossAlertText: {fileID: 1335319708}
   bossSummonDelay: 10
   bossSpawnHeightOffset: 8
+  minBossRespawnDelay: 60
+  maxBossRespawnDelay: 120
   bossDialogueController: {fileID: 1274678215}
 --- !u!4 &1274678214
 Transform:
@@ -12498,7 +13307,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TooltipTrigger
   tooltipTitle: Zeal (Z)
-  tooltipDescription: Doubles the Mana and EXP gained from entity drops for 5 seconds.
+  tooltipDescription: Doubles the Mana and EXP gained from entity drops for 8 seconds.
 --- !u!114 &1307842129
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14088,6 +14897,143 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1436780993}
   m_CullTransparentMesh: 1
+--- !u!1 &1450849469
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1450849470}
+  - component: {fileID: 1450849471}
+  - component: {fileID: 1450849472}
+  m_Layer: 5
+  m_Name: Title
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1450849470
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1450849469}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1848322225}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 68.875, y: -26.199982}
+  m_SizeDelta: {x: 107.75, y: 22.4}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &1450849471
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1450849469}
+  m_CullTransparentMesh: 1
+--- !u!114 &1450849472
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1450849469}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: Title
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: dc36b3fdc14f47ebb36fd484a67e268a, type: 2}
+  m_sharedMaterial: {fileID: 2140032, guid: dc36b3fdc14f47ebb36fd484a67e268a, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 28
+  m_fontSizeBase: 28
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 1
+  m_HorizontalAlignment: 1
+  m_VerticalAlignment: 256
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656bu
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!1 &1464513013
 GameObject:
   m_ObjectHideFlags: 0
@@ -16649,7 +17595,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TooltipTrigger
   tooltipTitle: Mana
-  tooltipDescription: Use to conjure tower sections.
+  tooltipDescription: Used to conjure tower sections.
 --- !u!1 &1478882152
 GameObject:
   m_ObjectHideFlags: 0
@@ -19542,8 +20488,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 317.3544, y: -38.19995}
-  m_SizeDelta: {x: 589.71, y: 269.91}
+  m_AnchoredPosition: {x: 317.35, y: 42}
+  m_SizeDelta: {x: 1122.6, y: 395.03}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1602815469
 MonoBehaviour:
@@ -19565,7 +20511,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'End your run and convert your remaining Mana and EXP into Prestige resources to unlock starting tower sections and upgrades for future runs.
+  m_text: 'End your run and convert your remaining Mana and EXP into Attunement resources to unlock starting tower sections and upgrades for future runs.
+
+
+    Warning: Grants +1 permanent Attunement Level (higher rewards & difficulty).
 
 
     Are you sure?'
@@ -20862,8 +21811,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Tower
   startingBase: {fileID: 2135924730}
   sectionPrefab: {fileID: 5637662906403355052, guid: 11e1f0b25d2e23c489752c852bd0c194, type: 3}
-  buildCostIncreasePerSection: 50
-  prestigeSections:
+  attunementSections:
   - data: {fileID: 11400000, guid: 82604555845f16546a1b850d6ee4772e, type: 2}
   - data: {fileID: 11400000, guid: cd4a6017b6d1d894eb068567cf282e2d, type: 2}
   - data: {fileID: 11400000, guid: 235e1e7eda9239f4aa7101ce61cb06be, type: 2}
@@ -20893,10 +21841,10 @@ MonoBehaviour:
   swapHighlightColor: {r: 0.35, g: 1, b: 0.45, a: 0.95}
   pixelSize: 0.05
   bracketThicknessPixels: 1
-  bracketHookPixels: 3
+  bracketHookPixels: 2
   insertionArrowPixels: 2
-  bracketHorizontalPadding: 0.18
-  bracketSortingOrder: 20
+  bracketHorizontalPadding: 0.35
+  bracketSortingOrder: 95
   bracketMaterialOverride: {fileID: 2100000, guid: f2d91cefb363fd8448116eb7e1095b69, type: 2}
   showBracketsOnlyInRelocationMode: 0
 --- !u!114 &1756381111
@@ -20911,9 +21859,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 650e190199b87f14088e38f8f04bc28c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  startingMana: 50000
-  startingExp: 10000
-  startingUpgradePoints: 1000
+  startingMana: 500
+  startingExp: 100
+  startingUpgradePoints: 0
   baseExpRequired: 200
   expGrowth: 1.6
 --- !u!114 &1756381112
@@ -20947,36 +21895,36 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   upgrades:
   - sectionId: 0
-    buildCostIncreasePerUpgrade: 25
-    baseExpCost: 35
+    buildCostIncreasePerUpgrade: 100
+    baseExpCost: 50
     expCostMultiplier: 1.6
   - sectionId: 1
     buildCostIncreasePerUpgrade: 25
-    baseExpCost: 35
+    baseExpCost: 50
     expCostMultiplier: 1.6
   - sectionId: 3
-    buildCostIncreasePerUpgrade: 25
-    baseExpCost: 35
+    buildCostIncreasePerUpgrade: 75
+    baseExpCost: 50
     expCostMultiplier: 1.6
   - sectionId: 2
-    buildCostIncreasePerUpgrade: 50
-    baseExpCost: 35
+    buildCostIncreasePerUpgrade: 125
+    baseExpCost: 50
     expCostMultiplier: 1.6
   - sectionId: 4
-    buildCostIncreasePerUpgrade: 100
-    baseExpCost: 35
+    buildCostIncreasePerUpgrade: 150
+    baseExpCost: 50
     expCostMultiplier: 1.6
   - sectionId: 5
     buildCostIncreasePerUpgrade: 250
-    baseExpCost: 35
+    baseExpCost: 50
     expCostMultiplier: 1.6
   - sectionId: 6
-    buildCostIncreasePerUpgrade: 100
-    baseExpCost: 35
+    buildCostIncreasePerUpgrade: 175
+    baseExpCost: 50
     expCostMultiplier: 1.6
   - sectionId: 7
-    buildCostIncreasePerUpgrade: 100
-    baseExpCost: 35
+    buildCostIncreasePerUpgrade: 135
+    baseExpCost: 50
     expCostMultiplier: 1.6
 --- !u!114 &1756381114
 MonoBehaviour:
@@ -21135,7 +22083,7 @@ ParticleSystemRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 15
   m_MaskInteraction: 0
   m_RenderMode: 0
   m_MeshDistribution: 0
@@ -23700,6 +24648,161 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1864001357}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1848322223
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1848322225}
+  - component: {fileID: 1848322230}
+  - component: {fileID: 1848322229}
+  - component: {fileID: 1848322228}
+  - component: {fileID: 1848322227}
+  - component: {fileID: 1848322224}
+  - component: {fileID: 1848322226}
+  m_Layer: 5
+  m_Name: 'Tutorial Panel '
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!114 &1848322224
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1848322223}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
+  m_IgnoreLayout: 0
+  m_MinWidth: -1
+  m_MinHeight: -1
+  m_PreferredWidth: -1
+  m_PreferredHeight: -1
+  m_FlexibleWidth: -1
+  m_FlexibleHeight: -1
+  m_LayoutPriority: 1
+  m_MaxWidth: Infinity
+  m_MaxHeight: -1
+--- !u!224 &1848322225
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1848322223}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1450849470}
+  - {fileID: 907726237}
+  m_Father: {fileID: 971600328}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: -24, y: 634}
+  m_SizeDelta: {x: -1797.25, y: -996.31}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!225 &1848322226
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1848322223}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 0
+  m_BlocksRaycasts: 0
+  m_IgnoreParentGroups: 0
+--- !u!114 &1848322227
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1848322223}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59f8146938fff824cb5fd77236b75775, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.VerticalLayoutGroup
+  m_Padding:
+    m_Left: 15
+    m_Right: 0
+    m_Top: 15
+    m_Bottom: 15
+  m_ChildAlignment: 0
+  m_Spacing: 15
+  m_ChildForceExpandWidth: 1
+  m_ChildForceExpandHeight: 1
+  m_ChildControlWidth: 1
+  m_ChildControlHeight: 1
+  m_ChildScaleWidth: 0
+  m_ChildScaleHeight: 0
+  m_ReverseArrangement: 0
+--- !u!114 &1848322228
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1848322223}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3245ec927659c4140ac4f8d17403cc18, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.ContentSizeFitter
+  m_HorizontalFit: 2
+  m_VerticalFit: 2
+--- !u!114 &1848322229
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1848322223}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0, g: 0, b: 0, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 10907, guid: 0000000000000000f000000000000000, type: 0}
+  m_Type: 1
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1848322230
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1848322223}
+  m_CullTransparentMesh: 1
 --- !u!1 &1864001355
 GameObject:
   m_ObjectHideFlags: 0
@@ -23739,8 +24842,8 @@ MonoBehaviour:
   startingSpawnInterval: 0.7
   minimumSpawnInterval: 0.15
   levelForMaximumSpawnRate: 15
-  healthIncreasePerLevel: 0.2
-  healthIncreasePerSection: 0.1
+  healthIncreasePerLevel: 0.12
+  healthIncreasePerSection: 0.05
   initialDebrisCount: 200
   initialSpawnBottomY: 10
   initialSpawnTopOffset: 2
@@ -23760,6 +24863,51 @@ Transform:
   - {fileID: 1518866729}
   - {fileID: 1839154199}
   m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1878710063
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1878710065}
+  - component: {fileID: 1878710064}
+  m_Layer: 0
+  m_Name: Spawn Area
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1878710064
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1878710063}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52c8d96eeb322b34dba1b3520b324a87, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  areaSize: {x: 35, y: 5}
+--- !u!4 &1878710065
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1878710063}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -18.47, y: -11.2, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 779043650}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1881721702
 GameObject:
@@ -23813,6 +24961,7 @@ MonoBehaviour:
   canvas: {fileID: 971600327}
   maxWidth: 400
   offset: {x: 0, y: 25}
+  showDelay: 0.08
 --- !u!1 &1898557417
 GameObject:
   m_ObjectHideFlags: 0
@@ -25017,7 +26166,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 52c8d96eeb322b34dba1b3520b324a87, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  areaSize: {x: 5, y: 100}
+  areaSize: {x: 15, y: 100}
 --- !u!4 &1978983662
 Transform:
   m_ObjectHideFlags: 0
@@ -25027,7 +26176,7 @@ Transform:
   m_GameObject: {fileID: 1978983660}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -17.49, y: 44.6, z: 0}
+  m_LocalPosition: {x: -25, y: 44.6, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -26775,7 +27924,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TooltipTrigger
   tooltipTitle: Serenity (S)
-  tooltipDescription: Sakero automatically attacks all nearby entities for 5 seconds.
+  tooltipDescription: Sakero automatically strikes all entities within range at once at reduced attack speed for 5 seconds.
 --- !u!114 &2112859529
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -27543,6 +28692,7 @@ MonoBehaviour:
   placeEffectDuration: 0.15
   placeEffectOvershoot: 1.2
   spriteRenderer: {fileID: 0}
+  upgradeEffectParticles: {fileID: 0}
 --- !u!114 &2135924731
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -27763,6 +28913,7 @@ SceneRoots:
   - {fileID: 1347956335}
   - {fileID: 769179826}
   - {fileID: 1864001357}
+  - {fileID: 779043650}
   - {fileID: 511715518}
   - {fileID: 971600328}
   - {fileID: 1390351926}
@@ -27773,6 +28924,7 @@ SceneRoots:
   - {fileID: 1563015755}
   - {fileID: 1274678214}
   - {fileID: 1881721703}
+  - {fileID: 493934971}
   - {fileID: 996510972}
   - {fileID: 519519510}
   - {fileID: 356883003}

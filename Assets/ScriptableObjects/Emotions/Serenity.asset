@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f93ee28dcc88fb4b9a7a3655dd29f17, type: 3}
+  m_Name: Serenity
+  m_EditorClassIdentifier: Assembly-CSharp::SakeroEmotionData
+  emotionID: 2
+  emotionName: Serenity
+  description: Sakero automatically strikes all entities within range at once at reduced attack speed for 5 seconds.
+  icon: {fileID: 21300000, guid: 36a891f9b6ccc8b4d9bc8daa4d7910f6, type: 3}
+  cooldownBackgroundSprite: {fileID: 21300000, guid: 9ebaa28e275f15c49a68adf13f795437, type: 3}
+  duration: 5
+  cooldown: 120
+  effectMultiplier: 1.5
+  effectColor: {r: 0.5729389, g: 0, b: 1, a: 1}
+  activationPopup: Sakero found Serenity!
+  activationSound: Utility
+  readySound: UtilityReady
+  hotkeyOverride: 33

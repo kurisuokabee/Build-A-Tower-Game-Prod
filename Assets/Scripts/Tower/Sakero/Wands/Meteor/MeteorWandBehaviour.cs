@@ -54,6 +54,15 @@ public class MeteorWandBehaviour : WandAttackBehaviour
         {
             SpawnMeteor(target, Wand.CurrentDamage);
         }
+
+        AttackableHealth hoveredTarget = Wand != null
+            ? Wand.GetHoveredTarget()
+            : null;
+
+        if (IsValidTarget(hoveredTarget))
+        {
+            SpawnMeteor(hoveredTarget, Wand.CurrentDamage);
+        }
     }
 
     private void FindNearbyTargets()
@@ -148,7 +157,12 @@ public class MeteorWandBehaviour : WandAttackBehaviour
                 isShootingStar
             );
 
-            SoundFXManager.Instance?.PlaySound("MeteorAttack", 0.35f, 0.2f, 170);
+            SoundFXManager.Instance?.PlaySound(
+                isShootingStar ? "ShootingStarAttack" : "MeteorAttack",
+                isShootingStar ? 0.25f : 0.15f,
+                0.2f,
+                isShootingStar ? 155 : 170
+            );
         }
         else
         {

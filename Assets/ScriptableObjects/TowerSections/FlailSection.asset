@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2377247736a80745a15c78a9f6824ac, type: 3}
+  m_Name: FlailSection
+  m_EditorClassIdentifier: 
+  sectionName: Flail
+  sectionDescription: Swings spinning weapons to damage nearby entities.
+  icon: {fileID: 21300000, guid: b5a2b9e0794ff2f4eb000405792fb0c6, type: 3}
+  cost: 50
+  buildCostIncreasePerSection: 50
+  towerUpgradeID: 3
+  normalSprite: {fileID: 21300000, guid: b5a2b9e0794ff2f4eb000405792fb0c6, type: 3}
+  upgradedSprite: {fileID: 21300000, guid: 5d380130dc31d314d89719786b60cf81, type: 3}
+  fullyUpgradedSprite: {fileID: 21300000, guid: 9faff647e76fdab41b246c0abba4618a, type: 3}
+  upgradeIndicatorSprite: {fileID: 21300000, guid: 1a003b29381ac0a4db23f509537b3b1f, type: 3}
+  attackRange: 10
+  attacksPerSecond: 0.1
+  damage: 8
+  damageIncreasePerLevel: 5
+  attackSpeedIncreasePerLevel: 0.05
+  fifthLevelMultiplier: 0.35
+  upgrades:
+  - choice: 1
+    upgradeName: Multi-Flail
+    description: Adds 1 additional flail (2 total).
+    upgradePointCost: 3
+    upgradedSprite: {fileID: 0}
+  - choice: 3
+    upgradeName: Charging\nFlail
+    description: Reduces attack speed by 50%, but charges for 2 revolutions before rapidly spinning at 4x normal speed for 2s, then repeats the cycle.
+    upgradePointCost: 5
+    upgradedSprite: {fileID: 0}
+  - choice: 4
+    upgradeName: Roulette\nFlail
+    description: Deals random 0.1x to 5x damage on each hit.
+    upgradePointCost: 5
+    upgradedSprite: {fileID: 0}
+  - choice: 2
+    upgradeName: Sword\nSection
+    description: Changes the flail into a sword.
+    upgradePointCost: 1
+    upgradedSprite: {fileID: 0}
+  - choice: 5
+    upgradeName: Multi-Sword
+    description: Adds 1 additional sword (2 total).
+    upgradePointCost: 3
+    upgradedSprite: {fileID: 0}
+  - choice: 6
+    upgradeName: Alliance
+    description: When both adjacent sections are either Spear Sections or Flail/Sword Sections, grants +7 levels to itself and each adjacent section.
+    upgradePointCost: 7
+    upgradedSprite: {fileID: 0}
+  attackBehaviourPrefab: {fileID: 5169885726183464227, guid: d739cdd55c071634b93245ce75fb2a61, type: 3}

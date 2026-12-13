@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f93ee28dcc88fb4b9a7a3655dd29f17, type: 3}
+  m_Name: Resolve
+  m_EditorClassIdentifier: Assembly-CSharp::SakeroEmotionData
+  emotionID: 3
+  emotionName: Resolve
+  description: Boosts Sakero's wand damage and attack speed by 1.5x for 10 seconds.
+  icon: {fileID: 21300000, guid: 7da7471ed05c7e84ab812358f1ab0053, type: 3}
+  cooldownBackgroundSprite: {fileID: 21300000, guid: cc29623339133b54cb2e92ac8c268bf6, type: 3}
+  duration: 10
+  cooldown: 70
+  effectMultiplier: 1.5
+  effectColor: {r: 1, g: 0.45679283, b: 0, a: 1}
+  activationPopup: Sakero steeled their Resolve!
+  activationSound: Utility
+  readySound: UtilityReady
+  hotkeyOverride: 36

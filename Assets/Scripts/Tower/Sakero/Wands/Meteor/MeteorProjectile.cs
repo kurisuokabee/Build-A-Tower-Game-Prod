@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class MeteorProjectile : MonoBehaviour, IWhirlwindAffectable
@@ -35,6 +36,7 @@ public class MeteorProjectile : MonoBehaviour, IWhirlwindAffectable
 
     private PooledObject pooledObject;
     private bool hasExploded;
+    private readonly List<AttackableHealth> explosionTargetsBuffer = new();
 
     private void Awake()
     {
@@ -156,7 +158,9 @@ public class MeteorProjectile : MonoBehaviour, IWhirlwindAffectable
             float radiusSquared = finalRadius * finalRadius;
             float finalDamage = damage * whirlwindDamageMultiplier;
 
-            for (int i = targets.Count - 1; i >= 0; i--)
+            explosionTargetsBuffer.Clear();
+
+            for (int i = 0; i < targets.Count; i++)
             {
                 AttackableHealth hitTarget = targets[i];
 
@@ -175,11 +179,28 @@ public class MeteorProjectile : MonoBehaviour, IWhirlwindAffectable
                 if (offset.sqrMagnitude > radiusSquared)
                     continue;
 
+                explosionTargetsBuffer.Add(hitTarget);
+            }
+
+            for (int i = 0; i < explosionTargetsBuffer.Count; i++)
+            {
+                AttackableHealth hitTarget = explosionTargetsBuffer[i];
+
+                if (hitTarget == null ||
+                    !hitTarget.gameObject.activeInHierarchy ||
+                    !hitTarget.IsAlive ||
+                    !hitTarget.CanTakeDamage)
+                {
+                    continue;
+                }
+
                 hitTarget.TakeDamage(
                     finalDamage,
                     currentRewardMultiplier
                 );
             }
+
+            explosionTargetsBuffer.Clear();
         }
 
         if (ObjectPoolManager.Instance != null && explosionPrefab != null)

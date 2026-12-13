@@ -10,9 +10,13 @@ public class TowerSectionHover : MonoBehaviour
     [SerializeField] private Camera mainCamera;
     [SerializeField] private Collider2D sectionCollider;
 
+    private static int cachedMouseFrame = -1;
+    private static Vector2 cachedMouseWorldPosition;
+
     private Vector3 originalScale;
     private Vector3 targetScale;
     private bool isHovered;
+    private bool isScaling;
 
     private void Awake()
     {
@@ -31,26 +35,45 @@ public class TowerSectionHover : MonoBehaviour
         if (mainCamera == null || sectionCollider == null)
             return;
 
-        Vector2 mousePosition =
-            mainCamera.ScreenToWorldPoint(Input.mousePosition);
-
-        bool currentlyHovered = sectionCollider.OverlapPoint(mousePosition);
-
-        if (currentlyHovered && !isHovered)
+        if (cachedMouseFrame != Time.frameCount)
         {
-            SoundFXManager.Instance.PlaySound("HoverTower", 0.5f, 0.2f, 50);
+            cachedMouseFrame = Time.frameCount;
+            cachedMouseWorldPosition =
+                mainCamera.ScreenToWorldPoint(Input.mousePosition);
         }
 
-        isHovered = currentlyHovered;
+        bool currentlyHovered =
+            sectionCollider.OverlapPoint(cachedMouseWorldPosition);
 
-        targetScale = isHovered
-            ? originalScale * hoverScaleMultiplier
-            : originalScale;
+        if (currentlyHovered != isHovered)
+        {
+            if (currentlyHovered)
+                SoundFXManager.Instance?.PlaySound("HoverTower", 0.5f, 0.2f, 50);
 
-        transform.localScale = Vector3.Lerp(
+            isHovered = currentlyHovered;
+            targetScale = isHovered
+                ? originalScale * hoverScaleMultiplier
+                : originalScale;
+            isScaling = true;
+        }
+
+        if (!isScaling)
+            return;
+
+        Vector3 nextScale = Vector3.Lerp(
             transform.localScale,
             targetScale,
-            hoverSpeed * Time.deltaTime
+            Mathf.Clamp01(hoverSpeed * Time.deltaTime)
         );
+
+        if ((nextScale - targetScale).sqrMagnitude <= 0.0001f)
+        {
+            transform.localScale = targetScale;
+            isScaling = false;
+        }
+        else
+        {
+            transform.localScale = nextScale;
+        }
     }
 }

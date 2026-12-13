@@ -21,13 +21,14 @@ public static class WandUnlockManager
     private const string VortexKillsKey = "WandUnlock_VortexKills";
     private const float SaveIntervalSeconds = 5f;
 
-    public const int IceManaRequired = 10000;
-    public const int ElectricExpRequired = 20000;
-    public const int StoneCannonGemsRequired = 250;
-    public const int VortexKillsRequired = 250;
+    public const int IceManaRequired = 25000;
+    public const int ElectricExpRequired = 40000;
+    public const int StoneCannonGemsRequired = 125;
+    public const int VortexKillsRequired = 200;
 
     // Enable this to unlock all wands during testing.
     public static bool UnlockAllForTesting = false;
+    public static bool ForceAllLockedForTesting = false;
 
     public static event Action<WandUnlockCondition> OnConditionUnlocked;
     public static event Action OnUnlocksChanged;
@@ -44,10 +45,19 @@ public static class WandUnlockManager
         OnUnlocksChanged?.Invoke();
     }
 
-    public static int IceManaCollected => PlayerPrefs.GetInt(IceManaKey, 0);
-    public static int ElectricExpCollected => PlayerPrefs.GetInt(ElectricExpKey, 0);
-    public static int StoneCannonGemsCollected => PlayerPrefs.GetInt(StoneCannonGemsKey, 0);
-    public static int VortexEnemiesKilled => PlayerPrefs.GetInt(VortexKillsKey, 0);
+    public static void SetForceAllLockedForTesting(bool enabled)
+    {
+        if (ForceAllLockedForTesting == enabled)
+            return;
+
+        ForceAllLockedForTesting = enabled;
+        OnUnlocksChanged?.Invoke();
+    }
+
+    public static int IceManaCollected => ForceAllLockedForTesting ? 0 : PlayerPrefs.GetInt(IceManaKey, 0);
+    public static int ElectricExpCollected => ForceAllLockedForTesting ? 0 : PlayerPrefs.GetInt(ElectricExpKey, 0);
+    public static int StoneCannonGemsCollected => ForceAllLockedForTesting ? 0 : PlayerPrefs.GetInt(StoneCannonGemsKey, 0);
+    public static int VortexEnemiesKilled => ForceAllLockedForTesting ? 0 : PlayerPrefs.GetInt(VortexKillsKey, 0);
 
     public static bool IsConditionMet(WandUnlockCondition condition)
     {

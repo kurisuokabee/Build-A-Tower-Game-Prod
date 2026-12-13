@@ -256,6 +256,8 @@ public class VortexEffect : MonoBehaviour, IWhirlwindAffectable
         float finalDamage =
             damage * damageMultiplier * whirlwindDamageMultiplier;
 
+        bool damagedAny = false;
+
         foreach (AttackableHealth target in nearbyTargets)
         {
             if (!IsValidTarget(target))
@@ -266,16 +268,18 @@ public class VortexEffect : MonoBehaviour, IWhirlwindAffectable
                     ? rewardMultiplier
                     : 1f;
 
-            if (SoundFXManager.Instance != null)
-            {
-                SoundFXManager.Instance.PlaySound(
-                    "Vortex", 0.25f, 0.3f, 200
-                );
-            }
+            damagedAny = true;
 
             target.TakeDamage(
                 finalDamage,
                 finalRewardMultiplier
+            );
+        }
+
+        if (damagedAny && SoundFXManager.Instance != null)
+        {
+            SoundFXManager.Instance.PlaySound(
+                "Vortex", 0.25f, 0.3f, 200
             );
         }
     }
@@ -387,8 +391,7 @@ public class VortexEffect : MonoBehaviour, IWhirlwindAffectable
 
     private bool CanBePulled(AttackableHealth target)
     {
-        return IsValidTarget(target) &&
-               target.GetComponentInParent<BossController>() == null;
+        return IsValidTarget(target) && !target.IsBoss;
     }
 
     private void ReturnToPool()

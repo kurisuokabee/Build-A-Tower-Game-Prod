@@ -33,36 +33,57 @@ public static class SaveSystem
             return false;
         }
 
-        SaveData data = new SaveData
-        {
-            version = CurrentVersion,
-            savedAtUtc = DateTime.UtcNow.ToString("o"),
-
-            economy = PlayerEconomy.Instance.CreateSaveData(),
-
-            towerSections = TowerBuilding.Instance.CreateSaveData(),
-
-            sectionUpgrades = TowerSectionUpgrade.Instance.CreateSaveData(),
-
-            successfulBuilds = TowerBuilding.Instance.SuccessfulBuilds,
-
-            currentAbyssLevel = AbyssManager.Instance.GetCurrentAbyssLevel(),
-
-            utilityCooldowns = TowerUtilities.Instance.CreateSaveData(),
-            
-            hordeEnemies = EnemySpawner.Instance.CreateSaveData()
-        };
-
-        SakeroCombatUpgrade combatUpgrade =
-            UnityEngine.Object.FindAnyObjectByType<SakeroCombatUpgrade>();
-
-        if (combatUpgrade != null)
-            data.sakeroCombatUpgradeLevel = combatUpgrade.UpgradeLevel;
-
-        string tempPath = SavePath + ".tmp";
-
         try
         {
+            SaveData data = new SaveData
+            {
+                version = CurrentVersion,
+                savedAtUtc = DateTime.UtcNow.ToString("o"),
+
+                economy = PlayerEconomy.Instance.CreateSaveData(),
+
+                towerSections = TowerBuilding.Instance.CreateSaveData(),
+
+                sectionUpgrades = TowerSectionUpgrade.Instance.CreateSaveData(),
+
+                successfulBuilds = TowerBuilding.Instance.SuccessfulBuilds,
+
+                currentAbyssLevel = AbyssManager.Instance.GetCurrentAbyssLevel(),
+
+                utilityCooldowns = TowerUtilities.Instance != null
+                    ? TowerUtilities.Instance.CreateSaveData()
+                    : new UtilityCooldownSaveData(),
+
+                hordeEnemies = EnemySpawner.Instance != null
+                    ? EnemySpawner.Instance.CreateSaveData()
+                    : new System.Collections.Generic.List<HordeEnemySaveData>(),
+
+                selectedSakeroIndex = SakeroSpawner.CurrentSelectedIndex >= 0
+                    ? SakeroSpawner.CurrentSelectedIndex
+                    : PlayerPrefs.GetInt("SelectedSakero", 0),
+
+                selectedEmotions = TowerUtilities.Instance != null
+                    ? TowerUtilities.Instance.GetEquippedEmotionIDs()
+                    : new System.Collections.Generic.List<SakeroEmotionID>(),
+
+                selectedTowerSections = TowerSectionLoadout.GetActiveOrSavedIDs()
+            };
+
+            if (SakeroWandUpgradeTree.ActiveTrees.Count > 0 &&
+                SakeroWandUpgradeTree.ActiveTrees[0] != null)
+            {
+                data.sakeroWandUpgrade =
+                    SakeroWandUpgradeTree.ActiveTrees[0].SelectedUpgrade;
+            }
+
+            SakeroCombatUpgrade combatUpgrade =
+                UnityEngine.Object.FindAnyObjectByType<SakeroCombatUpgrade>();
+
+            if (combatUpgrade != null)
+                data.sakeroCombatUpgradeLevel = combatUpgrade.UpgradeLevel;
+
+            string tempPath = SavePath + ".tmp";
+
             File.WriteAllText(
                 tempPath,
                 JsonUtility.ToJson(data, true)
@@ -80,6 +101,7 @@ public static class SaveSystem
         {
             Debug.LogError($"SaveSystem: failed to save. {e.Message}");
 
+            string tempPath = SavePath + ".tmp";
             if (File.Exists(tempPath))
                 File.Delete(tempPath);
 
@@ -163,6 +185,10 @@ public static class SaveSystem
         // Clear all saved player preferences
         PlayerPrefs.DeleteAll();
         PlayerPrefs.Save();
+
+        // Reset in-memory DontDestroyOnLoad attunement state
+        if (AttunementManager.Instance != null)
+            AttunementManager.Instance.ResetData();
 
         // Clear any loaded save data
         ClearLoaded();

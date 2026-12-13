@@ -4,6 +4,7 @@ using UnityEngine.EventSystems;
 
 public class TowerSectionSelection : MonoBehaviour
 {
+    public static event System.Action OnAnySelected;
     [Header("Camera")]
     [SerializeField] private Camera mainCamera;
 
@@ -11,6 +12,7 @@ public class TowerSectionSelection : MonoBehaviour
     private SakeroWand selectedWand;
 
     private TowerSectionUpgradeTreeUI upgradeUI;
+    private TowerRelocationMode subscribedRelocationMode;
 
     private void Awake()
     {
@@ -25,14 +27,30 @@ public class TowerSectionSelection : MonoBehaviour
 
     private void OnEnable()
     {
-        if (TowerRelocationMode.Instance != null)
-            TowerRelocationMode.Instance.OnModeChanged += HandleModeChanged;
+        TrySubscribeRelocationMode();
+    }
+
+    private void Start()
+    {
+        TrySubscribeRelocationMode();
+    }
+
+    private void TrySubscribeRelocationMode()
+    {
+        if (subscribedRelocationMode != null || TowerRelocationMode.Instance == null)
+            return;
+
+        subscribedRelocationMode = TowerRelocationMode.Instance;
+        subscribedRelocationMode.OnModeChanged += HandleModeChanged;
     }
 
     private void OnDisable()
     {
-        if (TowerRelocationMode.Instance != null)
-            TowerRelocationMode.Instance.OnModeChanged -= HandleModeChanged;
+        if (subscribedRelocationMode != null)
+        {
+            subscribedRelocationMode.OnModeChanged -= HandleModeChanged;
+            subscribedRelocationMode = null;
+        }
     }
 
     private void HandleModeChanged(bool relocationEnabled)
@@ -113,7 +131,8 @@ public class TowerSectionSelection : MonoBehaviour
 
         if (upgradeUI != null)
             upgradeUI.ShowUpgrades(wand);
-        SoundFXManager.Instance.PlaySound("SakeroSelect", 0.5f, 0.2f, 50);
+        SoundFXManager.Instance?.PlaySound("SakeroSelect", 0.5f, 0.2f, 50);
+        OnAnySelected?.Invoke();
         Debug.Log($"Selected Sakero Wand: {wand.name}");
     }
 
@@ -130,7 +149,8 @@ public class TowerSectionSelection : MonoBehaviour
 
         if (upgradeUI != null)
             upgradeUI.ShowUpgrades(section);
-        SoundFXManager.Instance.PlaySound("SpawnTower", 0.5f, 0.2f, 50);
+        SoundFXManager.Instance?.PlaySound("SpawnTower", 0.5f, 0.2f, 50);
+        OnAnySelected?.Invoke();
         Debug.Log($"Selected tower section: {section.name}");
     }
 

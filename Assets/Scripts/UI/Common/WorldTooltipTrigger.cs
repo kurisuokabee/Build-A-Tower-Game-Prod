@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 public class WorldTooltipTrigger : MonoBehaviour
 {
@@ -26,6 +27,13 @@ public class WorldTooltipTrigger : MonoBehaviour
     {
         if (objectCollider == null || Camera.main == null)
             return;
+
+        if (EventSystem.current != null &&
+            EventSystem.current.IsPointerOverGameObject())
+        {
+            ResetTooltip();
+            return;
+        }
 
         Vector2 mousePosition =
             Camera.main.ScreenToWorldPoint(Input.mousePosition);

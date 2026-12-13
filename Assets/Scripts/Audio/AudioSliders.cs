@@ -9,6 +9,6 @@ public class AudioSliders : MonoBehaviour
 
     void Start()
     {
-        AudioManager.Instance.RegisterSliders(master, music, sfx);
+        AudioManager.Instance?.RegisterSliders(master, music, sfx);
     }
 }

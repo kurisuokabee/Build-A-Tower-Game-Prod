@@ -205,6 +205,7 @@ public class CutsceneManager : MonoBehaviour
             yield return new WaitForSecondsRealtime(fadeDuration);
         }
 
+        SaveSystem.ClearLoaded();
         SceneManager.LoadScene("MainMenu");
     }
 }

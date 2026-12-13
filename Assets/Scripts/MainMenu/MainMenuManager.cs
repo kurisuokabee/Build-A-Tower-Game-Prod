@@ -1,7 +1,9 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 public class MainMenuManager : MonoBehaviour
@@ -14,7 +16,8 @@ public class MainMenuManager : MonoBehaviour
     [SerializeField] private GameObject emotionSelectionPanel;
     [SerializeField] private GameObject wandSelectionPanel;
     [SerializeField] private GameObject towerSectionSelectionPanel;
-    [SerializeField] private GameObject prestigeSelectionPanel;
+    [FormerlySerializedAs("prestigeSelectionPanel")]
+    [SerializeField] private GameObject attunementSelectionPanel;
 
     [Header("Save System")]
     [SerializeField] private Button continueButton;
@@ -23,6 +26,17 @@ public class MainMenuManager : MonoBehaviour
     [Header("Selection Managers")]
     [SerializeField] private SakeroEmotionSelectionManager emotionSelectionManager;
     [SerializeField] private TowerSectionSelectionManager towerSelectionManager;
+
+    [Header("Start Game Transition")]
+    [SerializeField] private SakeroFallingAnimation menuSakero;
+    [SerializeField] private GameObject uiRootToHide;
+    [SerializeField] private Camera mainCamera;
+    [SerializeField, Min(0.1f)] private float moveToCenterDuration = 1f;
+    [SerializeField, Min(0f)] private float centerHoldDuration = 3f;
+    [SerializeField, Min(0.1f)] private float fallBelowDuration = 0.8f;
+    [SerializeField, Min(0f)] private float belowCameraOffset = 2f;
+
+    private bool isTransitioningToGameplay;
 
     private void Start()
     {
@@ -40,13 +54,138 @@ public class MainMenuManager : MonoBehaviour
 
     public void StartNewGame()
     {
+        if (isTransitioningToGameplay)
+            return;
+
         if (!ValidateEmotionSelection() || !ValidateTowerSelection())
             return;
 
         SaveSystem.ClearLoaded();
 
+        BeginStartGameTransition(gameplaySceneName);
+    }
+
+    public void BeginStartGameTransition(string targetSceneName)
+    {
+        if (isTransitioningToGameplay)
+            return;
+
+        isTransitioningToGameplay = true;
         Time.timeScale = 1f;
-        SceneManager.LoadScene(gameplaySceneName);
+
+        StartCoroutine(PlayStartGameTransition(targetSceneName));
+    }
+
+    private IEnumerator PlayStartGameTransition(string targetSceneName)
+    {
+        SetAllPanels(false);
+
+        if (uiRootToHide != null)
+            uiRootToHide.SetActive(false);
+
+        TooltipManager.Instance?.HideTooltipImmediately();
+
+        if (menuSakero == null)
+            menuSakero = FindAnyObjectByType<SakeroFallingAnimation>();
+
+        if (mainCamera == null)
+            mainCamera = Camera.main;
+
+        if (menuSakero == null || mainCamera == null)
+        {
+            SceneManager.LoadScene(targetSceneName);
+            yield break;
+        }
+
+        menuSakero.gameObject.SetActive(true);
+
+        Transform sakeroTransform = menuSakero.transform;
+        Vector3 startPos = sakeroTransform.position;
+        float viewportZ = mainCamera.WorldToViewportPoint(startPos).z;
+
+        Vector3 centerPos = mainCamera.ViewportToWorldPoint(
+            new Vector3(0.5f, 0.5f, viewportZ)
+        );
+        centerPos.z = startPos.z;
+
+        Vector3 belowPos = mainCamera.ViewportToWorldPoint(
+            new Vector3(0.5f, 0f, viewportZ)
+        );
+        belowPos.x = centerPos.x;
+        belowPos.y -= belowCameraOffset;
+        belowPos.z = startPos.z;
+
+        // Wait one frame so the button click that started the game does not trigger skip.
+        yield return null;
+
+        // Phase 1: Lerp Sakero to the center of the screen.
+        float timer = 0f;
+
+        while (timer < moveToCenterDuration)
+        {
+            if (IsSkipPressed())
+            {
+                SceneManager.LoadScene(targetSceneName);
+                yield break;
+            }
+
+            timer += Time.deltaTime;
+            float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(timer / moveToCenterDuration));
+            menuSakero.SetBaseWorldPosition(Vector3.Lerp(startPos, centerPos, t));
+
+            yield return null;
+        }
+
+        menuSakero.SetBaseWorldPosition(centerPos);
+
+        // Phase 2: Hold falling animation in the center.
+        timer = 0f;
+
+        while (timer < centerHoldDuration)
+        {
+            if (IsSkipPressed())
+            {
+                SceneManager.LoadScene(targetSceneName);
+                yield break;
+            }
+
+            timer += Time.deltaTime;
+            yield return null;
+        }
+
+        // Phase 3: Drop below the camera, then switch scenes.
+        menuSakero.SetPositionControlEnabled(false);
+
+        SoundFXManager.Instance?.PlaySound("SakeroFall", 0.8f, 0f, 30);
+
+        Vector3 dropStartPos = sakeroTransform.position;
+        timer = 0f;
+
+        while (timer < fallBelowDuration)
+        {
+            if (IsSkipPressed())
+            {
+                SceneManager.LoadScene(targetSceneName);
+                yield break;
+            }
+
+            timer += Time.deltaTime;
+            float t = Mathf.Clamp01(timer / fallBelowDuration);
+            float eased = t * t;
+
+            sakeroTransform.position = Vector3.Lerp(dropStartPos, belowPos, eased);
+
+            yield return null;
+        }
+
+        sakeroTransform.position = belowPos;
+        SceneManager.LoadScene(targetSceneName);
+    }
+
+    private static bool IsSkipPressed()
+    {
+        return Mouse.current != null &&
+               Mouse.current.leftButton.wasPressedThisFrame;
     }
 
     public void ContinueGame()
@@ -139,15 +278,17 @@ public class MainMenuManager : MonoBehaviour
         ResetPointer();
     }
 
-    public void ShowPrestigeSelection()
+    public void ShowAttunementSelection()
     {
         if (!ValidateTowerSelection())
             return;
 
         SetAllPanels(false);
-        prestigeSelectionPanel.SetActive(true);
+        attunementSelectionPanel.SetActive(true);
         ResetPointer();
     }
+
+    public void ShowPrestigeSelection() => ShowAttunementSelection();
 
     private void SetAllPanels(bool active)
     {
@@ -166,8 +307,8 @@ public class MainMenuManager : MonoBehaviour
         if (towerSectionSelectionPanel != null)
             towerSectionSelectionPanel.SetActive(active);
 
-        if (prestigeSelectionPanel != null)
-            prestigeSelectionPanel.SetActive(active);
+        if (attunementSelectionPanel != null)
+            attunementSelectionPanel.SetActive(active);
     }
 
     public void QuitGame()

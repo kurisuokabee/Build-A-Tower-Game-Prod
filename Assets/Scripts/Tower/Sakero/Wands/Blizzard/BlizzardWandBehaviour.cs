@@ -6,6 +6,10 @@ public class BlizzardWandBehaviour : WandAttackBehaviour
     [SerializeField] private BlizzardEffect blizzardPrefab;
     [SerializeField] private Vector3 positionOffset;
 
+    [Header("Mini Cursor Blizzard")]
+    [SerializeField, Min(0.1f)] private float miniBlizzardRadius = 3.5f;
+    [SerializeField, Range(0.1f, 2f)] private float miniBlizzardDamageMultiplier = 0.5f;
+
     [Header("Serenity Attack")]
     [SerializeField] private IceWandProjectile serenityProjectilePrefab;
 
@@ -17,6 +21,7 @@ public class BlizzardWandBehaviour : WandAttackBehaviour
     private float towerFreezeDuration = 1.5f;
 
     private BlizzardEffect blizzard;
+    private BlizzardEffect miniBlizzard;
 
     public override bool UsesAutomaticTargeting => true;
 
@@ -24,6 +29,7 @@ public class BlizzardWandBehaviour : WandAttackBehaviour
     {
         base.Initialize(wand);
         SpawnBlizzard();
+        SpawnMiniBlizzard();
     }
 
     private void Update()
@@ -32,21 +38,44 @@ public class BlizzardWandBehaviour : WandAttackBehaviour
             return;
 
         if (blizzard == null)
-        {
             SpawnBlizzard();
-            return;
+
+        if (miniBlizzard == null)
+            SpawnMiniBlizzard();
+
+        if (blizzard != null)
+        {
+            blizzard.transform.position =
+                Wand.transform.position + positionOffset;
+
+            blizzard.SetDamage(Wand.CurrentDamage);
+            blizzard.SetAttackSpeed(Wand.CurrentAttacksPerSecond);
+
+            blizzard.SetUpgrades(
+                Wand.HasLeftUpgrade,
+                Wand.HasRightUpgrade
+            );
         }
 
-        blizzard.transform.position =
-            Wand.transform.position + positionOffset;
+        if (miniBlizzard != null)
+        {
+            if (GameManager.Instance == null ||
+                GameManager.Instance.CurrentState == GameState.Playing)
+            {
+                Vector3 cursorPos = Wand.GetMouseWorldPosition();
+                cursorPos.z = Wand.transform.position.z;
+                miniBlizzard.transform.position = cursorPos;
+            }
 
-        blizzard.SetDamage(Wand.CurrentDamage);
-        blizzard.SetAttackSpeed(Wand.CurrentAttacksPerSecond);
+            miniBlizzard.SetRadius(miniBlizzardRadius);
+            miniBlizzard.SetDamage(Wand.CurrentDamage * miniBlizzardDamageMultiplier);
+            miniBlizzard.SetAttackSpeed(Wand.CurrentAttacksPerSecond);
 
-        blizzard.SetUpgrades(
-            Wand.HasLeftUpgrade,
-            Wand.HasRightUpgrade
-        );
+            miniBlizzard.SetUpgrades(
+                Wand.HasLeftUpgrade,
+                Wand.HasRightUpgrade
+            );
+        }
     }
 
     public override void Attack(AttackableHealth target)
@@ -103,7 +132,7 @@ public class BlizzardWandBehaviour : WandAttackBehaviour
             serenityProjectilePrefab,
             3,
             4f,
-            Wand.CurrentDamage * 0.5f
+            0.5f
         );
     }
 
@@ -152,6 +181,50 @@ public class BlizzardWandBehaviour : WandAttackBehaviour
         );
     }
 
+    private void SpawnMiniBlizzard()
+    {
+        if (miniBlizzard != null || blizzardPrefab == null || Wand == null)
+            return;
+
+        Vector3 cursorPos = Wand.GetMouseWorldPosition();
+        cursorPos.z = Wand.transform.position.z;
+
+        GameObject blizzardObject =
+            ObjectPoolManager.Instance != null
+                ? ObjectPoolManager.Instance.GetObject(
+                    blizzardPrefab.gameObject,
+                    cursorPos,
+                    Quaternion.identity
+                )
+                : Instantiate(
+                    blizzardPrefab.gameObject,
+                    cursorPos,
+                    Quaternion.identity
+                );
+
+        if (blizzardObject == null)
+            return;
+
+        if (!blizzardObject.TryGetComponent(out BlizzardEffect effect))
+        {
+            Debug.LogWarning(
+                "Blizzard prefab is missing BlizzardEffect."
+            );
+
+            ReturnBlizzard(blizzardObject);
+            return;
+        }
+
+        miniBlizzard = effect;
+        miniBlizzard.SetRadius(miniBlizzardRadius);
+
+        miniBlizzard.Initialize(
+            Wand.CurrentDamage * miniBlizzardDamageMultiplier,
+            Wand.HasLeftUpgrade,
+            Wand.HasRightUpgrade
+        );
+    }
+
     public override void HandleTowerImpact(
         TowerSection section,
         AttackableHealth target)
@@ -178,10 +251,16 @@ public class BlizzardWandBehaviour : WandAttackBehaviour
 
     private void OnDisable()
     {
-        if (blizzard == null)
-            return;
+        if (blizzard != null)
+        {
+            ReturnBlizzard(blizzard.gameObject);
+            blizzard = null;
+        }
 
-        ReturnBlizzard(blizzard.gameObject);
-        blizzard = null;
+        if (miniBlizzard != null)
+        {
+            ReturnBlizzard(miniBlizzard.gameObject);
+            miniBlizzard = null;
+        }
     }
 }

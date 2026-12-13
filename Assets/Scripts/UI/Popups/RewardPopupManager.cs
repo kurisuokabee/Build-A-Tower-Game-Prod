@@ -1,4 +1,5 @@
 
+using System.Collections.Generic;
 using UnityEngine;
 
 public class RewardPopupManager : MonoBehaviour
@@ -7,6 +8,8 @@ public class RewardPopupManager : MonoBehaviour
 
     [Header("Popup")]
     [SerializeField] private RewardPopup popupPrefab;
+
+    private readonly Dictionary<GameObject, RewardPopup> popupCache = new();
 
     private void Awake()
     {
@@ -33,7 +36,11 @@ public class RewardPopupManager : MonoBehaviour
         if (popupObject == null)
             return;
 
-        RewardPopup popup = popupObject.GetComponent<RewardPopup>();
+        if (!popupCache.TryGetValue(popupObject, out RewardPopup popup) || popup == null)
+        {
+            popup = popupObject.GetComponent<RewardPopup>();
+            popupCache[popupObject] = popup;
+        }
 
         if (popup != null)
             popup.Show(position, message);

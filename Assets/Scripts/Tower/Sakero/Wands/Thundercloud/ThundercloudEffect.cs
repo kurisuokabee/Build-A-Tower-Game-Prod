@@ -10,6 +10,8 @@ public class ThundercloudEffect : MonoBehaviour
     [SerializeField, Range(0f, 1f)]
     private float ghostAlpha = 0.4f;
 
+    private static ThundercloudEffect activeSelectedCloud;
+
     private Transform followTarget;
     private Camera mainCamera;
 
@@ -20,12 +22,18 @@ public class ThundercloudEffect : MonoBehaviour
     private GameObject ghostObject;
     private SpriteRenderer ghostRenderer;
 
-    public void Initialize(Transform target, bool movable = false)
+    public void Initialize(
+        Transform target,
+        bool movable = false,
+        bool followUntilPlaced = false)
     {
         followTarget = target;
         canBeMoved = movable;
         isSelected = false;
         selectedThisFrame = false;
+
+        if (activeSelectedCloud == this)
+            activeSelectedCloud = null;
 
         if (mainCamera == null)
             mainCamera = Camera.main;
@@ -35,7 +43,9 @@ public class ThundercloudEffect : MonoBehaviour
 
         if (canBeMoved)
         {
-            followTarget = null;
+            if (!followUntilPlaced)
+                followTarget = null;
+
             EnsureGhost();
         }
         else if (ghostObject != null)
@@ -46,6 +56,9 @@ public class ThundercloudEffect : MonoBehaviour
 
     private void OnDisable()
     {
+        if (activeSelectedCloud == this)
+            activeSelectedCloud = null;
+
         followTarget = null;
         canBeMoved = false;
         isSelected = false;
@@ -57,11 +70,8 @@ public class ThundercloudEffect : MonoBehaviour
 
     private void Update()
     {
-        if (!canBeMoved)
+        if (!isSelected && followTarget != null)
         {
-            if (followTarget == null)
-                return;
-
             Vector3 targetPosition = GetTargetPosition();
 
             transform.position = Vector3.Lerp(
@@ -69,11 +79,9 @@ public class ThundercloudEffect : MonoBehaviour
                 targetPosition,
                 followSpeed * Time.deltaTime
             );
-
-            return;
         }
 
-        if (!isSelected)
+        if (!canBeMoved || !isSelected)
             return;
 
         UpdateGhostPosition();
@@ -92,11 +100,12 @@ public class ThundercloudEffect : MonoBehaviour
 
     private void OnMouseDown()
     {
-        if (!canBeMoved || isSelected)
+        if (!canBeMoved || isSelected || activeSelectedCloud != null)
             return;
 
         isSelected = true;
         selectedThisFrame = true;
+        activeSelectedCloud = this;
 
         if (ghostObject != null)
             ghostObject.SetActive(true);
@@ -113,7 +122,7 @@ public class ThundercloudEffect : MonoBehaviour
         if (!TryGetComponent(out SpriteRenderer originalRenderer))
             return;
 
-        ghostObject = new GameObject("Nimbus Placement Ghost");
+        ghostObject = new GameObject("Thundercloud Placement Ghost");
 
         ghostRenderer = ghostObject.AddComponent<SpriteRenderer>();
 
@@ -147,7 +156,11 @@ public class ThundercloudEffect : MonoBehaviour
             ghostObject.SetActive(false);
         }
 
+        followTarget = null;
         isSelected = false;
+
+        if (activeSelectedCloud == this)
+            activeSelectedCloud = null;
     }
 
     private Vector3 GetMouseWorldPosition()
@@ -179,6 +192,9 @@ public class ThundercloudEffect : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (activeSelectedCloud == this)
+            activeSelectedCloud = null;
+
         if (ghostObject != null)
             Destroy(ghostObject);
     }

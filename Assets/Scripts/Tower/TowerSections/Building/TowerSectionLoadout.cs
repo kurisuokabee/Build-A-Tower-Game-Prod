@@ -78,6 +78,44 @@ public static class TowerSectionLoadout
         if (catalog == null || catalog.Count == 0)
             return false;
 
+        if (SaveSystem.LoadedData != null &&
+            SaveSystem.LoadedData.selectedTowerSections != null &&
+            SaveSystem.LoadedData.selectedTowerSections.Count == SlotCount)
+        {
+            HashSet<TowerUpgradeID> savedIDs = new();
+            bool validSavedLoadout = true;
+
+            for (int i = 0; i < SlotCount; i++)
+            {
+                TowerUpgradeID id = SaveSystem.LoadedData.selectedTowerSections[i];
+
+                if (!savedIDs.Add(id))
+                {
+                    validSavedLoadout = false;
+                    break;
+                }
+
+                sections[i] = FindByID(id, catalog);
+
+                if (sections[i] == null)
+                {
+                    validSavedLoadout = false;
+                    break;
+                }
+            }
+
+            if (validSavedLoadout)
+            {
+                System.Array.Sort(sections, (a, b) =>
+                    GetPriority(a.towerUpgradeID).CompareTo(
+                        GetPriority(b.towerUpgradeID)
+                    )
+                );
+
+                return true;
+            }
+        }
+
         HashSet<TowerUpgradeID> selectedIDs = new();
 
         for (int i = 0; i < SlotCount; i++)
@@ -107,6 +145,30 @@ public static class TowerSectionLoadout
         );
 
         return true;
+    }
+
+    public static List<TowerUpgradeID> GetActiveOrSavedIDs()
+    {
+        if (SaveSystem.LoadedData != null &&
+            SaveSystem.LoadedData.selectedTowerSections != null &&
+            SaveSystem.LoadedData.selectedTowerSections.Count == SlotCount)
+        {
+            return new List<TowerUpgradeID>(SaveSystem.LoadedData.selectedTowerSections);
+        }
+
+        List<TowerUpgradeID> ids = new List<TowerUpgradeID>(SlotCount);
+
+        for (int i = 0; i < SlotCount; i++)
+        {
+            string key = SlotKeyPrefix + i;
+
+            if (!PlayerPrefs.HasKey(key))
+                return new List<TowerUpgradeID>();
+
+            ids.Add((TowerUpgradeID)PlayerPrefs.GetInt(key));
+        }
+
+        return ids;
     }
 
     private static int GetPriority(TowerUpgradeID id)

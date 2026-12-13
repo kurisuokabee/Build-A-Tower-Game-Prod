@@ -4,11 +4,11 @@ using UnityEngine.EventSystems;
 public class SakeroCombatUpgradeTooltipTrigger : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     private bool isHovered;
+    private SakeroCombatUpgrade cachedUpgrade;
 
-    private void Update()
+    private void OnEnable()
     {
-        if (isHovered)
-            UpdateTooltip();
+        SakeroCombatUpgrade.OnUpgradesChanged += HandleUpgradesChanged;
     }
 
     public void OnPointerEnter(PointerEventData eventData)
@@ -25,26 +25,33 @@ public class SakeroCombatUpgradeTooltipTrigger : MonoBehaviour, IPointerEnterHan
             TooltipManager.Instance.HideTooltip(this);
     }
 
+    private void HandleUpgradesChanged()
+    {
+        if (isHovered)
+            UpdateTooltip();
+    }
+
     private void UpdateTooltip()
     {
-        SakeroCombatUpgrade upgrade = FindAnyObjectByType<SakeroCombatUpgrade>();
+        if (cachedUpgrade == null)
+            cachedUpgrade = FindAnyObjectByType<SakeroCombatUpgrade>();
 
-        if (upgrade == null || TooltipManager.Instance == null)
+        if (cachedUpgrade == null || TooltipManager.Instance == null)
             return;
 
         string description;
 
-        if ((upgrade.UpgradeLevel + 1) % 5 == 0)
+        if ((cachedUpgrade.UpgradeLevel + 1) % 5 == 0)
         {
             description =
-                $"+{upgrade.FifthLevelMultiplier * 100f:F0}% Damage\n" +
-                $"+{upgrade.FifthLevelMultiplier * 100f:F0}% Attack Speed";
+                $"+{cachedUpgrade.FifthLevelMultiplier * 100f:F0}% Damage\n" +
+                $"+{cachedUpgrade.FifthLevelMultiplier * 100f:F0}% Attack Speed";
         }
         else
         {
             description =
-                $"+{upgrade.DamagePerUpgrade:F1} Damage\n" +
-                $"+{upgrade.AttacksPerSecondPerUpgrade:F2} Attacks Speed";
+                $"+{cachedUpgrade.DamagePerUpgrade:F1} Damage\n" +
+                $"+{cachedUpgrade.AttacksPerSecondPerUpgrade:F2} Attack Speed";
         }
 
         TooltipManager.Instance.ShowTooltip(
@@ -56,6 +63,7 @@ public class SakeroCombatUpgradeTooltipTrigger : MonoBehaviour, IPointerEnterHan
 
     private void OnDisable()
     {
+        SakeroCombatUpgrade.OnUpgradesChanged -= HandleUpgradesChanged;
         isHovered = false;
 
         if (TooltipManager.Instance != null)

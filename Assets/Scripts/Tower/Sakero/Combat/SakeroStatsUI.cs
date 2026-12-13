@@ -15,6 +15,10 @@ public class SakeroStatsUI : MonoBehaviour
     private float updateTimer;
     [SerializeField] private float updateInterval = 0.25f;
 
+    private int lastLevel = int.MinValue;
+    private float lastDamage = float.NaN;
+    private float lastAttackSpeed = float.NaN;
+
     private void OnEnable()
     {
         SakeroCombatUpgrade.OnUpgradesChanged += UpdateStats;
@@ -53,16 +57,24 @@ public class SakeroStatsUI : MonoBehaviour
         if (sakeroWand == null || combatUpgrade == null)
             return;
 
-        if (levelText != null)
-            levelText.text = $"LVL: {combatUpgrade.UpgradeLevel}";
-
-        if (damageText != null)
-            damageText.text = $"DMG: {sakeroWand.CurrentDamage:0.##}";
-
-        if (attackSpeedText != null)
+        if (levelText != null && combatUpgrade.UpgradeLevel != lastLevel)
         {
-            attackSpeedText.text =
-            $"ATK SPD: {sakeroWand.CurrentAttacksPerSecond:0.##}";
+            lastLevel = combatUpgrade.UpgradeLevel;
+            levelText.SetText("LVL: {0}", lastLevel);
+        }
+
+        if (damageText != null &&
+            !Mathf.Approximately(sakeroWand.CurrentDamage, lastDamage))
+        {
+            lastDamage = sakeroWand.CurrentDamage;
+            damageText.text = $"DMG: {lastDamage:0.##}";
+        }
+
+        if (attackSpeedText != null &&
+            !Mathf.Approximately(sakeroWand.CurrentAttacksPerSecond, lastAttackSpeed))
+        {
+            lastAttackSpeed = sakeroWand.CurrentAttacksPerSecond;
+            attackSpeedText.text = $"ATK SPD: {lastAttackSpeed:0.##}";
         }
     }
 }

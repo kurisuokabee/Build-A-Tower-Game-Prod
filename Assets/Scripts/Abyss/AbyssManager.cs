@@ -33,6 +33,8 @@ public class AbyssManager : MonoBehaviour
     [Header("Boss Spawn Settings")]
     [SerializeField] private float bossSummonDelay = 5f;
     [SerializeField] private float bossSpawnHeightOffset = 3f;
+    [SerializeField, Min(0f)] private float minBossRespawnDelay = 60f;
+    [SerializeField, Min(0f)] private float maxBossRespawnDelay = 120f;
 
     [Header("Boss Dialogue")]
     [SerializeField] private BossDialogueController bossDialogueController;
@@ -48,11 +50,13 @@ public class AbyssManager : MonoBehaviour
 
     public bool IsBossEventActive { get; private set; }
     public bool IsBossCountdownActive => isBossCountdownActive;
+    public bool IsInitialized => isInitialized;
 
     private bool isBossCountdownActive;
 
     private float bossTimer;
     private float bossTotalTime;
+    private float bossRespawnCooldown;
     private bool isInitialized;
     private GameObject activeBossInstance;
     private int lastCountdownSecond;
@@ -152,9 +156,18 @@ public class AbyssManager : MonoBehaviour
             return;
         }
 
+        if (bossRespawnCooldown > 0f)
+        {
+            bossRespawnCooldown = Mathf.Max(
+                0f,
+                bossRespawnCooldown - Time.deltaTime
+            );
+        }
+
         // Automatically start the boss countdown when the build limit is reached.
         if (!IsBossEventActive &&
             !isBossCountdownActive &&
+            bossRespawnCooldown <= 0f &&
             IsBuildLimitReached &&
             currentAbyssLevel <= 3)
         {
@@ -473,8 +486,8 @@ public class AbyssManager : MonoBehaviour
             buildLimitPopup.ShowPersistentText("Defeat the boss");
         else if (isBossCountdownActive)
             buildLimitPopup.HidePopup();
-        else if (!buildLimitPopup.IsAnimating)
-            buildLimitPopup.HidePopup();
+        else
+            buildLimitPopup.ClearPersistentText();
     }
 
     public void ShowBuildLimitPopup()
@@ -531,10 +544,12 @@ public class AbyssManager : MonoBehaviour
             activeBossInstance = null;
         }
 
+        BossData endedBossData = activeBossData;
         activeBossData = null;
 
         if (success)
         {
+            bossRespawnCooldown = 0f;
             SoundFXManager.Instance?.PlaySound("BossVictory", 0.8f, 0f, 15);
 
             Debug.Log(
@@ -561,17 +576,56 @@ public class AbyssManager : MonoBehaviour
                 RestoreDebris();
                 OnBuildLimitChanged?.Invoke();
             }
+
+            MusicManager.Instance?.ResumeGameplayMusic();
         }
         else
         {
-            Debug.Log("Boss event timed out! Try again.");
+            SoundFXManager.Instance?.PlaySound("BossDespawn", 0.8f, 0f, 15);
+
+            float minDelay = Mathf.Min(minBossRespawnDelay, maxBossRespawnDelay);
+            float maxDelay = Mathf.Max(minBossRespawnDelay, maxBossRespawnDelay);
+            bossRespawnCooldown = UnityEngine.Random.Range(minDelay, maxDelay);
+
+            Debug.Log(
+                $"Boss event timed out! Respawning in {bossRespawnCooldown:F1}s."
+            );
+
+            string timeoutMessage = GetBossTimeoutMessage(endedBossData);
+            if (!string.IsNullOrEmpty(timeoutMessage))
+            {
+                if (TextPopup.Instance != null)
+                    TextPopup.Instance.ShowPopup(timeoutMessage);
+                else if (buildLimitPopup != null)
+                    buildLimitPopup.ShowPopup(timeoutMessage);
+            }
 
             RestoreDebris();
             OnBuildLimitChanged?.Invoke();
+
+            MusicManager.Instance?.ResumeGameplayMusic();
         }
 
         RefreshBossUI();
         OnBossEventEnded?.Invoke(success);
+    }
+
+    private string GetBossTimeoutMessage(BossData data)
+    {
+        if (data != null && !string.IsNullOrWhiteSpace(data.timeoutMessage))
+            return data.timeoutMessage;
+
+        switch (currentAbyssLevel)
+        {
+            case 1:
+                return "You're too slow!";
+            case 2:
+                return "Try to find me again!";
+            case 3:
+                return "HAHAHAHAHAHA!";
+            default:
+                return string.Empty;
+        }
     }
 
     private void RestoreDebris()
@@ -602,14 +656,14 @@ public class AbyssManager : MonoBehaviour
         if (PlayerEconomy.Instance == null || damageAmount <= 0)
             return;
 
-        bool damageBlocks = UnityEngine.Random.value < 0.5f;
+        bool damageMana = UnityEngine.Random.value < 0.5f;
 
         int removeAmount;
 
-        if (damageBlocks)
+        if (damageMana)
         {
-            int currentBlocks = PlayerEconomy.Instance.Mana;
-            removeAmount = Mathf.Min(currentBlocks, damageAmount);
+            int currentMana = PlayerEconomy.Instance.Mana;
+            removeAmount = Mathf.Min(currentMana, damageAmount);
 
             if (removeAmount <= 0)
                 return;
@@ -627,12 +681,14 @@ public class AbyssManager : MonoBehaviour
             PlayerEconomy.Instance.SpendExp(removeAmount);
         }
 
-        string resourceName = damageBlocks ? "Mana" : "EXP";
+        string resourceName = damageMana ? "Mana" : "EXP";
 
-        Vector3 popupPosition = towerBuilding.transform.position;
+        Vector3 popupPosition = towerBuilding != null
+            ? towerBuilding.transform.position
+            : Vector3.zero;
         popupPosition.y += 2.5f;
 
-        SoundFXManager.Instance.PlaySound("SakeroHit", 0.5f, 0.2f, 50);
+        SoundFXManager.Instance?.PlaySound("SakeroHit", 0.5f, 0.2f, 50);
 
         if (RewardPopupManager.Instance != null)
         {

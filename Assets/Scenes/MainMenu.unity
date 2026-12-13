@@ -529,7 +529,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 221aea693f099734fbb50da1614e1c56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TooltipTrigger
-  tooltipTitle: Stone Cannon wand
+  tooltipTitle: Stone Cannon Wand
   tooltipDescription: Fires piercing stones at entities. The section below makes Sakero fire piercing stones at its target.
 --- !u!114 &29064507
 MonoBehaviour:
@@ -819,7 +819,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 221aea693f099734fbb50da1614e1c56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TooltipTrigger
-  tooltipTitle: Electric wand
+  tooltipTitle: Electric Wand
   tooltipDescription: Chains lightning between entities. The section below triggers chain lightning on its target.
 --- !u!114 &42342332
 MonoBehaviour:
@@ -1049,8 +1049,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 85.9
-  m_fontSizeBase: 85.9
+  m_fontSize: 138.9
+  m_fontSizeBase: 138.9
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -1778,8 +1778,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 221aea693f099734fbb50da1614e1c56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TooltipTrigger
-  tooltipTitle: Blackhole wand
-  tooltipDescription: Summons a Blackhole. The section below triggers black hole damage on its target.
+  tooltipTitle: Blackhole Wand
+  tooltipDescription: Summons a blackhole. The section below triggers blackhole damage on its target.
 --- !u!114 &146007966
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2773,7 +2773,7 @@ MonoBehaviour:
   targetButton: {fileID: 1763885038}
   progressText: {fileID: 0}
   lockedTooltipTitle: Locked Section
-  lockedTooltipDescription: Kill 300 enemies with the Arrow or Cannon Section to unlock.
+  lockedTooltipDescription: Kill 175 enemies with the Arrow or Cannon Section to unlock.
   appendProgressToTooltip: 1
 --- !u!1 &267880296
 GameObject:
@@ -3672,7 +3672,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TooltipTrigger
   tooltipTitle: Trident Section
-  tooltipDescription: Two tridents that impale and pin nearby entities while firing piercing water balls that apply Wet to entities, making them vulnerable to Ice and Lightning attacks
+  tooltipDescription: Two tridents that impale and pin nearby entities while firing piercing water balls that apply Wet to entities, making them vulnerable to Ice and Lightning attacks.
 --- !u!114 &317853414
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4577,7 +4577,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WorldTooltipTrigger
   tooltipTitle: This is Sakero.
-  tooltipDescription: He's a wizard and currently falling in an abyss.
+  tooltipDescription: He's a wizard currently falling through an abyss.
   showDelay: 0.5
 --- !u!1 &359754366
 GameObject:
@@ -5478,7 +5478,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 221aea693f099734fbb50da1614e1c56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TooltipTrigger
-  tooltipTitle: Ice wand
+  tooltipTitle: Ice Wand
   tooltipDescription: Slows entities. The section below also slows its targets.
 --- !u!114 &426475103
 MonoBehaviour:
@@ -5606,7 +5606,7 @@ MonoBehaviour:
   targetButton: {fileID: 697492062}
   progressText: {fileID: 0}
   lockedTooltipTitle: Locked Section
-  lockedTooltipDescription: Kill 500 enemies with the Trident, Knight, or Whirlwind Section to unlock.
+  lockedTooltipDescription: Kill 250 enemies with the Trident, Knights, or Whirlwind Section to unlock.
   appendProgressToTooltip: 1
 --- !u!1 &437578524
 GameObject:
@@ -5748,7 +5748,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 221aea693f099734fbb50da1614e1c56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TooltipTrigger
-  tooltipTitle: Electric wand
+  tooltipTitle: Electric Wand
   tooltipDescription: Chains lightning between entities. The section below triggers chain lightning on its target.
 --- !u!222 &437578530
 CanvasRenderer:
@@ -6019,7 +6019,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 221aea693f099734fbb50da1614e1c56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TooltipTrigger
-  tooltipTitle: Electric wand
+  tooltipTitle: Electric Wand
   tooltipDescription: Chains lightning between entities. The section below triggers chain lightning on its target.
 --- !u!114 &461266899
 MonoBehaviour:
@@ -6227,7 +6227,7 @@ GameObject:
   - component: {fileID: 474499961}
   - component: {fileID: 474499960}
   m_Layer: 5
-  m_Name: Prestige
+  m_Name: Attunement
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6272,7 +6272,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Prestige
+  m_text: Attunement
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dc36b3fdc14f47ebb36fd484a67e268a, type: 2}
   m_sharedMaterial: {fileID: 2140032, guid: dc36b3fdc14f47ebb36fd484a67e268a, type: 2}
@@ -6887,7 +6887,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &526235901
 RectTransform:
   m_ObjectHideFlags: 0
@@ -7894,12 +7894,12 @@ GameObject:
   - component: {fileID: 597898840}
   - component: {fileID: 597898843}
   m_Layer: 5
-  m_Name: Prestige Panel
+  m_Name: Attunement Panel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &597898839
 RectTransform:
   m_ObjectHideFlags: 0
@@ -8006,6 +8006,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PrestigeUI
   manaText: {fileID: 1494871020}
   expText: {fileID: 1638446257}
+  lockedPanel: {fileID: 1804501633}
   sectionCatalog:
   - {fileID: 11400000, guid: cd4a6017b6d1d894eb068567cf282e2d, type: 2}
   - {fileID: 11400000, guid: b13d60dccdfc7554ea51b9da08467376, type: 2}
@@ -8124,7 +8125,7 @@ MonoBehaviour:
     lockOverlay: {fileID: 0}
   nextButton: {fileID: 1016406667}
   selectionCountText: {fileID: 0}
-  unlockAllSectionsForTesting: 1
+  unlockAllSectionsForTesting: 0
 --- !u!4 &611060313
 Transform:
   m_ObjectHideFlags: 0
@@ -9241,7 +9242,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 221aea693f099734fbb50da1614e1c56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TooltipTrigger
-  tooltipTitle: Ice wand
+  tooltipTitle: Ice Wand
   tooltipDescription: Slows entities. The section below also slows its targets.
 --- !u!114 &744154915
 MonoBehaviour:
@@ -10037,8 +10038,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 221aea693f099734fbb50da1614e1c56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TooltipTrigger
-  tooltipTitle: Meteor wand
-  tooltipDescription: Summons exploding meteors from the sky. The section below calls down meteors on its targets.
+  tooltipTitle: Meteor Wand
+  tooltipDescription: Automatically summons exploding meteors on nearby entities and calls an extra meteor onto hovered entities. The section below calls down meteors on its targets.
 --- !u!114 &848251148
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11641,7 +11642,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1961364301}
         m_TargetAssemblyTypeName: MainMenuManager, Assembly-CSharp
-        m_MethodName: ShowPrestigeSelection
+        m_MethodName: ShowAttunementSelection
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -13887,7 +13888,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 221aea693f099734fbb50da1614e1c56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TooltipTrigger
-  tooltipTitle: Stone Cannon wand
+  tooltipTitle: Stone Cannon Wand
   tooltipDescription: Fires piercing stones at entities. The section below makes Sakero fire piercing stones at its target.
 --- !u!222 &1229030253
 CanvasRenderer:
@@ -16351,8 +16352,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 221aea693f099734fbb50da1614e1c56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TooltipTrigger
-  tooltipTitle: Thundercloud wand
-  tooltipDescription: Summons a Thundercloud that strikes entities with chain lightning. The section below triggers chain lightning on its target.
+  tooltipTitle: Thundercloud Wand
+  tooltipDescription: Summons a repositionable Thundercloud (click to move) that strikes entities with chain lightning. The section below triggers chain lightning on its target.
 --- !u!114 &1422598432
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17915,6 +17916,7 @@ MonoBehaviour:
   canvas: {fileID: 338754701}
   maxWidth: 400
   offset: {x: 0, y: 25}
+  showDelay: 0.08
 --- !u!4 &1546563517
 Transform:
   m_ObjectHideFlags: 0
@@ -18066,7 +18068,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 221aea693f099734fbb50da1614e1c56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TooltipTrigger
-  tooltipTitle: Vortex wand
+  tooltipTitle: Vortex Wand
   tooltipDescription: Pulls nearby entities inward. The section below creates impact vortices.
 --- !u!114 &1559848248
 MonoBehaviour:
@@ -18589,7 +18591,7 @@ MonoBehaviour:
     lockOverlay: {fileID: 0}
   startGameButton: {fileID: 268299659}
   gameplaySceneName: TowerBuilding
-  unlockAllWandsForTesting: 1
+  unlockAllWandsForTesting: 0
 --- !u!4 &1621691015
 Transform:
   m_ObjectHideFlags: 0
@@ -19603,7 +19605,7 @@ MonoBehaviour:
   targetButton: {fileID: 1422598432}
   progressText: {fileID: 0}
   lockedTooltipTitle: Locked Wand
-  lockedTooltipDescription: Collect 20,000 EXP while using the Electric Wand to unlock.
+  lockedTooltipDescription: Collect 40,000 EXP while using the Electric Wand to unlock.
   appendProgressToTooltip: 1
 --- !u!1 &1682062980
 GameObject:
@@ -19956,7 +19958,7 @@ MonoBehaviour:
   targetButton: {fileID: 146007966}
   progressText: {fileID: 0}
   lockedTooltipTitle: Locked Wand
-  lockedTooltipDescription: Kill 250 enemies while using the Vortex Wand to unlock.
+  lockedTooltipDescription: Kill 200 enemies while using the Vortex Wand to unlock.
   appendProgressToTooltip: 1
 --- !u!1 &1733460056
 GameObject:
@@ -20869,7 +20871,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1804501634
 RectTransform:
   m_ObjectHideFlags: 0
@@ -20887,8 +20889,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 609.6206, y: -527}
-  m_SizeDelta: {x: 1075, y: 373.5}
+  m_AnchoredPosition: {x: 609.6206, y: -383.0315}
+  m_SizeDelta: {x: 1075, y: 661.437}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1804501635
 MonoBehaviour:
@@ -20955,7 +20957,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TooltipTrigger
   tooltipTitle: Locked
-  tooltipDescription: 'Defeat Kha''ulomir to Unlock Prestige. '
+  tooltipDescription: Defeat Kha'ulomir to unlock Attunement.
 --- !u!1 &1838211929
 GameObject:
   m_ObjectHideFlags: 0
@@ -21181,7 +21183,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 221aea693f099734fbb50da1614e1c56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TooltipTrigger
-  tooltipTitle: Ice wand
+  tooltipTitle: Ice Wand
   tooltipDescription: Slows entities. The section below also slows its targets.
 --- !u!114 &1850736974
 MonoBehaviour:
@@ -22059,7 +22061,7 @@ MonoBehaviour:
   targetButton: {fileID: 2129294436}
   progressText: {fileID: 0}
   lockedTooltipTitle: Locked Wand
-  lockedTooltipDescription: Collect 10,000 Mana while using the Ice Wand to unlock.
+  lockedTooltipDescription: Collect 25,000 Mana while using the Ice Wand to unlock.
   appendProgressToTooltip: 1
 --- !u!1 &1941059149
 GameObject:
@@ -22570,11 +22572,18 @@ MonoBehaviour:
   emotionSelectionPanel: {fileID: 526235900}
   wandSelectionPanel: {fileID: 1269330437}
   towerSectionSelectionPanel: {fileID: 1327668443}
-  prestigeSelectionPanel: {fileID: 597898838}
+  attunementSelectionPanel: {fileID: 597898838}
   continueButton: {fileID: 811955501}
   gameplaySceneName: TowerBuilding
   emotionSelectionManager: {fileID: 1948521588}
   towerSelectionManager: {fileID: 611060312}
+  menuSakero: {fileID: 357510722}
+  uiRootToHide: {fileID: 338754698}
+  mainCamera: {fileID: 1319487972}
+  moveToCenterDuration: 2
+  centerHoldDuration: 3
+  fallBelowDuration: 0.5
+  belowCameraOffset: 2
 --- !u!4 &1961364302
 Transform:
   m_ObjectHideFlags: 0
@@ -23511,7 +23520,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 221aea693f099734fbb50da1614e1c56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TooltipTrigger
-  tooltipTitle: Stone Cannon wand
+  tooltipTitle: Stone Cannon Wand
   tooltipDescription: Fires piercing stones at entities. The section below makes Sakero fire piercing stones at its target.
 --- !u!114 &2028628644
 MonoBehaviour:
@@ -26802,7 +26811,7 @@ MonoBehaviour:
   targetButton: {fileID: 848251148}
   progressText: {fileID: 0}
   lockedTooltipTitle: Locked Wand
-  lockedTooltipDescription: Collect 250 Gems while using the Stone Cannon Wand to unlock.
+  lockedTooltipDescription: Collect 125 Gems while using the Stone Cannon Wand to unlock.
   appendProgressToTooltip: 1
 --- !u!1 &2064503166
 GameObject:
@@ -26898,7 +26907,7 @@ MonoBehaviour:
   targetButton: {fileID: 1479594689}
   progressText: {fileID: 0}
   lockedTooltipTitle: Locked Section
-  lockedTooltipDescription: Kill 150 enemies with the Flail Section to unlock.
+  lockedTooltipDescription: Kill 75 enemies with the Flail Section to unlock.
   appendProgressToTooltip: 1
 --- !u!1 &2070063734
 GameObject:
@@ -28145,8 +28154,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 221aea693f099734fbb50da1614e1c56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TooltipTrigger
-  tooltipTitle: Blizzard wand
-  tooltipDescription: Summons a Blizzard that slows entities. The section below has a chance to freeze its targets.
+  tooltipTitle: Blizzard Wand
+  tooltipDescription: Summons a Blizzard above Sakero and a mini blizzard at your cursor that slow and damage entities. The section below has a chance to freeze its targets.
 --- !u!114 &2129294436
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -28240,7 +28249,7 @@ GameObject:
   - component: {fileID: 2131924266}
   - component: {fileID: 2131924265}
   m_Layer: 0
-  m_Name: Prestige Manager
+  m_Name: Attunement Manager
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28280,24 +28289,24 @@ MonoBehaviour:
     baseManaCost: 250
     manaCostMultiplier: 1.6
   - sectionId: 4
-    baseExpCost: 250
+    baseExpCost: 750
     expCostMultiplier: 1.4
-    baseManaCost: 250
+    baseManaCost: 750
     manaCostMultiplier: 1.6
   - sectionId: 5
-    baseExpCost: 250
+    baseExpCost: 1000
     expCostMultiplier: 1.4
-    baseManaCost: 250
+    baseManaCost: 1000
     manaCostMultiplier: 1.6
   - sectionId: 6
-    baseExpCost: 250
+    baseExpCost: 1250
     expCostMultiplier: 1.4
-    baseManaCost: 250
+    baseManaCost: 1250
     manaCostMultiplier: 1.6
   - sectionId: 7
-    baseExpCost: 250
+    baseExpCost: 500
     expCostMultiplier: 1.4
-    baseManaCost: 250
+    baseManaCost: 500
     manaCostMultiplier: 1.6
 --- !u!4 &2131924266
 Transform:
@@ -28499,22 +28508,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 4397341378594952804, guid: 3e15a6745690e22429e78084f03b3e52, type: 3}
-      propertyPath: gameplayTracks.Array.size
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4397341378594952804, guid: 3e15a6745690e22429e78084f03b3e52, type: 3}
-      propertyPath: 'gameplayTracks.Array.data[0]'
-      value: 
-      objectReference: {fileID: 8300000, guid: e41a2a98e47f7864ab9f41e4b996095b, type: 3}
-    - target: {fileID: 4397341378594952804, guid: 3e15a6745690e22429e78084f03b3e52, type: 3}
-      propertyPath: 'gameplayTracks.Array.data[1]'
-      value: 
-      objectReference: {fileID: 8300000, guid: 4391aa6072c1c3b4fa173dea2f00f670, type: 3}
-    - target: {fileID: 4397341378594952804, guid: 3e15a6745690e22429e78084f03b3e52, type: 3}
-      propertyPath: 'gameplayTracks.Array.data[2]'
-      value: 
-      objectReference: {fileID: 8300000, guid: b7dba52b92903bb4a802d784140456f1, type: 3}
     - target: {fileID: 5922046221584060451, guid: 3e15a6745690e22429e78084f03b3e52, type: 3}
       propertyPath: m_Name
       value: Music Manager
@@ -28538,6 +28531,7 @@ SceneRoots:
   - {fileID: 1621691015}
   - {fileID: 611060313}
   - {fileID: 1948521589}
+  - {fileID: 2131924266}
   - {fileID: 357510721}
   - {fileID: 1546563517}
   - {fileID: 1173936859}
@@ -28545,5 +28539,4 @@ SceneRoots:
   - {fileID: 1632126683}
   - {fileID: 1533117566}
   - {fileID: 82002157}
-  - {fileID: 2131924266}
   - {fileID: 519910179}

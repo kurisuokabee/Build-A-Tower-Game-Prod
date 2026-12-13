@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2377247736a80745a15c78a9f6824ac, type: 3}
+  m_Name: ArrowSection
+  m_EditorClassIdentifier: 
+  sectionName: Arrow
+  sectionDescription: Shoots arrows at entities from a distance.
+  icon: {fileID: 21300000, guid: 954e330ea94abc8459c02340688f55be, type: 3}
+  cost: 75
+  buildCostIncreasePerSection: 50
+  towerUpgradeID: 0
+  normalSprite: {fileID: 21300000, guid: 954e330ea94abc8459c02340688f55be, type: 3}
+  upgradedSprite: {fileID: 21300000, guid: b279f66f982e6db40bc24ea2934edca0, type: 3}
+  fullyUpgradedSprite: {fileID: 21300000, guid: 9e9b29f0fce65bc4588fa867b10861c7, type: 3}
+  upgradeIndicatorSprite: {fileID: 21300000, guid: 11be0b42ca056f8478083058e0b883fc, type: 3}
+  attackRange: 25
+  attacksPerSecond: 0.2
+  damage: 10
+  damageIncreasePerLevel: 5
+  attackSpeedIncreasePerLevel: 0.05
+  fifthLevelMultiplier: 0.3
+  upgrades:
+  - choice: 1
+    upgradeName: Piercing\nArrow
+    description: Arrows pierce through all entities.
+    upgradePointCost: 1
+    upgradedSprite: {fileID: 0}
+  - choice: 3
+    upgradeName: Returning\nArrow
+    description: Arrows return to the tower after 1s, dealing 50% damage on the way back.
+    upgradePointCost: 3
+    upgradedSprite: {fileID: 0}
+  - choice: 4
+    upgradeName: Follow\nArrow
+    description: Arrows target the entity under the cursor.
+    upgradePointCost: 5
+    upgradedSprite: {fileID: 0}
+  - choice: 2
+    upgradeName: Multi-Shot\nArrow
+    description: Shoots 2 additional arrows (3 total), each dealing 65% damage.
+    upgradePointCost: 3
+    upgradedSprite: {fileID: 0}
+  - choice: 5
+    upgradeName: Homing\nArrow
+    description: Arrows home in on entities after 0.25s (3 arrows, 65% damage each).
+    upgradePointCost: 4
+    upgradedSprite: {fileID: 0}
+  - choice: 6
+    upgradeName: Barrage\nArrow
+    description: Fires 5 arrows sequentially every 0.15s, each dealing 48.75% damage.
+    upgradePointCost: 4
+    upgradedSprite: {fileID: 0}
+  attackBehaviourPrefab: {fileID: 8369063765919315428, guid: 7050311ee261ec0459ec7e8a87795a34, type: 3}

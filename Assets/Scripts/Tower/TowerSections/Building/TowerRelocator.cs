@@ -28,7 +28,7 @@ public class TowerSectionRelocator : MonoBehaviour
     [SerializeField, Min(1)] private int bracketHookPixels = 3;
     [SerializeField, Min(1)] private int insertionArrowPixels = 2;
     [SerializeField] private float bracketHorizontalPadding = 0.14f;
-    [SerializeField] private int bracketSortingOrder = 20;
+    [SerializeField] private int bracketSortingOrder = 95;
     [SerializeField] private Material bracketMaterialOverride;
     [SerializeField] private bool showBracketsOnlyInRelocationMode = false;
 
@@ -49,6 +49,7 @@ public class TowerSectionRelocator : MonoBehaviour
     private bool hasActivePreview;
 
     private Material fallbackBracketMaterial;
+    private TowerRelocationMode subscribedRelocationMode;
 
     private void Awake()
     {
@@ -63,10 +64,23 @@ public class TowerSectionRelocator : MonoBehaviour
         if (tower != null)
             tower.OnTowerSectionsChanged += RefreshMergeVisuals;
 
-        if (TowerRelocationMode.Instance != null)
-            TowerRelocationMode.Instance.OnModeChanged += HandleModeChanged;
+        TrySubscribeRelocationMode();
 
         RefreshMergeVisuals();
+    }
+
+    private void Start()
+    {
+        TrySubscribeRelocationMode();
+    }
+
+    private void TrySubscribeRelocationMode()
+    {
+        if (subscribedRelocationMode != null || TowerRelocationMode.Instance == null)
+            return;
+
+        subscribedRelocationMode = TowerRelocationMode.Instance;
+        subscribedRelocationMode.OnModeChanged += HandleModeChanged;
     }
 
     private void OnDisable()
@@ -74,8 +88,11 @@ public class TowerSectionRelocator : MonoBehaviour
         if (tower != null)
             tower.OnTowerSectionsChanged -= RefreshMergeVisuals;
 
-        if (TowerRelocationMode.Instance != null)
-            TowerRelocationMode.Instance.OnModeChanged -= HandleModeChanged;
+        if (subscribedRelocationMode != null)
+        {
+            subscribedRelocationMode.OnModeChanged -= HandleModeChanged;
+            subscribedRelocationMode = null;
+        }
 
         CancelAll();
         HideAllBrackets();

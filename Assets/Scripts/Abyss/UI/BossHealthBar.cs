@@ -77,7 +77,9 @@ public class BossHealthBar : MonoBehaviour
 
             if (showShield != wasShieldVisible)
             {
-                SoundFXManager.Instance?.PlaySound("BossShield", 0.5f, 0.2f, 20);
+                if (showShield)
+                    SoundFXManager.Instance?.PlaySound("BossShield", 0.5f, 0.2f, 20);
+
                 wasShieldVisible = showShield;
             }
 

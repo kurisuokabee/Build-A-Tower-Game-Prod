@@ -17,7 +17,13 @@ public class DebrisMovement : MonoBehaviour
     private AttackableHealth attackableHealth;
     private AttackableSlow attackableSlow;
     private AttackablePinned attackablePinned;
+    private UpdraftLaunch updraftLaunch;
     private float rotationSpeed;
+
+    public void SetUpdraftLaunch(UpdraftLaunch launch)
+    {
+        updraftLaunch = launch;
+    }
 
     private void Awake()
     {
@@ -51,6 +57,9 @@ public class DebrisMovement : MonoBehaviour
 
     private void Update()
     {
+        if (updraftLaunch != null && updraftLaunch.IsLaunching)
+            return;
+
         if (attackablePinned != null && attackablePinned.IsPinned)
             return;
 

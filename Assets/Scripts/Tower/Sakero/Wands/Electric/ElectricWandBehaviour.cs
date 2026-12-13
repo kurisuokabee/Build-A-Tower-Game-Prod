@@ -39,12 +39,14 @@ public class ElectricWandBehaviour : WandAttackBehaviour
         mainCamera = Camera.main;
     }
 
+    private readonly List<AttackableHealth> hitTargetsBuffer = new();
+
     public override void Attack(AttackableHealth target)
     {
         if (!IsValidTarget(target) || lightningPrefab == null)
             return;
 
-        List<AttackableHealth> hitTargets = new();
+        hitTargetsBuffer.Clear();
 
         AttackableHealth currentTarget = target;
 
@@ -55,7 +57,7 @@ public class ElectricWandBehaviour : WandAttackBehaviour
             if (!IsValidTarget(currentTarget))
                 break;
 
-            hitTargets.Add(currentTarget);
+            hitTargetsBuffer.Add(currentTarget);
 
             Vector3 targetPosition = currentTarget.transform.position;
 
@@ -67,7 +69,7 @@ public class ElectricWandBehaviour : WandAttackBehaviour
 
             currentTarget = FindNearestTarget(
                 targetPosition,
-                hitTargets
+                hitTargetsBuffer
             );
 
             if (currentTarget == null)
@@ -88,7 +90,7 @@ public class ElectricWandBehaviour : WandAttackBehaviour
             target.ApplyStun(stunDuration);
         }
 
-        SoundFXManager.Instance.PlaySound(
+        SoundFXManager.Instance?.PlaySound(
             "Electric", 0.5f, 0.2f, 200
         );
 
@@ -225,7 +227,7 @@ public class ElectricWandBehaviour : WandAttackBehaviour
         if (!IsValidTarget(target))
             return;
 
-        List<AttackableHealth> hitTargets = new();
+        hitTargetsBuffer.Clear();
 
         AttackableHealth currentTarget = target;
         Vector3 previousPosition = target.transform.position;
@@ -235,7 +237,7 @@ public class ElectricWandBehaviour : WandAttackBehaviour
             if (!IsValidTarget(currentTarget))
                 break;
 
-            hitTargets.Add(currentTarget);
+            hitTargetsBuffer.Add(currentTarget);
 
             Vector3 targetPosition = currentTarget.transform.position;
 
@@ -260,7 +262,7 @@ public class ElectricWandBehaviour : WandAttackBehaviour
 
             currentTarget = FindNearestTarget(
                 previousPosition,
-                hitTargets
+                hitTargetsBuffer
             );
 
             if (currentTarget == null)

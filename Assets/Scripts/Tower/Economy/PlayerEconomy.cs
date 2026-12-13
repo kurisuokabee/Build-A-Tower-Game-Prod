@@ -18,12 +18,25 @@ public class PlayerEconomy : MonoBehaviour
     public int Exp { get; private set; }
     public int Level { get; private set; } = 1;
 
+    public int AttunementBonusLevel =>
+        AttunementManager.Instance != null
+            ? AttunementManager.Instance.AttunementLevel
+            : 0;
+
+    public int AbyssBonusLevel =>
+        AbyssManager.Instance != null
+            ? Mathf.Max(0, AbyssManager.Instance.GetCurrentAbyssLevel() - 1)
+            : 0;
+
+    public int EffectiveLevel => Level + AttunementBonusLevel + AbyssBonusLevel;
+
     public int CurrentLevelExp { get; private set; }
     public int ExpToNextLevel { get; private set; }
 
     public int UpgradePoints { get; private set; }
 
     public event Action OnResourcesChanged;
+    public static event Action OnResourceGained;
 
     private void Awake()
     {
@@ -45,6 +58,32 @@ public class PlayerEconomy : MonoBehaviour
         {
             ApplySaveData(SaveSystem.LoadedData.economy);
         }
+#if UNITY_EDITOR
+        else if (EditorGameState.HasTestingBonusResources)
+        {
+            Mana = EditorGameState.TestingMana;
+            Exp = EditorGameState.TestingExp;
+            UpgradePoints = EditorGameState.TestingGems;
+            CurrentLevelExp = 0;
+        }
+#endif
+    }
+
+    private void Start()
+    {
+        if (AbyssManager.Instance != null)
+            AbyssManager.Instance.OnAbyssLevelChanged += HandleAbyssLevelChanged;
+    }
+
+    private void OnDestroy()
+    {
+        if (AbyssManager.Instance != null)
+            AbyssManager.Instance.OnAbyssLevelChanged -= HandleAbyssLevelChanged;
+    }
+
+    private void HandleAbyssLevelChanged(int newAbyssLevel)
+    {
+        OnResourcesChanged?.Invoke();
     }
 
     public EconomySaveData CreateSaveData()
@@ -82,6 +121,7 @@ public class PlayerEconomy : MonoBehaviour
         Mana += amount;
         WandUnlockManager.RecordManaCollected(amount);
         OnResourcesChanged?.Invoke();
+        OnResourceGained?.Invoke();
     }
 
     public void AddExp(int amount)
@@ -99,23 +139,24 @@ public class PlayerEconomy : MonoBehaviour
 
             UpdateExpRequirement();
 
-            ParticleEffectPlayer.Instance.PlayEffect(5f, Color.limeGreen);
-            SoundFXManager.Instance.PlaySound("LevelUp", 0.5f, 0, 40);
+            ParticleEffectPlayer.Instance?.PlayEffect(5f, Color.limeGreen);
+            SoundFXManager.Instance?.PlaySound("LevelUp", 0.5f, 0, 40);
             TextPopup.Instance?.ShowPopup("Sakero Leveled Up!");
             Debug.Log($"Level Up! Level {Level}");
         }
 
         OnResourcesChanged?.Invoke();
+        OnResourceGained?.Invoke();
     }
 
     private void UpdateExpRequirement()
     {
-        ExpToNextLevel = Mathf.Max(
-            1,
-            Mathf.RoundToInt(
-                baseExpRequired * Mathf.Pow(expGrowth, Level - 1)
-            )
-        );
+        double rawRequired = baseExpRequired * Math.Pow(expGrowth, Level - 1);
+
+        if (double.IsNaN(rawRequired) || double.IsInfinity(rawRequired) || rawRequired >= int.MaxValue)
+            ExpToNextLevel = int.MaxValue;
+        else
+            ExpToNextLevel = Mathf.Max(1, (int)Math.Round(rawRequired));
     }
 
     public bool SpendMana(int amount)
@@ -146,8 +187,9 @@ public class PlayerEconomy : MonoBehaviour
 
         UpgradePoints += amount;
         WandUnlockManager.RecordGemsCollected(amount);
-        SoundFXManager.Instance.PlaySound("Gem", 0.8f, 0.2f, 40);
+        SoundFXManager.Instance?.PlaySound("Gem", 0.8f, 0.2f, 40);
         OnResourcesChanged?.Invoke();
+        OnResourceGained?.Invoke();
     }
 
     public bool SpendUpgradePoints(int amount)
@@ -156,7 +198,7 @@ public class PlayerEconomy : MonoBehaviour
             return false;
 
         UpgradePoints -= amount;
-        SoundFXManager.Instance.PlaySound("Upgrade", 0.25f, 0.3f, 40);
+        SoundFXManager.Instance?.PlaySound("Upgrade", 0.25f, 0.3f, 40);
         OnResourcesChanged?.Invoke();
 
         return true;

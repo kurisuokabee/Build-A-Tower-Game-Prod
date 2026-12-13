@@ -11,6 +11,7 @@ public class BlackholeEffect : MonoBehaviour
 
         public bool enemyWasEnabled;
         public bool debrisWasEnabled;
+        public int spawnGeneration;
     }
 
     [Header("Blackhole Settings")]
@@ -39,6 +40,7 @@ public class BlackholeEffect : MonoBehaviour
     [Header("Ring Visuals")]
     [SerializeField] private PixelRing radiusRing;
     [SerializeField] private PixelRing eventHorizonRing;
+    [SerializeField] private ParticleSystem blackholeParticles;
 
     [Header("Serenity")]
     [SerializeField, Min(1f)]
@@ -61,13 +63,14 @@ public class BlackholeEffect : MonoBehaviour
     private readonly List<AttackableHealth> targetsInRadius = new();
 
     private readonly HashSet<AttackableHealth> inRadiusSet = new();
-    private readonly HashSet<AttackableHealth> processedTargets = new();
+    private readonly Dictionary<AttackableHealth, int> processedTargetGenerations = new();
 
     private readonly Dictionary<AttackableHealth, MovementState>
         disabledMovement = new();
 
     private void OnEnable()
     {
+        serenityActive = false;
         damage = 0f;
         damageInterval = 1f;
         damageTimer = 0f;
@@ -82,7 +85,11 @@ public class BlackholeEffect : MonoBehaviour
         scanBuffer.Clear();
         targetsInRadius.Clear();
         inRadiusSet.Clear();
-        processedTargets.Clear();
+        processedTargetGenerations.Clear();
+        if (blackholeParticles == null)
+            blackholeParticles = GetComponentInChildren<ParticleSystem>(true);
+
+        UpdateParticleVisuals();
     }
 
     public void SetSerenityActive(bool active)
@@ -101,6 +108,8 @@ public class BlackholeEffect : MonoBehaviour
 
         if (radiusRing != null)
             radiusRing.SetRadius(activeRadius);
+
+        UpdateParticleVisuals();
     }
 
     public void Initialize(
@@ -130,6 +139,23 @@ public class BlackholeEffect : MonoBehaviour
             eventHorizonRing.SetVisible(eventHorizonEnabled);
             eventHorizonRing.SetRadius(eventHorizonRadius);
         }
+
+        UpdateParticleVisuals();
+    }
+
+    private void UpdateParticleVisuals()
+    {
+        if (blackholeParticles == null)
+            return;
+
+        float particleRadius = Mathf.Max(0.1f, activeRadius * 0.95f);
+
+        var shape = blackholeParticles.shape;
+        shape.radius = particleRadius;
+
+        var main = blackholeParticles.main;
+        float inwardSpeed = Mathf.Max(0.5f, Mathf.Abs(main.startSpeed.constant));
+        main.startLifetime = Mathf.Max(0.25f, particleRadius / inwardSpeed);
     }
 
     private void Update()
@@ -215,7 +241,7 @@ public class BlackholeEffect : MonoBehaviour
             targetsInRadius.Add(target);
 
             // Bosses should not have their movement disabled.
-            if (target.GetComponentInParent<BossController>() == null)
+            if (!target.IsBoss)
                 DisableEntityMovement(target);
         }
     }
@@ -248,7 +274,7 @@ public class BlackholeEffect : MonoBehaviour
             }
 
             // Bosses take damage but are never pulled or instantly destroyed.
-            if (target.GetComponentInParent<BossController>() != null)
+            if (target.IsBoss)
                 continue;
 
             Vector2 targetPosition = target.transform.position;
@@ -266,7 +292,15 @@ public class BlackholeEffect : MonoBehaviour
             if (previousDistanceSquared <= centerDistanceSquared)
             {
                 if (singularityEnabled)
+                {
                     target.TakeDamage(float.MaxValue);
+
+                    if (!IsValidTarget(target))
+                    {
+                        RestoreEntityMovement(target);
+                        targetsInRadius.RemoveAt(i);
+                    }
+                }
 
                 continue;
             }
@@ -310,11 +344,11 @@ public class BlackholeEffect : MonoBehaviour
         float currentDistanceSquared)
     {
         // Bosses cannot be duplicated.
-        if (target == null ||
-            target.GetComponentInParent<BossController>() != null)
+        if (target == null || target.IsBoss)
             return;
 
-        if (processedTargets.Contains(target))
+        if (processedTargetGenerations.TryGetValue(target, out int processedGen) &&
+            processedGen == target.SpawnGeneration)
             return;
 
         float eventHorizonRadiusSquared =
@@ -324,7 +358,7 @@ public class BlackholeEffect : MonoBehaviour
             currentDistanceSquared > eventHorizonRadiusSquared)
             return;
 
-        processedTargets.Add(target);
+        processedTargetGenerations[target] = target.SpawnGeneration;
 
         if (Random.value > duplicationChance)
             return;
@@ -387,7 +421,9 @@ public class BlackholeEffect : MonoBehaviour
         setup.Initialize(
             data,
             sourceSetup.TargetSection,
-            sourceSetup.IsHordeEnemy
+            sourceSetup.IsHordeEnemy,
+            1f,
+            sourceSetup.BaseDamageMultiplier
         );
 
         health.InitializeHealth(source.MaxHealth);
@@ -454,7 +490,7 @@ public class BlackholeEffect : MonoBehaviour
 
     private void DamageTargets()
     {
-        bool damagedAny = false;
+        
 
         for (int i = targetsInRadius.Count - 1; i >= 0; i--)
         {
@@ -464,11 +500,16 @@ public class BlackholeEffect : MonoBehaviour
                 continue;
 
             target.TakeDamage(damage);
-            damagedAny = true;
+           
+
+            if (!IsValidTarget(target))
+            {
+                RestoreEntityMovement(target);
+                targetsInRadius.RemoveAt(i);
+            }
         }
 
-        if (damagedAny)
-            SoundFXManager.Instance?.PlaySound("BlackholeEffect", 0.25f, 0.4f, 195);
+
     }
 
     private bool IsValidTarget(AttackableHealth target)
@@ -481,13 +522,22 @@ public class BlackholeEffect : MonoBehaviour
 
     private void DisableEntityMovement(AttackableHealth target)
     {
-        if (disabledMovement.ContainsKey(target))
-            return;
+        if (disabledMovement.TryGetValue(target, out MovementState existingState))
+        {
+            if (existingState.spawnGeneration == target.SpawnGeneration)
+                return;
+
+            disabledMovement.Remove(target);
+        }
+
+        if (target.TryGetComponent(out UpdraftLaunch updraftLaunch))
+            updraftLaunch.CancelForExternalControl();
 
         MovementState state = new MovementState
         {
             enemyMovement = target.GetComponent<EnemyMovement>(),
-            debrisMovement = target.GetComponent<DebrisMovement>()
+            debrisMovement = target.GetComponent<DebrisMovement>(),
+            spawnGeneration = target.SpawnGeneration
         };
 
         if (state.enemyMovement != null)
@@ -503,6 +553,8 @@ public class BlackholeEffect : MonoBehaviour
         }
 
         disabledMovement.Add(target, state);
+
+        SoundFXManager.Instance?.PlaySound("BlackholePull", 0.3f, 0.15f, 190);
     }
 
     private void RestoreEntityMovement(AttackableHealth target)
@@ -510,14 +562,23 @@ public class BlackholeEffect : MonoBehaviour
         if (target == null)
             return;
 
+        if (processedTargetGenerations.TryGetValue(target, out int processedGen) &&
+            processedGen != target.SpawnGeneration)
+        {
+            processedTargetGenerations.Remove(target);
+        }
+
         if (!disabledMovement.TryGetValue(target, out MovementState state))
             return;
 
-        if (state.enemyMovement != null)
-            state.enemyMovement.enabled = state.enemyWasEnabled;
+        if (target.SpawnGeneration == state.spawnGeneration)
+        {
+            if (state.enemyMovement != null)
+                state.enemyMovement.enabled = state.enemyWasEnabled;
 
-        if (state.debrisMovement != null)
-            state.debrisMovement.enabled = state.debrisWasEnabled;
+            if (state.debrisMovement != null)
+                state.debrisMovement.enabled = state.debrisWasEnabled;
+        }
 
         disabledMovement.Remove(target);
     }
@@ -526,7 +587,11 @@ public class BlackholeEffect : MonoBehaviour
     {
         foreach (var entry in disabledMovement)
         {
+            AttackableHealth target = entry.Key;
             MovementState state = entry.Value;
+
+            if (target == null || target.SpawnGeneration != state.spawnGeneration)
+                continue;
 
             if (state.enemyMovement != null)
                 state.enemyMovement.enabled = state.enemyWasEnabled;

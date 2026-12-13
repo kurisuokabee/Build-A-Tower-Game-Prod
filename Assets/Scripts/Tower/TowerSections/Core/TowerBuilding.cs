@@ -1,10 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class TowerBuilding : MonoBehaviour
 {
     [System.Serializable]
-    public class PrestigeSectionData
+    public class AttunementSectionData
     {
         public TowerSectionData data;
     }
@@ -18,11 +19,9 @@ public class TowerBuilding : MonoBehaviour
     public TowerSection StartingBase => startingBase;
     public TowerSection SectionPrefab => sectionPrefab;
 
-    [Header("Build Cost Scaling")]
-    [SerializeField] private int buildCostIncreasePerSection = 25;
-
-    [Header("Prestige Starting Sections")]
-    [SerializeField] private List<PrestigeSectionData> prestigeSections = new();
+    [Header("Attunement Starting Sections")]
+    [FormerlySerializedAs("prestigeSections")]
+    [SerializeField] private List<AttunementSectionData> attunementSections = new();
 
     private Vector3 startingPosition;
 
@@ -32,7 +31,7 @@ public class TowerBuilding : MonoBehaviour
     private readonly List<TowerSection> movingGroupBuffer = new();
 
     private readonly Dictionary<TowerUpgradeID, TowerSectionData>
-        prestigeDataLookup = new();
+        attunementDataLookup = new();
 
     private int[] bonuses = System.Array.Empty<int>();
 
@@ -56,15 +55,15 @@ public class TowerBuilding : MonoBehaviour
 
         startingPosition = transform.position;
 
-        foreach (PrestigeSectionData entry in prestigeSections)
+        foreach (AttunementSectionData entry in attunementSections)
         {
             if (entry == null || entry.data == null)
                 continue;
 
             TowerUpgradeID id = entry.data.towerUpgradeID;
 
-            if (!prestigeDataLookup.ContainsKey(id))
-                prestigeDataLookup.Add(id, entry.data);
+            if (!attunementDataLookup.ContainsKey(id))
+                attunementDataLookup.Add(id, entry.data);
         }
     }
 
@@ -86,7 +85,7 @@ public class TowerBuilding : MonoBehaviour
         }
         else
         {
-            ApplyPrestigeLoadout();
+            ApplyAttunementLoadout();
             RebuildTower();
         }
 
@@ -113,7 +112,7 @@ public class TowerBuilding : MonoBehaviour
             : section.Data.cost;
 
         return upgradedBaseCost +
-            buildCostIncreasePerSection * successfulBuilds;
+            section.Data.buildCostIncreasePerSection * successfulBuilds;
     }
 
     public int GetCurrentBuildCost(TowerSectionData data)
@@ -129,12 +128,12 @@ public class TowerBuilding : MonoBehaviour
             : data.cost;
 
         return upgradedBaseCost +
-            buildCostIncreasePerSection * successfulBuilds;
+            data.buildCostIncreasePerSection * successfulBuilds;
     }
 
     private List<TowerSectionData> GetSectionCatalog()
     {
-        return new List<TowerSectionData>(prestigeDataLookup.Values);
+        return new List<TowerSectionData>(attunementDataLookup.Values);
     }
 
     public TowerSectionData GetSelectedSectionData(int slotIndex)
@@ -169,7 +168,7 @@ public class TowerBuilding : MonoBehaviour
             }
         }
 
-        foreach (TowerSectionData data in prestigeDataLookup.Values)
+        foreach (TowerSectionData data in attunementDataLookup.Values)
         {
             if (data == null ||
                 data.towerUpgradeID == TowerUpgradeID.Copy ||
@@ -217,28 +216,35 @@ public class TowerBuilding : MonoBehaviour
         return InsertTowerSection(insertIndex, section, buildCostOverride);
     }
 
-    private void ApplyPrestigeStartingLevel(TowerSection section)
+    private void ApplyStartingUpgradeLevels(TowerSection section)
     {
         if (section == null || section.Data == null)
             return;
 
-        PrestigeManager prestige = PrestigeManager.Instance;
+        int totalLevel = 0;
 
-        if (prestige == null)
-            return;
+        if (AttunementManager.Instance != null)
+        {
+            totalLevel += AttunementManager.Instance.GetStartingLevel(
+                section.UpgradeSourceID
+            );
+        }
 
-        int startingLevel = prestige.GetStartingLevel(
-            section.Data.towerUpgradeID
-        );
+        if (TowerSectionUpgrade.Instance != null)
+        {
+            totalLevel += TowerSectionUpgrade.Instance.GetLevel(
+                section.UpgradeSourceID
+            );
+        }
 
-        section.RestorePermanentUpgradeLevel(startingLevel);
+        section.RestorePermanentUpgradeLevel(totalLevel);
     }
 
-    private void ApplyPrestigeLoadout()
+    private void ApplyAttunementLoadout()
     {
-        PrestigeManager prestige = PrestigeManager.Instance;
+        AttunementManager attunement = AttunementManager.Instance;
 
-        if (prestige == null || sectionPrefab == null)
+        if (attunement == null || sectionPrefab == null)
             return;
 
         if (!TowerSectionLoadout.TryLoad(
@@ -261,7 +267,7 @@ public class TowerBuilding : MonoBehaviour
 
             TowerUpgradeID id = data.towerUpgradeID;
             bool createdByCopy = id == TowerUpgradeID.Copy;
-            int quantity = prestige.GetStartingQuantity(id);
+            int quantity = attunement.GetStartingQuantity(id);
 
             for (int i = 0; i < quantity; i++)
             {
@@ -270,9 +276,7 @@ public class TowerBuilding : MonoBehaviour
                 if (resolvedData == null)
                     continue;
 
-                int startingLevel = prestige.GetStartingLevel(
-                    resolvedData.towerUpgradeID
-                );
+                int startingLevel = attunement.GetStartingLevel(id);
 
                 loadout.Add((resolvedData, startingLevel, createdByCopy));
             }
@@ -353,7 +357,7 @@ public class TowerBuilding : MonoBehaviour
         if (!economy.SpendMana(buildCost))
             return false;
 
-        ApplyPrestigeStartingLevel(section);
+        ApplyStartingUpgradeLevels(section);
 
         section.transform.SetParent(transform);
         sections.Insert(index, section);
@@ -448,12 +452,13 @@ public class TowerBuilding : MonoBehaviour
 
     public Vector3 GetInsertionPosition(int index)
     {
+        int clampedIndex = Mathf.Clamp(index, 0, sections.Count);
         float y = 0f;
 
-        for (int i = sections.Count - 1; i >= index; i--)
+        for (int i = 0; i < clampedIndex; i++)
         {
             if (sections[i] != null)
-                y += sections[i].height;
+                y -= sections[i].height;
         }
 
         return transform.position + new Vector3(0f, y, 0f);
@@ -470,7 +475,7 @@ public class TowerBuilding : MonoBehaviour
 
     public float GetBottomY()
     {
-        return transform.position.y;
+        return startingPosition.y;
     }
 
     public TowerSection GetSectionAtPosition(
@@ -1064,7 +1069,7 @@ public class TowerBuilding : MonoBehaviour
 
         foreach (TowerSectionSaveData savedSection in data)
         {
-            if (!prestigeDataLookup.TryGetValue(
+            if (!attunementDataLookup.TryGetValue(
                 savedSection.sectionId,
                 out TowerSectionData sectionData))
             {

@@ -23,6 +23,7 @@ public class StoneCannonProjectile : MonoBehaviour, IWhirlwindAffectable
     private float currentSpeed;
     private float initializationSpeedMultiplier = 1f;
     private Vector3 currentDirection;
+    private bool canPierce = true;
 
     private float lifetimeTimer;
     private float collisionCheckTimer;
@@ -60,6 +61,7 @@ public class StoneCannonProjectile : MonoBehaviour, IWhirlwindAffectable
 
         launchTimer = 0f;
         hasLaunched = false;
+        canPierce = true;
 
         hitTargets.Clear();
 
@@ -75,10 +77,12 @@ public class StoneCannonProjectile : MonoBehaviour, IWhirlwindAffectable
         AttackableHealth newTarget,
         float newDamage,
         float speedMultiplier,
-        float delay)
+        float delay,
+        bool allowPierce = true)
     {
         damage = newDamage;
         initializationSpeedMultiplier = speedMultiplier;
+        canPierce = allowPierce;
 
         UpdateCurrentSpeed();
 
@@ -121,6 +125,13 @@ public class StoneCannonProjectile : MonoBehaviour, IWhirlwindAffectable
                 return;
 
             hasLaunched = true;
+
+            if (launchDelay > 0f)
+            {
+                SoundFXManager.Instance?.PlaySound(
+                    "SuperSonicStoneAttack", 0.5f, 0.2f, 160
+                );
+            }
         }
 
         lifetimeTimer += scaledDeltaTime;
@@ -163,6 +174,9 @@ public class StoneCannonProjectile : MonoBehaviour, IWhirlwindAffectable
         IReadOnlyList<AttackableHealth> targets =
             AttackableTargetRegistry.Targets;
 
+        AttackableHealth closestHit = null;
+        float closestT = float.MaxValue;
+
         for (int i = targets.Count - 1; i >= 0; i--)
         {
             if (i >= targets.Count)
@@ -202,11 +216,33 @@ public class StoneCannonProjectile : MonoBehaviour, IWhirlwindAffectable
                 collisionRadius * collisionRadius)
                 continue;
 
+            if (!canPierce)
+            {
+                if (t < closestT)
+                {
+                    closestT = t;
+                    closestHit = candidate;
+                }
+
+                continue;
+            }
+
             hitTargets.Add(candidate);
 
             candidate.TakeDamage(
                 damage * whirlwindDamageMultiplier
             );
+        }
+
+        if (!canPierce && closestHit != null)
+        {
+            hitTargets.Add(closestHit);
+
+            closestHit.TakeDamage(
+                damage * whirlwindDamageMultiplier
+            );
+
+            ReturnToPool();
         }
     }
 
@@ -267,6 +303,7 @@ public class StoneCannonProjectile : MonoBehaviour, IWhirlwindAffectable
 
         launchTimer = 0f;
         hasLaunched = false;
+        canPierce = true;
 
         if (pooledObject != null)
         {

@@ -34,6 +34,7 @@ public class SoundFXManager : MonoBehaviour
     [SerializeField, Range(0, 255)] private int combatPriorityThreshold = 120;
 
     [Header("Density & Hero Ducking")]
+    [SerializeField, Range(0f, 1f)] private float heroVolumeScale = 0.75f;
     [SerializeField, Min(0f)] private float densityDuckStrength = 0.45f;
     [SerializeField, Range(0.1f, 1f)] private float minCombatVolumeScale = 0.35f;
     [SerializeField, Range(0.1f, 1f)] private float heroDuckMultiplier = 0.6f;
@@ -47,8 +48,8 @@ public class SoundFXManager : MonoBehaviour
 
     private readonly Dictionary<AudioClip, float> nextPlayTime = new();
     private readonly Dictionary<AudioClip, float> lastPitchByClip = new();
-    private readonly Dictionary<GameObject, AudioSource> audioSourceCache = new();
-    private readonly Dictionary<AudioSource, PooledObject> pooledObjectCache = new();
+    private readonly Stack<AudioSource> voicePool = new();
+    private readonly HashSet<AudioSource> pooledVoices = new();
     private readonly List<ActiveOneShot> activeOneShots = new();
     private readonly Stack<ActiveOneShot> entryPool = new();
 
@@ -63,11 +64,56 @@ public class SoundFXManager : MonoBehaviour
         {
             Instance = this;
             DontDestroyOnLoad(gameObject);
+            PrewarmVoicePool();
         }
         else
         {
             Destroy(gameObject);
         }
+    }
+
+    private void PrewarmVoicePool()
+    {
+        if (sfxPrefab == null)
+            return;
+
+        int initialCount = Mathf.Max(1, maxConcurrentOneShots);
+
+        for (int i = 0; i < initialCount; i++)
+        {
+            AudioSource source = CreateVoice();
+
+            if (source == null)
+                break;
+
+            pooledVoices.Add(source);
+            voicePool.Push(source);
+        }
+    }
+
+    private AudioSource CreateVoice()
+    {
+        if (sfxPrefab == null)
+        {
+            Debug.LogWarning("Missing SFX Prefab!", this);
+            return null;
+        }
+
+        GameObject obj = Instantiate(sfxPrefab, transform);
+        obj.SetActive(true);
+
+        AudioSource source = obj.GetComponent<AudioSource>();
+
+        if (source == null)
+        {
+            Debug.LogError("SFX Prefab is missing an AudioSource!", obj);
+            Destroy(obj);
+            return null;
+        }
+
+        source.playOnAwake = false;
+        source.Stop();
+        return source;
     }
 
     private void Update()
@@ -168,9 +214,12 @@ public class SoundFXManager : MonoBehaviour
             densityScale = Mathf.Max(minCombatVolumeScale, densityScale);
             finalBaseVolume *= densityScale;
         }
-        else if (isHero && heroDuckDuration > 0f)
+        else if (isHero)
         {
-            heroDuckTimer = Mathf.Max(heroDuckTimer, heroDuckDuration);
+            finalBaseVolume *= heroVolumeScale;
+
+            if (heroDuckDuration > 0f)
+                heroDuckTimer = Mathf.Max(heroDuckTimer, heroDuckDuration);
         }
 
         source.Stop();
@@ -344,36 +393,16 @@ public class SoundFXManager : MonoBehaviour
 
     private AudioSource GetObject()
     {
-        if (ObjectPoolManager.Instance == null || sfxPrefab == null)
+        while (voicePool.Count > 0)
         {
-            Debug.LogWarning("Missing ObjectPoolManager or SFX Prefab!", this);
-            return null;
+            AudioSource pooled = voicePool.Pop();
+            pooledVoices.Remove(pooled);
+
+            if (pooled != null)
+                return pooled;
         }
 
-        GameObject obj = ObjectPoolManager.Instance.GetObject(
-            sfxPrefab,
-            transform.position,
-            Quaternion.identity
-        );
-
-        if (obj == null)
-            return null;
-
-        if (!audioSourceCache.TryGetValue(obj, out AudioSource source) || source == null)
-        {
-            source = obj.GetComponent<AudioSource>();
-
-            if (source == null)
-            {
-                Debug.LogError("SFX Prefab is missing an AudioSource!", obj);
-                ObjectPoolManager.Instance.ReturnObject(obj);
-                return null;
-            }
-
-            audioSourceCache[obj] = source;
-        }
-
-        return source;
+        return CreateVoice();
     }
 
     private void ReturnToPool(AudioSource source)
@@ -385,18 +414,8 @@ public class SoundFXManager : MonoBehaviour
         source.loop = false;
         source.clip = null;
 
-        if (!pooledObjectCache.TryGetValue(source, out PooledObject pooled) || pooled == null)
-        {
-            pooled = source.GetComponent<PooledObject>();
-
-            if (pooled != null)
-                pooledObjectCache[source] = pooled;
-        }
-
-        if (pooled != null)
-            pooled.ReturnToPool();
-        else
-            ObjectPoolManager.Instance?.ReturnObject(source.gameObject);
+        if (pooledVoices.Add(source))
+            voicePool.Push(source);
     }
 
     private void OnApplicationPause(bool pauseStatus)

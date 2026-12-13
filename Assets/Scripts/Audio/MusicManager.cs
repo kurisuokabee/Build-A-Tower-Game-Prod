@@ -2,7 +2,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using System.Collections;
-using System.Collections.Generic;
 
 public class MusicManager : MonoBehaviour
 {
@@ -17,8 +16,9 @@ public class MusicManager : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float menuVolume = 1f;
 
     [Header("Gameplay Music")]
-    [SerializeField] private List<AudioClip> gameplayTracks = new();
+    [SerializeField] private AudioClip gameplayMusic;
     [SerializeField, Range(0f, 1f)] private float gameplayVolume = 0.7f;
+    [SerializeField, Min(0f)] private float gameplayFadeInDuration = 2f;
 
     [Header("Boss Music")]
     [SerializeField, Range(0f, 1f)] private float bossVolume = 0.8f;
@@ -32,7 +32,7 @@ public class MusicManager : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float ambienceVolume = 0.1f;
     
     private Coroutine musicFadeCoroutine;
-    private Coroutine playlistCoroutine;
+    private bool hasInitializedSceneMusic;
 
     private void Awake()
     {
@@ -59,7 +59,8 @@ public class MusicManager : MonoBehaviour
 
     private void Start()
     {
-        UpdateMusic(SceneManager.GetActiveScene().name);
+        if (!hasInitializedSceneMusic)
+            UpdateMusic(SceneManager.GetActiveScene().name);
     }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -69,26 +70,31 @@ public class MusicManager : MonoBehaviour
 
     private void UpdateMusic(string sceneName)
     {
+        hasInitializedSceneMusic = true;
+
         switch (sceneName)
         {
             case "MainMenu":
-                StopPlaylist();
+                StopMusic();
                 StopAmbience();
                 PlayMusic(menuMusic, menuVolume);
                 break;
 
             case "TowerBuilding":
-                StopPlaylist();
+                StopMusic();
+                PlayGameplayMusic();
                 PlayAmbience(ambienceMusic, ambienceVolume);
                 break;
 
             case "EndingCutscene":
-                StopPlaylist();
+                StopMusic();
+                StopAmbience();
                 PlayMusic(endingCutsceneMusic, endingCutsceneVolume);
                 break;
         }
     }
-    private void StartPlaylist()
+
+    private void PlayGameplayMusic()
     {
         // Never interrupt an active boss event or countdown.
         if (AbyssManager.Instance != null &&
@@ -98,52 +104,63 @@ public class MusicManager : MonoBehaviour
             return;
         }
 
-        if (playlistCoroutine != null)
+        if (gameplayMusic == null || musicSource == null)
             return;
 
-        if (gameplayTracks.Count == 0)
-            return;
+        StopFadeCoroutine();
 
-        playlistCoroutine = StartCoroutine(PlayGameplayPlaylist());
-    }
+        musicSource.Stop();
+        musicSource.clip = gameplayMusic;
+        musicSource.loop = true;
 
-    private IEnumerator PlayGameplayPlaylist()
-    {
-        int index = 0;
-
-        while (true)
+        if (gameplayFadeInDuration > 0f)
         {
-            AudioClip clip = gameplayTracks[index];
-
-            if (clip != null)
-            {
-                musicSource.clip = clip;
-                musicSource.volume = gameplayVolume;
-                musicSource.loop = false;
-                musicSource.Play();
-
-                yield return new WaitWhile(() => musicSource.isPlaying);
-            }
-
-            index = (index + 1) % gameplayTracks.Count;
+            musicSource.volume = 0f;
+            musicSource.Play();
+            musicFadeCoroutine = StartCoroutine(
+                FadeInMusicRoutine(gameplayVolume, gameplayFadeInDuration)
+            );
+        }
+        else
+        {
+            musicSource.volume = gameplayVolume;
+            musicSource.Play();
         }
     }
 
-    private void StopPlaylist()
+    private IEnumerator FadeInMusicRoutine(float targetVolume, float duration)
     {
-        
+        float timer = 0f;
 
+        while (timer < duration)
+        {
+            timer += Time.unscaledDeltaTime;
+
+            musicSource.volume = Mathf.Lerp(
+                0f,
+                targetVolume,
+                Mathf.Clamp01(timer / duration)
+            );
+
+            yield return null;
+        }
+
+        musicSource.volume = targetVolume;
+        musicFadeCoroutine = null;
+    }
+
+    private void StopFadeCoroutine()
+    {
         if (musicFadeCoroutine != null)
         {
             StopCoroutine(musicFadeCoroutine);
             musicFadeCoroutine = null;
         }
+    }
 
-        if (playlistCoroutine != null)
-        {
-            StopCoroutine(playlistCoroutine);
-            playlistCoroutine = null;
-        }
+    private void StopMusic()
+    {
+        StopFadeCoroutine();
 
         if (musicSource != null)
             musicSource.Stop();
@@ -154,7 +171,7 @@ public class MusicManager : MonoBehaviour
         if (clip == null || musicSource == null)
             return;
 
-        StopPlaylist();
+        StopMusic();
 
         musicSource.clip = clip;
         musicSource.loop = true;
@@ -164,7 +181,7 @@ public class MusicManager : MonoBehaviour
 
     public void StopGameplayMusic()
     {
-        StopPlaylist();
+        StopMusic();
     }
     
     public void PlayBossMusic(AudioClip clip)
@@ -172,15 +189,18 @@ public class MusicManager : MonoBehaviour
         if (clip == null || musicSource == null)
             return;
 
+        StopFadeCoroutine();
+
         musicSource.Stop();
         musicSource.clip = clip;
         musicSource.loop = true;
         musicSource.volume = bossVolume;
         musicSource.Play();
     }
+
     public void ResumeGameplayMusic()
     {
-        StartPlaylist();
+        PlayGameplayMusic();
     }
 
     public void PlayAmbience(AudioClip clip, float volume)
@@ -206,19 +226,42 @@ public class MusicManager : MonoBehaviour
 
     public void FadeOutMusic(float duration)
     {
+        if (musicSource == null)
+            return;
+
         if (musicFadeCoroutine != null)
             StopCoroutine(musicFadeCoroutine);
+
+        if (duration <= 0f)
+        {
+            musicSource.volume = 0f;
+            musicSource.Stop();
+            musicFadeCoroutine = null;
+            return;
+        }
 
         musicFadeCoroutine = StartCoroutine(FadeOutMusicRoutine(duration));
     }
 
     private IEnumerator FadeOutMusicRoutine(float duration)
     {
+        if (musicSource == null)
+        {
+            musicFadeCoroutine = null;
+            yield break;
+        }
+
         float startVolume = musicSource.volume;
         float timer = 0f;
 
         while (timer < duration)
         {
+            if (musicSource == null)
+            {
+                musicFadeCoroutine = null;
+                yield break;
+            }
+
             timer += Time.unscaledDeltaTime;
 
             musicSource.volume = Mathf.Lerp(
@@ -229,8 +272,13 @@ public class MusicManager : MonoBehaviour
 
             yield return null;
         }
-        musicSource.volume = 0f;
-        musicSource.Stop();
+
+        if (musicSource != null)
+        {
+            musicSource.volume = 0f;
+            musicSource.Stop();
+        }
+
         musicFadeCoroutine = null;
     }
 
@@ -242,6 +290,8 @@ public class MusicManager : MonoBehaviour
 
     public void StopBossMusic()
     {
+        StopFadeCoroutine();
+
         if (musicSource == null)
             return;
 

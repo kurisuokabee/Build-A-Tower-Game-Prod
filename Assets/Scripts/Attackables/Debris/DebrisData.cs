@@ -6,7 +6,7 @@ public class DebrisData : ScriptableObject
 {
     public enum DebrisType
     {
-        Blocks,
+        Mana,
         Experience,
         UpgradePoint
     }

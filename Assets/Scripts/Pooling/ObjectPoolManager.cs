@@ -18,6 +18,7 @@ public class ObjectPoolManager : MonoBehaviour
 
     private readonly HashSet<GameObject> objectsInPool = new();
     private readonly List<GameObject> preloadBuffer = new();
+    private Transform inactiveSpawnContainer;
 
     private void Awake()
     {
@@ -28,6 +29,11 @@ public class ObjectPoolManager : MonoBehaviour
         }
 
         Instance = this;
+
+        GameObject spawnHost = new GameObject("_InactiveSpawnContainer");
+        spawnHost.SetActive(false);
+        spawnHost.transform.SetParent(transform, false);
+        inactiveSpawnContainer = spawnHost.transform;
     }
 
     public GameObject GetObject(
@@ -49,7 +55,11 @@ public class ObjectPoolManager : MonoBehaviour
 
         GameObject obj = pool.Get();
 
-        obj.transform.SetParent(GetPoolParent(prefab));
+        Transform poolParent = GetPoolParent(prefab);
+
+        if (obj.transform.parent != poolParent)
+            obj.transform.SetParent(poolParent);
+
         obj.transform.SetPositionAndRotation(position, rotation);
 
         if (pooledObjectLookup.TryGetValue(obj, out PooledObject pooledObject))
@@ -97,7 +107,10 @@ public class ObjectPoolManager : MonoBehaviour
 
                 if (pooledObjectLookup.TryGetValue(obj, out PooledObject pooledObject))
                 {
-                    obj.transform.SetParent(GetPoolParent(pooledObject.Prefab));
+                    Transform poolParent = GetPoolParent(pooledObject.Prefab);
+
+                    if (obj.transform.parent != poolParent)
+                        obj.transform.SetParent(poolParent);
                 }
 
                 obj.SetActive(false);
@@ -119,7 +132,11 @@ public class ObjectPoolManager : MonoBehaviour
 
     private GameObject CreateObject(GameObject prefab)
     {
-        GameObject obj = Instantiate(prefab, transform);
+        Transform spawnParent = inactiveSpawnContainer != null
+            ? inactiveSpawnContainer
+            : transform;
+
+        GameObject obj = Instantiate(prefab, spawnParent);
         obj.SetActive(false);
 
         PooledObject pooledObject = obj.GetComponent<PooledObject>();
@@ -128,6 +145,8 @@ public class ObjectPoolManager : MonoBehaviour
             pooledObject = obj.AddComponent<PooledObject>();
 
         pooledObject.SetPrefab(prefab);
+
+        obj.transform.SetParent(GetPoolParent(prefab), false);
 
         prefabLookup[obj] = prefab;
         pooledObjectLookup[obj] = pooledObject;
@@ -153,15 +172,17 @@ public class ObjectPoolManager : MonoBehaviour
         if (prefab == null || count <= 0)
             return;
 
+        if (!pools.TryGetValue(prefab, out ObjectPool<GameObject> pool))
+        {
+            pool = CreatePool(prefab);
+            pools.Add(prefab, pool);
+        }
+
         preloadBuffer.Clear();
 
         for (int i = 0; i < count; i++)
         {
-            GameObject obj = GetObject(
-                prefab,
-                Vector3.zero,
-                Quaternion.identity
-            );
+            GameObject obj = pool.Get();
 
             if (obj != null)
                 preloadBuffer.Add(obj);

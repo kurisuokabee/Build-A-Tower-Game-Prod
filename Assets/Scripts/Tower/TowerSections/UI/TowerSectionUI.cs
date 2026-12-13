@@ -264,11 +264,11 @@ public class TowerSectionUI : MonoBehaviour
             ? upgradeManager.GetLevel(upgradeID)
             : 0;
 
-        int prestigeLevel = PrestigeManager.Instance != null
-            ? PrestigeManager.Instance.GetStartingLevel(upgradeID)
+        int attunementLevel = AttunementManager.Instance != null
+            ? AttunementManager.Instance.GetStartingLevel(upgradeID)
             : 0;
 
-        int totalLevel = normalLevel + prestigeLevel;
+        int totalLevel = normalLevel + attunementLevel;
 
         if (statsLevelText != null)
             statsLevelText.text = $"LVL: {totalLevel}";
@@ -363,11 +363,20 @@ public class TowerSectionUI : MonoBehaviour
 
         if (newLevel > previousLevel)
         {
-            SoundFXManager.Instance.PlaySound(
+            SoundFXManager.Instance?.PlaySound(
                 "UpgradeStat", 0.5f, 0.2f, 50
             );
 
-            TextPopup.Instance?.ShowPopup(GetUpgradeMessage());
+            int attunementLevel = AttunementManager.Instance != null
+                ? AttunementManager.Instance.GetStartingLevel(upgradeID)
+                : 0;
+
+            int totalLevel = newLevel + attunementLevel;
+            string message = totalLevel % 5 == 0
+                ? $"{GetUpgradeMessage()} (Bonus Upgrade!)"
+                : GetUpgradeMessage();
+
+            TextPopup.Instance?.ShowPopup(message);
         }
 
         UpdateUI();

@@ -13,6 +13,11 @@ public class SaveData
     public List<SectionUpgradeSaveData> sectionUpgrades = new();
 
     public int sakeroCombatUpgradeLevel;
+    public SakeroWandUpgradeTree.UpgradeChoice sakeroWandUpgrade;
+    public int selectedSakeroIndex = -1;
+    public List<SakeroEmotionID> selectedEmotions = new();
+    public List<TowerUpgradeID> selectedTowerSections = new();
+
     public int currentAbyssLevel = 1;
     public int successfulBuilds;
     public UtilityCooldownSaveData utilityCooldowns = new UtilityCooldownSaveData();

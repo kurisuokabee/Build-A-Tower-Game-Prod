@@ -7,6 +7,7 @@ public class BossTimerUI : MonoBehaviour
 {
     private TMP_Text timerText;
     private AbyssManager abyssManager;
+    private int lastDisplayedSeconds = -1;
 
     private void Awake()
     {
@@ -74,11 +75,20 @@ public class BossTimerUI : MonoBehaviour
     private void HideTimer(bool success)
     {
         timerText.enabled = false;
+        lastDisplayedSeconds = -1;
     }
 
     private void UpdateTimerDisplay(float timeRemaining, float totalTime)
     {
-        timerText.enabled = true;
-        timerText.text = $"{Mathf.Ceil(timeRemaining)}s";
+        if (!timerText.enabled)
+            timerText.enabled = true;
+
+        int seconds = Mathf.CeilToInt(timeRemaining);
+
+        if (seconds == lastDisplayedSeconds)
+            return;
+
+        lastDisplayedSeconds = seconds;
+        timerText.SetText("{0}s", seconds);
     }
 }

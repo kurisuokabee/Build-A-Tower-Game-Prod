@@ -8,11 +8,13 @@ public class EnemySetup : MonoBehaviour
     [SerializeField] private EnemyMovement enemyMovement;
     [SerializeField] private SpriteRenderer spriteRenderer;
     [SerializeField] private AttackableReward attackableReward;
+    [SerializeField] private AttackableHealth attackableHealth;
 
     public EnemyData EnemyData { get; private set; }
     public bool IsHordeEnemy { get; private set; }
     public TowerSection TargetSection { get; private set; }
     public bool IsRevived { get; private set; }
+    public float BaseDamageMultiplier { get; private set; } = 1f;
 
     public bool TryRevive(
         float healthMultiplier,
@@ -52,20 +54,29 @@ public class EnemySetup : MonoBehaviour
 
         if (attackableReward == null)
             attackableReward = GetComponent<AttackableReward>();
+
+        if (attackableHealth == null)
+            attackableHealth = GetComponent<AttackableHealth>();
     }
 
     public void Initialize(
         EnemyData data,
         TowerSection target,
-        bool isHordeEnemy = false)
+        bool isHordeEnemy = false,
+        float healthMultiplier = 1f,
+        float damageMultiplier = 1f)
     {
         if (data == null)
             return;
 
         IsRevived = false;
+        BaseDamageMultiplier = Mathf.Max(0.01f, damageMultiplier);
 
         if (enemyAttack != null)
+        {
+            enemyAttack.SetBaseDamageMultiplier(BaseDamageMultiplier);
             enemyAttack.SetDamageMultiplier(1f);
+        }
 
         if (attackableReward != null)
             attackableReward.SetPermanentRewardMultiplier(1f);
@@ -78,15 +89,27 @@ public class EnemySetup : MonoBehaviour
         EnemyData = data;
         IsHordeEnemy = isHordeEnemy;
 
-        float attackRange = data.attackType == EnemyAttack.AttackType.Melee
-            ? Random.Range(1.2f, 1.6f)
-            : Random.Range(4.5f, 7f);
+        if (attackableHealth != null)
+        {
+            float scaledHealth = data.maxHealth * Mathf.Max(0.01f, healthMultiplier);
+            attackableHealth.InitializeHealth(scaledHealth);
+        }
+
+        float attackRange = data.GetRandomAttackRange();
 
         if (enemyAttack != null)
-            enemyAttack.Initialize(data.attackType, target);
+            enemyAttack.Initialize(data.attackType, target, attackRange);
 
         if (enemyMovement != null)
+        {
             enemyMovement.Initialize(target, attackRange);
+
+            if (data.attackType == EnemyAttack.AttackType.Darting ||
+                data.attackType == EnemyAttack.AttackType.Drill)
+            {
+                enemyMovement.enabled = false;
+            }
+        }
 
         if (spriteRenderer != null)
             spriteRenderer.sprite = data.sprite;
@@ -95,7 +118,7 @@ public class EnemySetup : MonoBehaviour
         {
             attackableReward.Initialize(
                 data.expReward,
-                data.blocksReward,
+                data.manaReward,
                 data.upgradePointsReward
             );
         }

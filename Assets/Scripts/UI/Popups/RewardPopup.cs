@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using UnityEngine.Serialization;
 using TMPro;
 
 public class RewardPopup : MonoBehaviour
@@ -8,7 +9,8 @@ public class RewardPopup : MonoBehaviour
     [SerializeField] private TMP_Text rewardText;
 
     [Header("Reward Colors")]
-    [SerializeField] private Color blocksColor = Color.orange;
+    [FormerlySerializedAs("blocksColor")]
+    [SerializeField] private Color manaColor = Color.orange;
     [SerializeField] private Color expColor = Color.green;
     [SerializeField] private Color upgradePointColor = Color.red;
 
@@ -20,7 +22,21 @@ public class RewardPopup : MonoBehaviour
     private bool isPlaying;
     private bool hasReturned;
 
-    private Color originalColor;
+    private string manaColorTag;
+    private string expColorTag;
+    private string gemsColorTag;
+
+    private void Awake()
+    {
+        CacheColorTags();
+    }
+
+    private void CacheColorTags()
+    {
+        manaColorTag = $"<color=#{ColorUtility.ToHtmlStringRGB(manaColor)}>Mana</color>";
+        expColorTag = $"<color=#{ColorUtility.ToHtmlStringRGB(expColor)}>EXP</color>";
+        gemsColorTag = $"<color=#{ColorUtility.ToHtmlStringRGB(upgradePointColor)}>Gems</color>";
+    }
 
     public void Show(Vector3 position, string message)
     {
@@ -30,6 +46,9 @@ public class RewardPopup : MonoBehaviour
         hasReturned = false;
         isPlaying = true;
 
+        if (string.IsNullOrEmpty(manaColorTag))
+            CacheColorTags();
+
         rewardText.richText = true;
         rewardText.text = ApplyRewardColors(message);
         rewardText.color = Color.white;
@@ -37,24 +56,17 @@ public class RewardPopup : MonoBehaviour
 
     private string ApplyRewardColors(string message)
     {
-        string blocksHex = ColorUtility.ToHtmlStringRGB(blocksColor);
-        string expHex = ColorUtility.ToHtmlStringRGB(expColor);
-        string upgradeHex = ColorUtility.ToHtmlStringRGB(upgradePointColor);
+        if (string.IsNullOrEmpty(message))
+            return message;
 
-        message = message.Replace(
-            "Mana",
-            $"<color=#{blocksHex}>Mana</color>"
-        );
+        if (message.IndexOf("Mana", System.StringComparison.Ordinal) >= 0)
+            message = message.Replace("Mana", manaColorTag);
 
-        message = message.Replace(
-            "EXP",
-            $"<color=#{expHex}>EXP</color>"
-        );
+        if (message.IndexOf("EXP", System.StringComparison.Ordinal) >= 0)
+            message = message.Replace("EXP", expColorTag);
 
-        message = message.Replace(
-            "Gems",
-            $"<color=#{upgradeHex}>Gems</color>"
-        );
+        if (message.IndexOf("Gems", System.StringComparison.Ordinal) >= 0)
+            message = message.Replace("Gems", gemsColorTag);
 
         return message;
     }

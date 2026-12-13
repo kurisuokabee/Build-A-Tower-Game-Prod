@@ -6,18 +6,12 @@ public class RelocationTooltipTrigger : MonoBehaviour,
     IPointerExitHandler
 {
     private bool isHovered;
-
-    private void Update()
-    {
-        if (isHovered && TowerRelocationMode.Instance != null)
-        {
-            TowerRelocationMode.Instance.ShowRelocationTooltip();
-        }
-    }
+    private TowerRelocationMode subscribedMode;
 
     public void OnPointerEnter(PointerEventData eventData)
     {
         isHovered = true;
+        SubscribeModeChanged();
 
         if (TowerRelocationMode.Instance != null)
             TowerRelocationMode.Instance.ShowRelocationTooltip();
@@ -26,6 +20,7 @@ public class RelocationTooltipTrigger : MonoBehaviour,
     public void OnPointerExit(PointerEventData eventData)
     {
         isHovered = false;
+        UnsubscribeModeChanged();
 
         if (TowerRelocationMode.Instance != null)
             TowerRelocationMode.Instance.HideRelocationTooltip();
@@ -34,8 +29,37 @@ public class RelocationTooltipTrigger : MonoBehaviour,
     private void OnDisable()
     {
         isHovered = false;
+        UnsubscribeModeChanged();
 
         if (TowerRelocationMode.Instance != null)
             TowerRelocationMode.Instance.HideRelocationTooltip();
+    }
+
+    private void SubscribeModeChanged()
+    {
+        if (subscribedMode == TowerRelocationMode.Instance)
+            return;
+
+        UnsubscribeModeChanged();
+
+        subscribedMode = TowerRelocationMode.Instance;
+
+        if (subscribedMode != null)
+            subscribedMode.OnModeChanged += HandleModeChanged;
+    }
+
+    private void UnsubscribeModeChanged()
+    {
+        if (subscribedMode != null)
+        {
+            subscribedMode.OnModeChanged -= HandleModeChanged;
+            subscribedMode = null;
+        }
+    }
+
+    private void HandleModeChanged(bool enabled)
+    {
+        if (isHovered && TowerRelocationMode.Instance != null)
+            TowerRelocationMode.Instance.ShowRelocationTooltip();
     }
 }

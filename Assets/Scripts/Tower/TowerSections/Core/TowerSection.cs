@@ -16,6 +16,9 @@ public class TowerSection : MonoBehaviour
     [SerializeField] private float placeEffectOvershoot = 1.3f;
     [SerializeField] private SpriteRenderer spriteRenderer;
 
+    [Header("Upgrade Effect")]
+    [SerializeField] private ParticleSystem upgradeEffectParticles;
+
     public TowerSectionData Data => sectionData;
 
     public bool IsCreatedByCopy { get; private set; }
@@ -39,6 +42,7 @@ public class TowerSection : MonoBehaviour
     private TowerAttackBehaviour attackBehaviour;
     private GameObject attackBehaviourObject;
     private KnightsTowerBehaviour adjacentApostles;
+    private TowerSectionUpgradeTree cachedUpgradeTree;
 
     private float attackTimer;
     private bool isTriggeredAttack;
@@ -64,6 +68,9 @@ public class TowerSection : MonoBehaviour
         sectionData != null ? sectionData.attacksPerSecond : 0f;
 
     private bool isInitialized;
+    private Coroutine placeEffectCoroutine;
+    private Vector3 baseLocalScale;
+    private bool hasCachedBaseScale;
 
     public bool TargetsEnemiesOnly { get; private set; }
 
@@ -115,22 +122,91 @@ public class TowerSection : MonoBehaviour
         AttacksPerSecond = sectionData.attacksPerSecond;
         Damage = sectionData.damage;
 
-        if (spriteRenderer != null)
-            spriteRenderer.sprite = sectionData.normalSprite;
-
         TowerSectionUpgradeIndicator indicator =
             GetComponent<TowerSectionUpgradeIndicator>();
 
         if (indicator != null)
             indicator.Initialize(sectionData);
 
-        TowerSectionUpgradeTree upgradeTree =
-            GetComponent<TowerSectionUpgradeTree>();
+        cachedUpgradeTree = GetComponent<TowerSectionUpgradeTree>();
 
-        if (upgradeTree != null)
-            upgradeTree.Initialize(sectionData);
+        if (cachedUpgradeTree != null)
+            cachedUpgradeTree.Initialize(sectionData);
+
+        RefreshBaseSprite();
 
         SetupAttackBehaviour();
+    }
+
+    public void OnTreeUpgraded()
+    {
+        RefreshBaseSprite();
+        PlayUpgradeEffect();
+    }
+
+    public void RefreshBaseSprite()
+    {
+        if (spriteRenderer == null || sectionData == null)
+            return;
+
+        Sprite targetSprite = ResolveCurrentBaseSprite();
+
+        if (targetSprite != null)
+            spriteRenderer.sprite = targetSprite;
+    }
+
+    public void PlayUpgradeEffect()
+    {
+        if (upgradeEffectParticles == null)
+        {
+            Transform particlesTransform = transform.Find("UpgradeParticles");
+            if (particlesTransform != null)
+                upgradeEffectParticles = particlesTransform.GetComponent<ParticleSystem>();
+        }
+
+        if (upgradeEffectParticles == null)
+            return;
+
+        upgradeEffectParticles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        upgradeEffectParticles.Play(true);
+    }
+
+    private Sprite ResolveCurrentBaseSprite()
+    {
+        if (sectionData == null)
+            return null;
+
+        if (cachedUpgradeTree == null)
+            cachedUpgradeTree = GetComponent<TowerSectionUpgradeTree>();
+
+        if (cachedUpgradeTree != null)
+        {
+            if (cachedUpgradeTree.HasChosenSpecialization)
+            {
+                Sprite specSprite = cachedUpgradeTree.GetUpgradeSprite(
+                    cachedUpgradeTree.SelectedSpecialization
+                );
+                if (specSprite != null)
+                    return specSprite;
+
+                if (sectionData.fullyUpgradedSprite != null)
+                    return sectionData.fullyUpgradedSprite;
+            }
+
+            if (cachedUpgradeTree.HasChosenBranch)
+            {
+                Sprite branchSprite = cachedUpgradeTree.GetUpgradeSprite(
+                    cachedUpgradeTree.SelectedBranch
+                );
+                if (branchSprite != null)
+                    return branchSprite;
+
+                if (sectionData.upgradedSprite != null)
+                    return sectionData.upgradedSprite;
+            }
+        }
+
+        return sectionData.normalSprite;
     }
 
     private void SetupAttackBehaviour()
@@ -223,46 +299,40 @@ public class TowerSection : MonoBehaviour
         }
 
         bool trackKill = (target.IsEnemy || target.IsBoss) && sectionData != null;
-        bool enemyDied = false;
-
-        void HandleTargetDeath()
-        {
-            enemyDied = true;
-        }
-
-        if (trackKill)
-            target.OnDied += HandleTargetDeath;
+        bool wasAlive = target.IsAlive;
 
         target.TakeDamage(finalDamage, rewardMultiplier);
 
-        if (trackKill)
-        {
-            target.OnDied -= HandleTargetDeath;
-
-            if (enemyDied)
-                TowerSectionUnlockManager.RecordEnemyKill(sectionData.towerUpgradeID);
-        }
+        if (trackKill && wasAlive && !target.IsAlive)
+            TowerSectionUnlockManager.RecordEnemyKill(sectionData.towerUpgradeID);
     }
 
     public void PlayPlaceEffect()
     {
-        StopCoroutine(nameof(PlaceEffect));
-        StartCoroutine(PlaceEffect());
+        if (!hasCachedBaseScale)
+        {
+            baseLocalScale = transform.localScale;
+            hasCachedBaseScale = true;
+        }
+
+        if (placeEffectCoroutine != null)
+            StopCoroutine(placeEffectCoroutine);
+
+        placeEffectCoroutine = StartCoroutine(PlaceEffect());
     }
 
     private IEnumerator PlaceEffect()
     {
-        if (spriteRenderer != null && sectionData != null)
-            spriteRenderer.sprite = sectionData.normalSprite;
+        RefreshBaseSprite();
 
-        Vector3 originalScale = transform.localScale;
+        Vector3 originalScale = baseLocalScale;
 
         transform.localScale = Vector3.zero;
 
         float timer = 0f;
         float halfDuration = placeEffectDuration * 0.5f;
 
-        SoundFXManager.Instance.PlaySound("SpawnTower", 0.5f, 0.2f, 50);
+        SoundFXManager.Instance?.PlaySound("SpawnTower", 0.5f, 0.2f, 50);
 
         while (timer < halfDuration)
         {
@@ -292,9 +362,10 @@ public class TowerSection : MonoBehaviour
             yield return null;
         }
 
-        SoundFXManager.Instance.PlaySound("InsertTower", 0.5f, 0.2f, 50);
+        SoundFXManager.Instance?.PlaySound("InsertTower", 0.5f, 0.2f, 50);
 
         transform.localScale = originalScale;
+        placeEffectCoroutine = null;
     }
 
     public bool TriggerAttackImmediately()
@@ -378,8 +449,8 @@ public class TowerSection : MonoBehaviour
     {
         RemoveTemporaryBonus();
 
-        ApplyUpgradeStats();
         PermanentUpgradeLevel++;
+        ApplyStatsForLevel(PermanentUpgradeLevel);
 
         ApplyTemporaryBonus();
     }
@@ -388,12 +459,18 @@ public class TowerSection : MonoBehaviour
     {
         RemoveTemporaryBonus();
 
+        if (sectionData != null)
+        {
+            Damage = sectionData.damage;
+            AttacksPerSecond = sectionData.attacksPerSecond;
+        }
+
         PermanentUpgradeLevel = 0;
 
-        for (int i = 0; i < Mathf.Max(0, level); i++)
+        for (int i = 1; i <= Mathf.Max(0, level); i++)
         {
-            ApplyUpgradeStats();
-            PermanentUpgradeLevel++;
+            PermanentUpgradeLevel = i;
+            ApplyStatsForLevel(i);
         }
 
         ApplyTemporaryBonus();
@@ -471,6 +548,23 @@ public class TowerSection : MonoBehaviour
             return AttacksPerSecond *
                 rageMultiplier *
                 AttackSpeedMultiplier;
+        }
+    }
+
+    private void ApplyStatsForLevel(int level)
+    {
+        if (Data == null)
+            return;
+
+        if (level > 0 && level % 5 == 0)
+        {
+            float multiplier = 1f + Data.fifthLevelMultiplier;
+            Damage *= multiplier;
+            AttacksPerSecond *= multiplier;
+        }
+        else
+        {
+            ApplyUpgradeStats();
         }
     }
 

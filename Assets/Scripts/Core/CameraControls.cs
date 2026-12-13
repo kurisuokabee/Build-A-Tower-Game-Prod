@@ -5,6 +5,7 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(Camera))]
 public class CameraControls : MonoBehaviour
 {
+    public static event System.Action OnCameraControlled;
     [Header("Zoom Settings")]
     [SerializeField] private float zoomSpeed = 1f;
     [SerializeField] private float maxZoomOut = 10f;
@@ -26,6 +27,7 @@ public class CameraControls : MonoBehaviour
     private float originalZoom;
     private float targetZoom;
     private Vector2 lastMousePosition;
+    private bool isPanning;
 
     private void Awake()
     {
@@ -62,6 +64,14 @@ public class CameraControls : MonoBehaviour
         if (Mouse.current == null)
             return;
 
+        if (GameManager.Instance != null &&
+            GameManager.Instance.CurrentState != GameState.Playing)
+        {
+            isPanning = false;
+            lastMousePosition = Mouse.current.position.ReadValue();
+            return;
+        }
+
         HandleScroll();
         HandleZoom();
         HandlePan();
@@ -88,6 +98,8 @@ public class CameraControls : MonoBehaviour
             Mathf.Min(originalZoom, maximumZoom),
             maximumZoom
         );
+
+        OnCameraControlled?.Invoke();
     }
 
     private void HandleZoom()
@@ -116,9 +128,19 @@ public class CameraControls : MonoBehaviour
     private void HandlePan()
     {
         if (Mouse.current.leftButton.wasPressedThisFrame)
+        {
+            isPanning = true;
             lastMousePosition = Mouse.current.position.ReadValue();
+            return;
+        }
 
         if (!Mouse.current.leftButton.isPressed)
+        {
+            isPanning = false;
+            return;
+        }
+
+        if (!isPanning)
             return;
 
         Vector2 currentMousePosition =
@@ -135,6 +157,9 @@ public class CameraControls : MonoBehaviour
         position.y -= mouseDelta.y * worldUnitsPerPixel * panSpeed;
 
         transform.position = ClampCameraPosition(position);
+
+        if (mouseDelta.sqrMagnitude > 4f)
+            OnCameraControlled?.Invoke();
 
         lastMousePosition = currentMousePosition;
     }

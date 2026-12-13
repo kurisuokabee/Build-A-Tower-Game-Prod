@@ -27,6 +27,9 @@ public class TowerSectionUpgradeTree : MonoBehaviour
 
         [Header("Upgrade Cost")]
         [Min(0)] public int upgradePointCost = 1;
+
+        [Header("Visuals (Optional)")]
+        public Sprite upgradedSprite;
     }
 
     [Header("Upgrade State")]
@@ -41,6 +44,12 @@ public class TowerSectionUpgradeTree : MonoBehaviour
 
     private readonly Dictionary<UpgradeChoice, UpgradeInfo> upgradeLookup = new();
     private readonly List<UpgradeChoice> availableChoices = new(2);
+    private TowerSection cachedTowerSection;
+
+    private TowerSection TowerSection =>
+        cachedTowerSection != null
+            ? cachedTowerSection
+            : (cachedTowerSection = GetComponent<TowerSection>());
 
     public bool HasChosenBranch =>
         selectedBranch != UpgradeChoice.None;
@@ -112,6 +121,13 @@ public class TowerSectionUpgradeTree : MonoBehaviour
         return upgradeLookup.TryGetValue(choice, out UpgradeInfo info)
             ? info.upgradePointCost
             : 0;
+    }
+
+    public Sprite GetUpgradeSprite(UpgradeChoice choice)
+    {
+        return upgradeLookup.TryGetValue(choice, out UpgradeInfo info)
+            ? info.upgradedSprite
+            : null;
     }
 
     public bool CanAffordUpgrade(UpgradeChoice choice)
@@ -201,7 +217,7 @@ public class TowerSectionUpgradeTree : MonoBehaviour
         if (!economy.SpendUpgradePoints(cost))
         {
             Debug.Log(
-                $"[{name}] Not enough Upgrade Points for {GetUpgradeName(choice)}. " +
+                $"[{name}] Not enough Gems for {GetUpgradeName(choice)}. " +
                 $"Required: {cost}, Available: {economy.UpgradePoints}."
             );
 
@@ -213,13 +229,15 @@ public class TowerSectionUpgradeTree : MonoBehaviour
         else
             selectedSpecialization = choice;
 
+        TowerSection?.OnTreeUpgraded();
+
         TowerBuilding.Instance?.RefreshTemporaryUpgrades();
 
         RefreshUpgradeIndicator();
 
         Debug.Log(
             $"[{name}] Purchased {GetUpgradeName(choice)} " +
-            $"for {cost} Upgrade Points."
+            $"for {cost} Gems."
         );
 
         return true;
@@ -232,6 +250,8 @@ public class TowerSectionUpgradeTree : MonoBehaviour
     {
         selectedBranch = branch;
         selectedSpecialization = specialization;
+
+        TowerSection?.RefreshBaseSprite();
 
         RefreshUpgradeIndicator();
 

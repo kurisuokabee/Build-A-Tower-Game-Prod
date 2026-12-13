@@ -7,6 +7,10 @@ using UnityEngine;
 public class DebrisSetup : MonoBehaviour
 {
     private Debris debris;
+    private SpriteRenderer cachedSpriteRenderer;
+    private DebrisMovement cachedMovement;
+    private AttackableHealth cachedHealth;
+    private AttackableReward cachedReward;
 
     public DebrisData DebrisData { get; private set; }
     public float HealthMultiplier { get; private set; } = 1f;
@@ -14,6 +18,10 @@ public class DebrisSetup : MonoBehaviour
     private void Awake()
     {
         debris = GetComponent<Debris>();
+        cachedSpriteRenderer = GetComponentInChildren<SpriteRenderer>();
+        cachedMovement = GetComponent<DebrisMovement>();
+        cachedHealth = GetComponent<AttackableHealth>();
+        cachedReward = GetComponent<AttackableReward>();
     }
 
     public void Initialize(DebrisData data, float healthMultiplier)
@@ -24,30 +32,25 @@ public class DebrisSetup : MonoBehaviour
         DebrisData = data;
         HealthMultiplier = healthMultiplier;
 
-        SpriteRenderer sr = GetComponentInChildren<SpriteRenderer>();
-
-        if (sr != null && data.sprite != null)
-            sr.sprite = data.sprite;
+        if (cachedSpriteRenderer != null && data.sprite != null)
+            cachedSpriteRenderer.sprite = data.sprite;
 
         float speed = Random.Range(
             data.MinFallSpeed,
             data.MaxFallSpeed
         );
 
-        GetComponent<DebrisMovement>().Initialize(speed);
+        if (cachedMovement != null)
+            cachedMovement.Initialize(speed);
 
-        AttackableHealth health = GetComponent<AttackableHealth>();
-
-        if (health != null)
+        if (cachedHealth != null)
         {
             float scaledHealth = data.MaxHealth * healthMultiplier;
-            health.InitializeHealth(scaledHealth);
+            cachedHealth.InitializeHealth(scaledHealth);
         }
 
-        AttackableReward reward = GetComponent<AttackableReward>();
-
-        if (reward != null)
-            reward.Initialize(data.type, data.BaseReward);
+        if (cachedReward != null)
+            cachedReward.Initialize(data.type, data.BaseReward);
 
         DebrisSpawner.Instance?.RegisterDebris(debris);
     }

@@ -23,6 +23,11 @@ public class ElectricLightning : MonoBehaviour
     private MaterialPropertyBlock propertyBlock;
 
     private readonly HashSet<Vector2Int> pixels = new HashSet<Vector2Int>();
+    private readonly List<Vector3> vertices = new List<Vector3>(256);
+    private readonly List<int> triangles = new List<int>(384);
+
+    private float remainingLifetime;
+    private bool hasActiveLifetime;
 
     private void Awake()
     {
@@ -32,6 +37,7 @@ public class ElectricLightning : MonoBehaviour
         beamMesh = new Mesh();
         beamMesh.name = "Pixel Lightning Mesh";
         beamMesh.indexFormat = IndexFormat.UInt32;
+        beamMesh.MarkDynamic();
 
         meshFilter.sharedMesh = beamMesh;
 
@@ -44,13 +50,29 @@ public class ElectricLightning : MonoBehaviour
         meshRenderer.SetPropertyBlock(propertyBlock);
     }
 
+    private void Update()
+    {
+        if (!hasActiveLifetime)
+            return;
+
+        remainingLifetime -= Time.deltaTime;
+
+        if (remainingLifetime > 0f)
+            return;
+
+        hasActiveLifetime = false;
+
+        if (ObjectPoolManager.Instance != null)
+            ObjectPoolManager.Instance.ReturnObject(gameObject);
+        else
+            Destroy(gameObject);
+    }
+
     public void Initialize(
         Vector3 startPosition,
         Vector3 endPosition,
         float duration)
     {
-        StopAllCoroutines();
-
         // Keep the mesh positioned at the world origin.
         // Its vertices use world-space coordinates.
         transform.position = Vector3.zero;
@@ -59,7 +81,8 @@ public class ElectricLightning : MonoBehaviour
 
         DrawLightning(startPosition, endPosition);
 
-        StartCoroutine(LifetimeRoutine(duration));
+        remainingLifetime = duration;
+        hasActiveLifetime = true;
     }
 
     private void DrawLightning(
@@ -109,6 +132,7 @@ public class ElectricLightning : MonoBehaviour
     private void AddPixelsAlongSegment(Vector2 start, Vector2 end)
     {
         float radius = Mathf.Max(pixelSize, thickness) * 0.5f;
+        float radiusSquared = radius * radius;
 
         Vector2 min = Vector2.Min(start, end) - Vector2.one * radius;
         Vector2 max = Vector2.Max(start, end) + Vector2.one * radius;
@@ -129,15 +153,15 @@ public class ElectricLightning : MonoBehaviour
                     (y + 0.5f) * pixelSize
                 );
 
-                float distance = DistanceToSegment(center, start, end);
+                float distanceSquared = DistanceToSegmentSquared(center, start, end);
 
-                if (distance <= radius)
+                if (distanceSquared <= radiusSquared)
                     pixels.Add(pixel);
             }
         }
     }
 
-    private float DistanceToSegment(
+    private float DistanceToSegmentSquared(
         Vector2 point,
         Vector2 start,
         Vector2 end)
@@ -147,7 +171,7 @@ public class ElectricLightning : MonoBehaviour
         float lengthSquared = segment.sqrMagnitude;
 
         if (lengthSquared <= 0.0001f)
-            return Vector2.Distance(point, start);
+            return (point - start).sqrMagnitude;
 
         float t = Mathf.Clamp01(
             Vector2.Dot(point - start, segment) / lengthSquared
@@ -155,13 +179,13 @@ public class ElectricLightning : MonoBehaviour
 
         Vector2 closestPoint = start + segment * t;
 
-        return Vector2.Distance(point, closestPoint);
+        return (point - closestPoint).sqrMagnitude;
     }
 
     private void BuildMesh()
     {
-        List<Vector3> vertices = new List<Vector3>();
-        List<int> triangles = new List<int>();
+        vertices.Clear();
+        triangles.Clear();
 
         foreach (Vector2Int pixel in pixels)
         {
@@ -189,20 +213,8 @@ public class ElectricLightning : MonoBehaviour
         beamMesh.RecalculateBounds();
     }
 
-    private IEnumerator LifetimeRoutine(float duration)
-    {
-        yield return new WaitForSeconds(duration);
-
-        if (ObjectPoolManager.Instance != null)
-            ObjectPoolManager.Instance.ReturnObject(gameObject);
-        else
-            Destroy(gameObject);
-    }
-
     public void InitializeImpact(Vector3 position, float duration)
     {
-        StopAllCoroutines();
-
         float radius = 0.3f;
 
         Vector3 endPosition = position + new Vector3(
@@ -213,12 +225,13 @@ public class ElectricLightning : MonoBehaviour
 
         DrawLightning(position, endPosition);
 
-        StartCoroutine(LifetimeRoutine(duration));
+        remainingLifetime = duration;
+        hasActiveLifetime = true;
     }
 
     private void OnDisable()
     {
-        StopAllCoroutines();
+        hasActiveLifetime = false;
     }
 
     private void OnDestroy()

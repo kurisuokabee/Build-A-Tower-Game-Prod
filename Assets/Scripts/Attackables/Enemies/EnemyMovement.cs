@@ -10,9 +10,16 @@ public class EnemyMovement : MonoBehaviour
     private AttackableHealth attackableHealth;
     private AttackableSlow attackableSlow;
     private AttackablePinned attackablePinned;
+    private UpdraftLaunch updraftLaunch;
     private float attackRangeSquared;
 
+    public void SetUpdraftLaunch(UpdraftLaunch launch)
+    {
+        updraftLaunch = launch;
+    }
+
     public bool IsInAttackRange { get; private set; }
+    public float MoveSpeed => moveSpeed;
 
     private void Awake()
     {
@@ -37,8 +44,17 @@ public class EnemyMovement : MonoBehaviour
 
     private void Update()
     {
-        if (attackablePinned != null && attackablePinned.IsPinned)
+        if (updraftLaunch != null && updraftLaunch.IsLaunching)
+        {
+            IsInAttackRange = false;
             return;
+        }
+
+        if (attackablePinned != null && attackablePinned.IsPinned)
+        {
+            IsInAttackRange = false;
+            return;
+        }
 
         if (attackableHealth != null && attackableHealth.IsStunned)
             return;

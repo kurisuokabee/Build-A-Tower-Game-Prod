@@ -1,9 +1,13 @@
 
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class SakeroWandUpgradeTree : MonoBehaviour
 {
+    private static readonly List<SakeroWandUpgradeTree> activeTrees = new();
+    public static IReadOnlyList<SakeroWandUpgradeTree> ActiveTrees => activeTrees;
+
     public enum UpgradeChoice
     {
         None,
@@ -13,6 +17,9 @@ public class SakeroWandUpgradeTree : MonoBehaviour
 
     private SakeroWand wand;
 
+    private SakeroWand Wand =>
+        wand != null ? wand : (wand = GetComponent<SakeroWand>());
+
     public static event Action OnAnyUpgradeStateChanged;
 
     public UpgradeChoice SelectedUpgrade { get; private set; }
@@ -20,6 +27,22 @@ public class SakeroWandUpgradeTree : MonoBehaviour
     private void Awake()
     {
         wand = GetComponent<SakeroWand>();
+    }
+
+    private void OnEnable()
+    {
+        if (!activeTrees.Contains(this))
+            activeTrees.Add(this);
+    }
+
+    private void Start()
+    {
+        OnAnyUpgradeStateChanged?.Invoke();
+    }
+
+    private void OnDisable()
+    {
+        activeTrees.Remove(this);
     }
 
     public WandData.UpgradeInfo GetUpgradeInfo(UpgradeChoice choice)
@@ -59,23 +82,38 @@ public class SakeroWandUpgradeTree : MonoBehaviour
 
         ApplyUpgrade();
 
+        Wand?.OnWandUpgraded();
+
         OnAnyUpgradeStateChanged?.Invoke();
 
-        Debug.Log($"{wand.name} selected {info.upgradeName}!");
+        Debug.Log($"{Wand.name} selected {info.upgradeName}!");
 
         return true;
     }
 
-    private void ApplyUpgrade()
+    public void RestoreSavedUpgrade(UpgradeChoice choice)
     {
-        if (wand == null)
+        if (choice == UpgradeChoice.None)
             return;
 
-        wand.SetLeftUpgradeEnabled(
+        SelectedUpgrade = choice;
+        ApplyUpgrade();
+        Wand?.RefreshBaseSprite();
+        OnAnyUpgradeStateChanged?.Invoke();
+    }
+
+    private void ApplyUpgrade()
+    {
+        SakeroWand targetWand = Wand;
+
+        if (targetWand == null)
+            return;
+
+        targetWand.SetLeftUpgradeEnabled(
             SelectedUpgrade == UpgradeChoice.Left
         );
 
-        wand.SetRightUpgradeEnabled(
+        targetWand.SetRightUpgradeEnabled(
             SelectedUpgrade == UpgradeChoice.Right
         );
     }

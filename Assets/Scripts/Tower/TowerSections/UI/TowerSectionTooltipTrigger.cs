@@ -19,6 +19,7 @@ public class TowerSectionTooltipTrigger : MonoBehaviour,
 
     private Key slotKey = Key.None;
     private bool isHovered;
+    private TowerSectionUpgrade subscribedUpgradeManager;
 
     public void SetSectionData(TowerSectionData data, Key key)
     {
@@ -29,24 +30,51 @@ public class TowerSectionTooltipTrigger : MonoBehaviour,
             UpdateTooltip();
     }
 
-    private void Update()
-    {
-        if (isHovered)
-            UpdateTooltip();
-    }
-
     public void OnPointerEnter(PointerEventData eventData)
     {
         isHovered = true;
+        SubscribeUpgradeEvents();
         UpdateTooltip();
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
         isHovered = false;
+        UnsubscribeUpgradeEvents();
 
         if (TooltipManager.Instance != null)
             TooltipManager.Instance.HideTooltip(this);
+    }
+
+    private void SubscribeUpgradeEvents()
+    {
+        if (tooltipType != TooltipType.Upgrade)
+            return;
+
+        if (subscribedUpgradeManager == TowerSectionUpgrade.Instance)
+            return;
+
+        UnsubscribeUpgradeEvents();
+
+        subscribedUpgradeManager = TowerSectionUpgrade.Instance;
+
+        if (subscribedUpgradeManager != null)
+            subscribedUpgradeManager.OnUpgradesChanged += HandleUpgradesChanged;
+    }
+
+    private void UnsubscribeUpgradeEvents()
+    {
+        if (subscribedUpgradeManager != null)
+        {
+            subscribedUpgradeManager.OnUpgradesChanged -= HandleUpgradesChanged;
+            subscribedUpgradeManager = null;
+        }
+    }
+
+    private void HandleUpgradesChanged()
+    {
+        if (isHovered)
+            UpdateTooltip();
     }
 
     private void UpdateTooltip()
@@ -67,9 +95,28 @@ public class TowerSectionTooltipTrigger : MonoBehaviour,
         {
             title = $"Upgrade {sectionData.sectionName} (Alt + {keyName})";
 
-            description =
-                $"+{sectionData.damageIncreasePerLevel:F1} Damage\n" +
-                $"+{sectionData.attackSpeedIncreasePerLevel:F2} Attack Speed";
+            int normalLevel = TowerSectionUpgrade.Instance != null
+                ? TowerSectionUpgrade.Instance.GetLevel(sectionData.towerUpgradeID)
+                : 0;
+
+            int attunementLevel = AttunementManager.Instance != null
+                ? AttunementManager.Instance.GetStartingLevel(sectionData.towerUpgradeID)
+                : 0;
+
+            int nextTotalLevel = normalLevel + attunementLevel + 1;
+
+            if (nextTotalLevel % 5 == 0)
+            {
+                description =
+                    $"+{sectionData.fifthLevelMultiplier * 100f:F0}% Damage\n" +
+                    $"+{sectionData.fifthLevelMultiplier * 100f:F0}% Attack Speed";
+            }
+            else
+            {
+                description =
+                    $"+{sectionData.damageIncreasePerLevel:F1} Damage\n" +
+                    $"+{sectionData.attackSpeedIncreasePerLevel:F2} Attack Speed";
+            }
         }
 
         TooltipManager.Instance.ShowTooltip(
@@ -92,6 +139,7 @@ public class TowerSectionTooltipTrigger : MonoBehaviour,
     private void OnDisable()
     {
         isHovered = false;
+        UnsubscribeUpgradeEvents();
 
         if (TooltipManager.Instance != null)
             TooltipManager.Instance.HideTooltip(this);

@@ -23,7 +23,15 @@ public class SakeroWand : MonoBehaviour
     [SerializeField] protected Transform muzzlePoint;
     [SerializeField] protected float projectileSpawnOffset = 0.3f;
 
+    [Header("Visuals & Upgrade Effect")]
+    [SerializeField] private SpriteRenderer spriteRenderer;
+    [SerializeField] private Sprite upgradedSprite;
+    [SerializeField] private ParticleSystem upgradeEffectParticles;
+
     protected Camera mainCamera;
+
+    private Sprite defaultSprite;
+    private SakeroWandUpgradeTree cachedUpgradeTree;
 
     private float baseDamage;
     private float baseAttacksPerSecond;
@@ -60,6 +68,14 @@ public class SakeroWand : MonoBehaviour
     {
         ActiveWand = this;
         mainCamera = Camera.main;
+
+        if (spriteRenderer == null)
+            spriteRenderer = GetComponent<SpriteRenderer>();
+
+        if (spriteRenderer != null)
+            defaultSprite = spriteRenderer.sprite;
+
+        cachedUpgradeTree = GetComponent<SakeroWandUpgradeTree>();
 
         hoverContactFilter = new ContactFilter2D
         {
@@ -148,7 +164,72 @@ public class SakeroWand : MonoBehaviour
         if (attackBehaviour != null)
             attackBehaviour.Initialize(this);
 
+        RefreshBaseSprite();
+
         return attackBehaviour != null;
+    }
+
+    public void OnWandUpgraded()
+    {
+        RefreshBaseSprite();
+        PlayUpgradeEffect();
+    }
+
+    public void RefreshBaseSprite()
+    {
+        if (spriteRenderer == null)
+            spriteRenderer = GetComponent<SpriteRenderer>();
+
+        if (spriteRenderer == null)
+            return;
+
+        if (defaultSprite == null)
+            defaultSprite = spriteRenderer.sprite;
+
+        Sprite targetSprite = ResolveCurrentSprite();
+
+        if (targetSprite != null)
+            spriteRenderer.sprite = targetSprite;
+    }
+
+    public void PlayUpgradeEffect()
+    {
+        if (upgradeEffectParticles == null)
+        {
+            Transform particlesTransform = transform.Find("UpgradeParticles");
+            if (particlesTransform != null)
+                upgradeEffectParticles = particlesTransform.GetComponent<ParticleSystem>();
+        }
+
+        if (upgradeEffectParticles == null)
+            return;
+
+        upgradeEffectParticles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        upgradeEffectParticles.Play(true);
+    }
+
+    private Sprite ResolveCurrentSprite()
+    {
+        if (cachedUpgradeTree == null)
+            cachedUpgradeTree = GetComponent<SakeroWandUpgradeTree>();
+
+        if (cachedUpgradeTree != null &&
+            cachedUpgradeTree.SelectedUpgrade != SakeroWandUpgradeTree.UpgradeChoice.None)
+        {
+            WandData.UpgradeInfo upgradeInfo =
+                cachedUpgradeTree.GetUpgradeInfo(cachedUpgradeTree.SelectedUpgrade);
+
+            if (upgradeInfo != null && upgradeInfo.upgradedSprite != null)
+                return upgradeInfo.upgradedSprite;
+
+            if (wandData != null && wandData.UpgradedSprite != null)
+                return wandData.UpgradedSprite;
+
+            if (upgradedSprite != null)
+                return upgradedSprite;
+        }
+
+        return defaultSprite;
     }
 
     public void SetLeftUpgradeEnabled(bool enabled)

@@ -20,6 +20,8 @@ public class StoneCannonWandBehaviour : WandAttackBehaviour
     private int additionalProjectiles = 2;
     [SerializeField, Min(0f)]
     private float projectileSpacing = 0.35f;
+    [SerializeField, Range(0.1f, 1f)]
+    private float focusFireDamageMultiplier = 0.75f;
     
     [SerializeField, Min(0f)]
     private float superSonicLaunchDelay = 0.3f;
@@ -49,6 +51,10 @@ public class StoneCannonWandBehaviour : WandAttackBehaviour
             damage *= damageMultiplier;
             projectileSpeed = projectileSpeedMultiplier;
         }
+        else if (Wand.HasRightUpgrade)
+        {
+            damage *= focusFireDamageMultiplier;
+        }
 
         for (int i = 0; i < projectileCount; i++)
         {
@@ -68,9 +74,12 @@ public class StoneCannonWandBehaviour : WandAttackBehaviour
             );
         }
 
-        SoundFXManager.Instance.PlaySound(
-            "StoneAttack", 0.5f, 0.2f, 180
-        );
+        if (!Wand.HasLeftUpgrade)
+        {
+            SoundFXManager.Instance?.PlaySound(
+                "StoneAttack", 0.4f, 0.2f, 180
+            );
+        }
     }
 
     private void SpawnProjectile(
@@ -79,6 +88,9 @@ public class StoneCannonWandBehaviour : WandAttackBehaviour
         float speedMultiplier,
         float offset)
     {
+        if (projectilePrefab == null || Wand == null)
+            return;
+
         Vector3 spawnPosition =
             Wand.GetProjectileSpawnPosition(target);
 
@@ -110,7 +122,8 @@ public class StoneCannonWandBehaviour : WandAttackBehaviour
                 target,
                 damage,
                 speedMultiplier,
-                Wand.HasLeftUpgrade ? superSonicLaunchDelay : 0f
+                Wand.HasLeftUpgrade ? superSonicLaunchDelay : 0f,
+                !Wand.HasRightUpgrade
             );
         }
         else
@@ -130,7 +143,7 @@ public class StoneCannonWandBehaviour : WandAttackBehaviour
         TowerSection section,
         AttackableHealth target)
     {
-        if (target == null || !target.IsAlive || Wand == null)
+        if (projectilePrefab == null || target == null || !target.IsAlive || Wand == null)
             return;
 
         float damage = Wand.CurrentDamage;
@@ -148,5 +161,12 @@ public class StoneCannonWandBehaviour : WandAttackBehaviour
             speedMultiplier,
             0f
         );
+
+        if (!Wand.HasLeftUpgrade)
+        {
+            SoundFXManager.Instance?.PlaySound(
+                "StoneAttack", 0.4f, 0.2f, 180
+            );
+        }
     }
 }

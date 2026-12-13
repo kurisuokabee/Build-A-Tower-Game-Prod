@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -17,7 +18,7 @@ public class DebrisSpawner : MonoBehaviour
     [SerializeField] private int levelForMaximumSpawnRate = 15;
 
     [Header("Debris Health Scaling")]
-    [SerializeField, Min(0f)] private float healthIncreasePerLevel = 0.1f;
+    [SerializeField, Min(0f)] private float healthIncreasePerLevel = 0.12f;
     [SerializeField, Min(0f)] private float healthIncreasePerSection = 0.05f;
 
     [Header("Initial Debris")]
@@ -40,6 +41,20 @@ public class DebrisSpawner : MonoBehaviour
 
     private bool isSpawningEnabled = true;
     private float spawnTimer;
+
+    public float CurrentHealthMultiplier
+    {
+        get
+        {
+            RefreshCachedValues();
+            return cachedHealthMultiplier;
+        }
+    }
+
+    public DebrisData PickRandomDebrisData()
+    {
+        return ChooseDebrisData();
+    }
 
     private void Awake()
     {
@@ -71,8 +86,18 @@ public class DebrisSpawner : MonoBehaviour
             return;
         }
 
+        StartCoroutine(SpawnInitialDebrisWhenReady());
+    }
+
+    private IEnumerator SpawnInitialDebrisWhenReady()
+    {
+        while (AbyssManager.Instance != null && !AbyssManager.Instance.IsInitialized)
+            yield return null;
+
         RefreshCachedValues();
-        SpawnInitialDebris();
+
+        if (isSpawningEnabled)
+            SpawnInitialDebris();
     }
 
     private void Update()
@@ -100,7 +125,7 @@ public class DebrisSpawner : MonoBehaviour
     private int GetPlayerLevel()
     {
         return PlayerEconomy.Instance != null
-            ? PlayerEconomy.Instance.Level
+            ? PlayerEconomy.Instance.EffectiveLevel
             : 1;
     }
 
@@ -121,24 +146,13 @@ public class DebrisSpawner : MonoBehaviour
 
         if (levelChanged)
         {
-            float progress = Mathf.InverseLerp(
-                1,
-                Mathf.Max(1, levelForMaximumSpawnRate),
-                level
-            );
-
-            cachedSpawnInterval = Mathf.Lerp(
-                startingSpawnInterval,
-                minimumSpawnInterval,
-                progress
-            );
-
+            cachedSpawnInterval = GetSpawnInterval(level);
             cachedPlayerLevel = level;
         }
 
         if (levelChanged || sectionsChanged)
         {
-            cachedHealthMultiplier = CalculateHealthMultiplier(
+            cachedHealthMultiplier = GetHealthMultiplier(
                 level,
                 sections
             );
@@ -147,13 +161,30 @@ public class DebrisSpawner : MonoBehaviour
         }
     }
 
-    private float CalculateHealthMultiplier(int level, int sections)
+    public float GetSpawnInterval(int level)
     {
-        float levelMultiplier =
-            1f + Mathf.Max(0, level - 1) * healthIncreasePerLevel;
+        float progress = Mathf.InverseLerp(
+            1,
+            Mathf.Max(1, levelForMaximumSpawnRate),
+            level
+        );
+
+        return Mathf.Lerp(
+            startingSpawnInterval,
+            minimumSpawnInterval,
+            progress
+        );
+    }
+
+    public float GetHealthMultiplier(int level, int sections)
+    {
+        float levelMultiplier = Mathf.Pow(
+            1f + healthIncreasePerLevel,
+            Mathf.Max(0, level - 1)
+        );
 
         float sectionMultiplier =
-            1f + sections * healthIncreasePerSection;
+            1f + Mathf.Max(0, sections) * healthIncreasePerSection;
 
         return levelMultiplier * sectionMultiplier;
     }
@@ -223,6 +254,7 @@ public class DebrisSpawner : MonoBehaviour
 
     public void RespawnInitialDebris()
     {
+        RefreshCachedValues();
         SpawnInitialDebris();
     }
 
@@ -241,6 +273,9 @@ public class DebrisSpawner : MonoBehaviour
         DebrisData data = ChooseDebrisData();
 
         if (data == null)
+            return;
+
+        if (ObjectPoolManager.Instance == null)
             return;
 
         GameObject debrisObj = ObjectPoolManager.Instance.GetObject(

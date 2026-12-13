@@ -29,6 +29,9 @@ public class WandData : ScriptableObject
 
         [Min(0)]
         public int upgradePointCost = 1;
+
+        [Header("Visuals (Optional)")]
+        public Sprite upgradedSprite;
     }
 
     [Header("Wand Identity")]
@@ -45,6 +48,9 @@ public class WandData : ScriptableObject
     [Header("Upgrades")]
     [SerializeField] private UpgradeInfo leftUpgrade;
     [SerializeField] private UpgradeInfo rightUpgrade;
+
+    [Header("Visuals (Optional)")]
+    [SerializeField] private Sprite upgradedSprite;
 
     [Header("Combat Upgrade Increases")]
     [SerializeField] private float damagePerUpgrade = 1f;
@@ -66,6 +72,7 @@ public class WandData : ScriptableObject
 
     public UpgradeInfo LeftUpgrade => leftUpgrade;
     public UpgradeInfo RightUpgrade => rightUpgrade;
+    public Sprite UpgradedSprite => upgradedSprite;
 
     public float DamagePerUpgrade => damagePerUpgrade;
     public float AttacksPerSecondPerUpgrade => attacksPerSecondPerUpgrade;

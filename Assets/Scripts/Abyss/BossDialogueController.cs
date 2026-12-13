@@ -124,25 +124,50 @@ public class BossDialogueController : MonoBehaviour
 
     private void EndDialogue()
     {
+        if (dialogueCoroutine != null)
+        {
+            StopCoroutine(dialogueCoroutine);
+            dialogueCoroutine = null;
+        }
+
         isPlaying = false;
         isTyping = false;
         skipRequested = false;
-        dialogueCoroutine = null;
 
         if (dialogueBox != null)
             dialogueBox.SetActive(false);
 
-        Time.timeScale = 1f;
+        if (GameManager.Instance == null ||
+            GameManager.Instance.CurrentState != GameState.Paused)
+        {
+            Time.timeScale = 1f;
+        }
     }
 
     private void OnDisable()
     {
-        if (dialogueCoroutine != null)
-            StopCoroutine(dialogueCoroutine);
+        bool wasPlaying = isPlaying;
 
-        dialogueCoroutine = null;
+        if (dialogueCoroutine != null)
+        {
+            StopCoroutine(dialogueCoroutine);
+            dialogueCoroutine = null;
+        }
+
         isPlaying = false;
         isTyping = false;
         skipRequested = false;
+
+        if (wasPlaying)
+        {
+            if (dialogueBox != null)
+                dialogueBox.SetActive(false);
+
+            if (GameManager.Instance == null ||
+                GameManager.Instance.CurrentState != GameState.Paused)
+            {
+                Time.timeScale = 1f;
+            }
+        }
     }
 }

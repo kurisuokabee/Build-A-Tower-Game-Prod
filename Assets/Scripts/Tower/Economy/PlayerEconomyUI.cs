@@ -16,6 +16,13 @@ public class PlayerEconomyUI : MonoBehaviour
 
     private PlayerEconomy economy;
 
+    private int lastMana = int.MinValue;
+    private int lastExp = int.MinValue;
+    private int lastExpToNextLevel = int.MinValue;
+    private int lastCurrentLevelExp = int.MinValue;
+    private int lastLevel = int.MinValue;
+    private int lastUpgradePoints = int.MinValue;
+
     private void Start()
     {
         economy = PlayerEconomy.Instance;
@@ -40,23 +47,43 @@ public class PlayerEconomyUI : MonoBehaviour
     {
         if (economy == null) return;
 
-        if (manaText != null)
-            manaText.text = $"{economy.Mana}";
+        if (manaText != null && economy.Mana != lastMana)
+        {
+            lastMana = economy.Mana;
+            manaText.SetText("{0}", lastMana);
+        }
 
-    
-        if (expText != null)
-            expText.text = $"{economy.Exp}";
+        if (expText != null && economy.Exp != lastExp)
+        {
+            lastExp = economy.Exp;
+            expText.SetText("{0}", lastExp);
+        }
 
         if (expSlider != null)
         {
-            expSlider.maxValue = economy.ExpToNextLevel;
-            expSlider.value = economy.CurrentLevelExp;
+            if (economy.ExpToNextLevel != lastExpToNextLevel)
+            {
+                lastExpToNextLevel = economy.ExpToNextLevel;
+                expSlider.maxValue = lastExpToNextLevel;
+            }
+
+            if (economy.CurrentLevelExp != lastCurrentLevelExp)
+            {
+                lastCurrentLevelExp = economy.CurrentLevelExp;
+                expSlider.value = lastCurrentLevelExp;
+            }
         }
 
-        if (levelText != null)
-            levelText.text = $"LVL {economy.Level}";
+        if (levelText != null && economy.EffectiveLevel != lastLevel)
+        {
+            lastLevel = economy.EffectiveLevel;
+            levelText.SetText("LVL {0}", lastLevel);
+        }
 
-        if (uPointsText != null)
-            uPointsText.text = $"{economy.UpgradePoints}";
+        if (uPointsText != null && economy.UpgradePoints != lastUpgradePoints)
+        {
+            lastUpgradePoints = economy.UpgradePoints;
+            uPointsText.SetText("{0}", lastUpgradePoints);
+        }
     }
 }

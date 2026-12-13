@@ -11,6 +11,7 @@ public class ButtonHoverEffect : MonoBehaviour,
 
     private Vector3 originalScale;
     private Vector3 targetScale;
+    private bool isAnimating;
 
     private void Awake()
     {
@@ -18,26 +19,44 @@ public class ButtonHoverEffect : MonoBehaviour,
         targetScale = originalScale;
     }
 
+    private void OnDisable()
+    {
+        isAnimating = false;
+        targetScale = originalScale;
+        transform.localScale = originalScale;
+    }
+
     private void Update()
     {
-        transform.localScale = Vector3.Lerp(
+        if (!isAnimating)
+            return;
+
+        Vector3 nextScale = Vector3.Lerp(
             transform.localScale,
             targetScale,
-            hoverSpeed * Time.unscaledDeltaTime
+            Mathf.Clamp01(hoverSpeed * Time.unscaledDeltaTime)
         );
+
+        if ((nextScale - targetScale).sqrMagnitude <= 0.0001f)
+        {
+            transform.localScale = targetScale;
+            isAnimating = false;
+        }
+        else
+        {
+            transform.localScale = nextScale;
+        }
     }
 
     public void OnPointerEnter(PointerEventData eventData)
     {
         targetScale = originalScale * hoverScaleMultiplier;
-
-        Debug.Log("Utility hover: " + gameObject.name);
-        
-        GetComponent<AutoButtonSound>()?.OnPointerEnter(eventData);
+        isAnimating = true;
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
         targetScale = originalScale;
+        isAnimating = true;
     }
 }

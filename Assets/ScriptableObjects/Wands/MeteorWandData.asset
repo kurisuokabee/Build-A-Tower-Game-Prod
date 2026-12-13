@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3459fdb0a281bd4687894c44b37bc54, type: 3}
+  m_Name: MeteorWandData
+  m_EditorClassIdentifier: Assembly-CSharp::WandData
+  wandId: 6
+  baseDamage: 15
+  attacksPerSecond: 0.5
+  serenityRange: 20
+  attackBehaviourPrefab: {fileID: 3657684262648170780, guid: 3aae0860381a203428ddfcadeed385ed, type: 3}
+  leftUpgrade:
+    upgradeName: Resourceful\nImpact
+    description: Meteors have a 25% chance to spawn resource debris with 50% health on impact.
+    upgradePointCost: 9
+  rightUpgrade:
+    upgradeName: Shooting\nStars
+    description: 20% chance to summon a shooting star instead of a normal meteor, dealing 2x damage with 1.5x explosion radius and 2x rewards on kill.
+    upgradePointCost: 9
+  damagePerUpgrade: 3
+  attacksPerSecondPerUpgrade: 0.05
+  platformTooltipMessage: The section below calls down meteors on its target, dealing additional damage upon impact.

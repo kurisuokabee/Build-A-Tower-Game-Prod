@@ -7,12 +7,13 @@ public static class TowerSectionUnlockManager
     private const float SaveIntervalSeconds = 5f;
 
     public const int TridentRequiredSpearKills = 50;
-    public const int KnightRequiredFlailKills = 150;
-    public const int WhirlwindRequiredArrowCannonKills = 300;
-    public const int CopyRequiredAdvancedKills = 500;
+    public const int KnightRequiredFlailKills = 75;
+    public const int WhirlwindRequiredArrowCannonKills = 175;
+    public const int CopyRequiredAdvancedKills = 250;
 
     // Enable this to unlock all tower sections during testing.
-    public static bool UnlockAllForTesting = true;
+    public static bool UnlockAllForTesting = false;
+    public static bool ForceAllLockedForTesting = false;
 
     public static event Action<TowerUpgradeID> OnSectionUnlocked;
     public static event Action OnUnlocksChanged;
@@ -29,8 +30,20 @@ public static class TowerSectionUnlockManager
         OnUnlocksChanged?.Invoke();
     }
 
+    public static void SetForceAllLockedForTesting(bool enabled)
+    {
+        if (ForceAllLockedForTesting == enabled)
+            return;
+
+        ForceAllLockedForTesting = enabled;
+        OnUnlocksChanged?.Invoke();
+    }
+
     public static int GetKillCount(TowerUpgradeID sectionId)
     {
+        if (ForceAllLockedForTesting)
+            return 0;
+
         return PlayerPrefs.GetInt(KillCountKeyPrefix + sectionId, 0);
     }
 
@@ -174,7 +187,7 @@ public static class TowerSectionUnlockManager
                 return $"Arrow & Cannon Kills: {current} / {required}";
 
             case TowerUpgradeID.Copy:
-                return $"Trident, Knight & Whirlwind Kills: {current} / {required}";
+                return $"Trident, Knights & Whirlwind Kills: {current} / {required}";
 
             default:
                 return "";

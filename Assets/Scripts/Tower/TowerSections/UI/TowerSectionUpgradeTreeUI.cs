@@ -30,6 +30,9 @@ public class TowerSectionUpgradeTreeUI : MonoBehaviour
     private Transform currentTarget;
 
     private RectTransform canvasRect;
+    private RectTransform firstButtonRect;
+    private RectTransform secondButtonRect;
+    private Camera cachedMainCamera;
 
     private bool hoveringFirstButton;
     private bool hoveringSecondButton;
@@ -61,6 +64,10 @@ public class TowerSectionUpgradeTreeUI : MonoBehaviour
             return;
         }
 
+        firstButtonRect = firstButton.GetComponent<RectTransform>();
+        secondButtonRect = secondButton.GetComponent<RectTransform>();
+        cachedMainCamera = Camera.main;
+
         firstButton.onClick.AddListener(OnFirstButtonClicked);
         secondButton.onClick.AddListener(OnSecondButtonClicked);
     }
@@ -75,12 +82,13 @@ public class TowerSectionUpgradeTreeUI : MonoBehaviour
     }
     void Start()
     {
-        upgradePanel.SetActive(false);
+        if (upgradePanel != null)
+            upgradePanel.SetActive(false);
     }
     
     private void Update()
     {
-        if (!upgradePanel.activeInHierarchy)
+        if (upgradePanel == null || !upgradePanel.activeInHierarchy)
             return;
 
         bool hasActiveTree =
@@ -89,7 +97,7 @@ public class TowerSectionUpgradeTreeUI : MonoBehaviour
         if (!hasActiveTree)
             return;
 
-        // Refresh affordability when Upgrade Points change.
+        // Refresh affordability when Gems change.
         int currentPoints = PlayerEconomy.Instance != null
             ? PlayerEconomy.Instance.UpgradePoints
             : 0;
@@ -100,8 +108,8 @@ public class TowerSectionUpgradeTreeUI : MonoBehaviour
             RefreshButtons();
         }
 
-        bool firstHovered = IsMouseOver(firstButton);
-        bool secondHovered = IsMouseOver(secondButton);
+        bool firstHovered = IsMouseOver(firstButton, firstButtonRect);
+        bool secondHovered = IsMouseOver(secondButton, secondButtonRect);
 
         if (firstHovered && !hoveringFirstButton)
             ShowUpgradeTooltip(0);
@@ -119,19 +127,17 @@ public class TowerSectionUpgradeTreeUI : MonoBehaviour
         hoveringSecondButton = secondHovered;
     }
 
-    private bool IsMouseOver(Button button)
+    private bool IsMouseOver(Button button, RectTransform rect)
     {
-        if (button == null || !button.gameObject.activeInHierarchy)
+        if (button == null || rect == null || !button.gameObject.activeInHierarchy)
             return false;
 
-        RectTransform rect = button.GetComponent<RectTransform>();
-
-        if (rect == null)
-            return false;
+        if (cachedMainCamera == null && canvas.worldCamera == null)
+            cachedMainCamera = Camera.main;
 
         Camera eventCamera = canvas.worldCamera != null
             ? canvas.worldCamera
-            : Camera.main;
+            : cachedMainCamera;
 
         return RectTransformUtility.RectangleContainsScreenPoint(
             rect,

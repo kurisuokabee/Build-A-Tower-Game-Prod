@@ -48,9 +48,7 @@ public class TowerSectionSelectionManager : MonoBehaviour
 
     private void Awake()
     {
-        TowerSectionUnlockManager.SetUnlockAllForTesting(
-            unlockAllSectionsForTesting
-        );
+        ApplyTestingUnlockState();
 
         if (options == null)
             return;
@@ -90,9 +88,20 @@ public class TowerSectionSelectionManager : MonoBehaviour
         if (!Application.isPlaying)
             return;
 
-        TowerSectionUnlockManager.SetUnlockAllForTesting(
-            unlockAllSectionsForTesting
-        );
+        ApplyTestingUnlockState();
+    }
+
+    private void ApplyTestingUnlockState()
+    {
+        bool unlockAll = unlockAllSectionsForTesting;
+#if UNITY_EDITOR
+        if (EditorGameState.ShouldUnlockAll)
+            unlockAll = true;
+        else if (EditorGameState.IsTestingLockedMode ||
+                 EditorGameState.WasFreshStartThisSession)
+            unlockAll = false;
+#endif
+        TowerSectionUnlockManager.SetUnlockAllForTesting(unlockAll);
     }
 
     [ContextMenu("Unlock All Sections (Save)")]

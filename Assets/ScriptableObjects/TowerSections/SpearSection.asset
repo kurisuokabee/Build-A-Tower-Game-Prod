@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2377247736a80745a15c78a9f6824ac, type: 3}
+  m_Name: SpearSection
+  m_EditorClassIdentifier: 
+  sectionName: Spear
+  sectionDescription: Stabs nearby entities with powerful spear attacks.
+  icon: {fileID: 21300000, guid: a77a7c3dc7f12fa4cb0cc5418fe590e4, type: 3}
+  cost: 25
+  buildCostIncreasePerSection: 50
+  towerUpgradeID: 1
+  normalSprite: {fileID: 21300000, guid: e29960dab9726b3419ffa42b66116819, type: 3}
+  upgradedSprite: {fileID: 21300000, guid: 59e4a03f3d604be42a27705c3d8ba34e, type: 3}
+  fullyUpgradedSprite: {fileID: 21300000, guid: 18f453d429748254699e8c7f2487f58a, type: 3}
+  upgradeIndicatorSprite: {fileID: 21300000, guid: 0099bd5bbcc1b314688577ed113de8ef, type: 3}
+  attackRange: 10
+  attacksPerSecond: 0.5
+  damage: 15
+  damageIncreasePerLevel: 3
+  attackSpeedIncreasePerLevel: 0.05
+  fifthLevelMultiplier: 0.25
+  upgrades:
+  - choice: 1
+    upgradeName: Stunning\nSpear
+    description: Stuns entities hit by the spears for 2s.
+    upgradePointCost: 1
+    upgradedSprite: {fileID: 0}
+  - choice: 3
+    upgradeName: Longer\nSpear
+    description: Increases spear reach by +3 (8 total).
+    upgradePointCost: 2
+    upgradedSprite: {fileID: 0}
+  - choice: 4
+    upgradeName: Ruthless\nSpear
+    description: Every 3rd attack deals 3x damage.
+    upgradePointCost: 3
+    upgradedSprite: {fileID: 0}
+  - choice: 2
+    upgradeName: Synergy\nSpear
+    description: Triggers attacks from adjacent tower sections whenever the spear attacks.
+    upgradePointCost: 3
+    upgradedSprite: {fileID: 0}
+  - choice: 5
+    upgradeName: Upgrading\nSpear
+    description: Grants +5 bonus levels to adjacent tower sections.
+    upgradePointCost: 5
+    upgradedSprite: {fileID: 0}
+  - choice: 6
+    upgradeName: Relentless\nSpear
+    description: Attacks continuously, even when no entities are nearby, but reduces attack speed by 50%.
+    upgradePointCost: 8
+    upgradedSprite: {fileID: 0}
+  attackBehaviourPrefab: {fileID: 4215218423042610078, guid: 341e459eaee9f5d41a0483e64cf277db, type: 3}

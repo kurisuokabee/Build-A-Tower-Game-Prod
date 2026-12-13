@@ -85,7 +85,7 @@ public class BlackholeWandBehaviour : WandAttackBehaviour
 
         RefreshBlackholeSettings(true);
 
-        SoundFXManager.Instance?.PlaySound("BlackholeSpawn", 0.4f, 0.3f, 140);
+        
     }
 
     private void RefreshBlackholeSettings(bool force = false)

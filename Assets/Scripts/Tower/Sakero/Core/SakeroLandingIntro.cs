@@ -80,7 +80,7 @@ public class SakeroLandingIntro : MonoBehaviour
 
         if (landingEffect != null)
             landingEffect.Play();
-        SoundFXManager.Instance.PlaySound("SakeroLand", 1f, 0f, 30);
+        SoundFXManager.Instance?.PlaySound("SakeroLand", 1f, 0f, 30);
         if (CameraShake.Instance != null)
             CameraShake.Instance.Shake();
 

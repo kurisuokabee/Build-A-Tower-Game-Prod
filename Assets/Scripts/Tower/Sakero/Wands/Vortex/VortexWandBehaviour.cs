@@ -35,6 +35,7 @@ public class VortexWandBehaviour : WandAttackBehaviour
                 position.y += 2f;
 
                 serenityVortex.transform.position = position;
+                SyncVortexStats(serenityVortex);
             }
 
             return;
@@ -96,7 +97,26 @@ public class VortexWandBehaviour : WandAttackBehaviour
             cursorVortex = SpawnVortex(position, true);
 
         if (cursorVortex != null)
+        {
             cursorVortex.transform.position = position;
+            SyncVortexStats(cursorVortex);
+        }
+    }
+
+    private void SyncVortexStats(VortexEffect vortex)
+    {
+        if (vortex == null || Wand == null)
+            return;
+
+        vortex.SetDamageStats(
+            Wand.CurrentDamage,
+            Wand.CurrentAttacksPerSecond
+        );
+
+        vortex.SetUpgrades(
+            Wand.HasLeftUpgrade,
+            Wand.HasRightUpgrade
+        );
     }
 
     private void CreateImpactVortex(Vector3 position)

@@ -27,7 +27,16 @@ public class BlizzardEffect : MonoBehaviour
     [SerializeField, Min(0f)] private float shardRadius = 4f;
     [SerializeField, Min(0f)] private float shardDamageMultiplier = 0.5f;
 
+    [Header("Visuals")]
+    [SerializeField] private PixelRing radiusRing;
+    [SerializeField] private ParticleSystem blizzardParticles;
+
     private readonly List<AttackableHealth> targets = new();
+    private ParticleSystem.Particle[] particleBuffer;
+
+    private float defaultRadius;
+    private float defaultEmissionRate;
+    private bool hasCachedDefaults;
 
     private float damageTimer;
     private float hailTimer;
@@ -36,11 +45,41 @@ public class BlizzardEffect : MonoBehaviour
     private bool iceAgeEnabled;
     private bool hailStormEnabled;
 
+    private void Awake()
+    {
+        CacheDefaults();
+    }
+
+    private void CacheDefaults()
+    {
+        if (hasCachedDefaults)
+            return;
+
+        hasCachedDefaults = true;
+        defaultRadius = Mathf.Max(0.1f, radius);
+
+        if (radiusRing == null)
+            radiusRing = GetComponentInChildren<PixelRing>(true);
+
+        if (blizzardParticles == null)
+            blizzardParticles = GetComponentInChildren<ParticleSystem>(true);
+
+        if (blizzardParticles != null)
+        {
+            defaultEmissionRate = blizzardParticles.emission.rateOverTime.constant;
+        }
+    }
+
     private void OnEnable()
     {
+        CacheDefaults();
+
+        radius = defaultRadius;
         damageTimer = 0f;
         hailTimer = 0f;
         targets.Clear();
+
+        UpdateVisuals();
     }
 
     public void Initialize(
@@ -236,11 +275,99 @@ public class BlizzardEffect : MonoBehaviour
 
     public void SetRadius(float newRadius)
     {
-        radius = Mathf.Max(0f, newRadius);
+        CacheDefaults();
+
+        float clamped = Mathf.Max(0.1f, newRadius);
+
+        if (Mathf.Approximately(radius, clamped))
+            return;
+
+        radius = clamped;
+        UpdateVisuals();
+    }
+
+    private void UpdateVisuals()
+    {
+        if (radiusRing != null)
+        {
+            radiusRing.SetVisible(true);
+            radiusRing.SetRadius(radius);
+        }
+
+        if (blizzardParticles != null && defaultRadius > 0f)
+        {
+            float ratio = radius / defaultRadius;
+
+            var shape = blizzardParticles.shape;
+            shape.radius = Mathf.Max(0.05f, radius * 0.95f);
+
+            var emission = blizzardParticles.emission;
+            emission.rateOverTime =
+                defaultEmissionRate * Mathf.Lerp(0.3f, 1f, Mathf.Clamp01(ratio));
+        }
+    }
+
+    private void LateUpdate()
+    {
+        ContainParticlesWithinRadius();
+    }
+
+    private void ContainParticlesWithinRadius()
+    {
+        if (blizzardParticles == null)
+            return;
+
+        int maxParticles = blizzardParticles.main.maxParticles;
+        if (maxParticles <= 0)
+            return;
+
+        if (particleBuffer == null || particleBuffer.Length < maxParticles)
+            particleBuffer = new ParticleSystem.Particle[maxParticles];
+
+        int aliveCount = blizzardParticles.GetParticles(particleBuffer);
+        if (aliveCount <= 0)
+            return;
+
+        bool isLocalSpace =
+            blizzardParticles.main.simulationSpace == ParticleSystemSimulationSpace.Local;
+
+        Vector2 center = transform.position;
+        float maxRadius = Mathf.Max(0.05f, radius - 0.1f);
+        float maxRadiusSquared = maxRadius * maxRadius;
+        bool modified = false;
+
+        for (int i = 0; i < aliveCount; i++)
+        {
+            Vector3 pos = particleBuffer[i].position;
+            float distSq;
+
+            if (isLocalSpace)
+            {
+                distSq = pos.x * pos.x + pos.y * pos.y;
+            }
+            else
+            {
+                float dx = pos.x - center.x;
+                float dy = pos.y - center.y;
+                distSq = dx * dx + dy * dy;
+            }
+
+            if (distSq > maxRadiusSquared)
+            {
+                particleBuffer[i].remainingLifetime = 0f;
+                modified = true;
+            }
+        }
+
+        if (modified)
+            blizzardParticles.SetParticles(particleBuffer, aliveCount);
     }
 
     private void OnDisable()
     {
+        if (radiusRing != null)
+            radiusRing.SetVisible(false);
+
         targets.Clear();
     }
 }

@@ -14,7 +14,7 @@ public class IceWandBehaviour : WandAttackBehaviour
     private float minimumSlowMultiplier = 0.25f;
 
     [SerializeField, Min(0f)]
-    private float bonusDamageAtFullSlow = 1f;
+    private float bonusDamageAtFullSlow = 15f;
 
     [Header("Frozen Shatter - Right Upgrade")]
     [SerializeField, Range(0f, 1f)]
@@ -56,7 +56,7 @@ public class IceWandBehaviour : WandAttackBehaviour
         if (projectileObject == null)
             return;
 
-        SoundFXManager.Instance.PlaySound(
+        SoundFXManager.Instance?.PlaySound(
             "IceAttack", 0.5f, 0.2f, 180
         );
 
@@ -80,7 +80,7 @@ public class IceWandBehaviour : WandAttackBehaviour
                 projectilePrefab,
                 shardCount,
                 shardRadius,
-                Wand.CurrentDamage * shardDamageMultiplier
+                shardDamageMultiplier
             );
         }
         else
